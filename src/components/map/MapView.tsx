@@ -1926,7 +1926,7 @@ export function MapView({
       const hasParcelFilters = zoningCanBeApplied || hasParcelPriceRange || hasPlotRange || landOnly ||
         (filters.listingType !== "all" && raw.features.some((feature) => feature.properties?.market_status));
 
-      // Price filters include only a named source price attached to this parcel.
+      // Price filters include only source-confirmed asking prices on parcels marked available.
       // Cell and district averages must never be multiplied by parcel area.
       const parcelMapPrice = (feature: MapFeatureCollection["features"][number]): number | null => {
         const properties = feature.properties ?? {};
