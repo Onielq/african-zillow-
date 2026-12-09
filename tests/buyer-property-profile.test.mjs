@@ -7,38 +7,51 @@ import test from "node:test";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const readProjectFile = (path) => readFile(join(root, path), "utf8");
 
-test("selected cadastral parcels render one buyer profile with three independent intelligence layers", async () => {
+test("parcel panel is organized around buyer decisions, not internal intelligence layers", async () => {
   const experience = await readProjectFile("src/components/map/MapExperience.tsx");
-  const profile = await readProjectFile("src/components/map/BuyerPropertyProfile.tsx");
 
-  assert.match(experience, /import \{ BuyerPropertyProfile \}/);
-  assert.match(experience, /<BuyerPropertyProfile[\s\S]*?area=\{selectedArea\}/);
-  assert.match(profile, /Land Intelligence/);
-  assert.match(profile, /Development &amp; Regulatory Intelligence/);
-  assert.match(profile, /Marketplace &amp; Market Intelligence/);
-  assert.match(profile, /area\.upi \? "UPI "/);
-  assert.match(profile, /area\.parcelSizeSource === "geometry-estimate"/);
-  assert.match(profile, /area\.parcelSizeSource === "cadastral-attribute"/);
+  assert.doesNotMatch(experience, /BuyerPropertyProfile|One property\. Three intelligence layers/);
+  for (const section of [
+    "parcel-overview-grid",
+    "parcel-admin-section",
+    "parcel-planning-panel",
+    "parcel-price-evidence",
+    "parcel-access-panel",
+    "parcel-risk-panel"
+  ]) {
+    assert.ok(experience.includes(section), "missing buyer decision section: " + section);
+  }
+  for (const label of ["District", "Sector", "Cell", "Village"]) {
+    assert.ok(experience.includes("<span>" + label + "</span>"), "missing separate administrative field: " + label);
+  }
+  assert.match(experience, /Unique parcel identifier \(UPI\)/);
+  assert.match(experience, /Approx\. area from mapped boundary/);
+  assert.match(experience, /Planning & restrictions/);
+  assert.match(experience, /Road access & nearby places/);
 });
 
-test("buyer profile does not turn a project match into regulatory approval", async () => {
-  const profile = await readProjectFile("src/components/map/BuyerPropertyProfile.tsx");
+test("a project directory match is not presented as proof of regulatory approval", async () => {
+  const experience = await readProjectFile("src/components/map/MapExperience.tsx");
 
-  assert.match(profile, /Exact-UPI project match/);
-  assert.match(profile, /Formal registration, authority approvals and regulatory-compliance evidence are not connected/);
-  assert.match(profile, /This does not prove that no development affects the land/);
+  assert.match(experience, /Development on this parcel/);
+  assert.match(experience, /Project directory match only · registration and approvals are not verified here/);
+  assert.match(experience, /Formal registration, authority approvals and regulatory-compliance evidence are not connected/);
 });
 
-test("buyer profile keeps asking prices, area benchmarks and completed sales distinct", async () => {
+test("parcel price evidence never turns an area benchmark into a parcel valuation", async () => {
   const experience = await readProjectFile("src/components/map/MapExperience.tsx");
-  const profile = await readProjectFile("src/components/map/BuyerPropertyProfile.tsx");
+  const mapView = await readProjectFile("src/components/map/MapView.tsx");
 
-  assert.match(experience, /"Calculated estimate"/);
-  assert.match(experience, /area × average transaction price per m²/);
-  assert.match(profile, /Area-level transaction-price signal/);
-  assert.match(profile, /This is not this parcel's sale price/);
-  assert.match(profile, /No parcel-specific completed-sale record is connected/);
-  assert.match(profile, /Advertiser identity and a verified comparable-listing set are not connected/);
+  assert.match(experience, /getUnitPriceEstimate\(landPriceRows, selectedArea, false\)/);
+  assert.doesNotMatch(experience, /calculateParcelAskingPrice/);
+  assert.doesNotMatch(mapView, /calculateParcelAskingPrice/);
+  assert.match(experience, /No parcel-specific price evidence/);
+  assert.match(experience, /Area-level transaction price reference/);
+  assert.match(experience, /District reference benchmark/);
+  assert.match(experience, /Source observation date and weighting method are not disclosed/);
+  assert.match(experience, /multiplying it by this parcel area would not prove/);
+  assert.match(mapView, /This map metric is an area-level RWF\/m² reference/);
+  assert.match(mapView, /Price filters include only a named source price attached to this parcel/);
 });
 
 test("listing records cannot be joined to a parcel using proximity alone", async () => {
