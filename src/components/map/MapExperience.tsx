@@ -4140,6 +4140,7 @@ export function MapExperience() {
                     : "No overlap data supplied"}</span>
                 </div>
                 <p className="parcel-risk-note">A zoning map is not a building permit. Title, ownership, encumbrances, easements, road reserves, servitudes and final buildability are not verified here. Confirm them with the competent authority before paying.</p>
+                <a className="parcel-source-link" href="https://www.lands.rw/land-use-and-mapping" rel="noreferrer" target="_blank">NLA guidance on land-use changes and rezoning ↗</a>
                 {selectedArea.zoningSource ? <small className="parcel-source-line">Planning source: {selectedArea.zoningSource}</small> : null}
               </section>
               <div className="parcel-extra-details">
@@ -4247,6 +4248,7 @@ export function MapExperience() {
                   <li><strong>Title and encumbrances</strong><span>Not verified by this map. Request an official land-record check.</span></li>
                   <li><strong>Legal road access</strong><span>Mapped road proximity does not prove a registered right of way or driveway.</span></li>
                   <li><strong>Buildability</strong><span>Confirm zoning conditions, buffers, permits and applicable restrictions with the planning authority.</span></li>
+                  <li><strong>Utilities and site conditions</strong><span>Water, power, drainage and ground conditions are not confirmed by this parcel map.</span></li>
                 </ul>
               </section>
               </>
