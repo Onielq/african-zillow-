@@ -31,6 +31,9 @@ test("parcel panel is organized around buyer decisions, not internal intelligenc
   assert.match(experience, /const visibleMarketMetrics = propertyScope === "land"/);
   assert.match(experience, /metric.id !== "marketSupply" && metric.id !== "upcomingSupply"/);
   assert.match(experience, /setSelectedMetric\("averageLandPricePerM2"\)/);
+  assert.equal((experience.match(/visibleMarketMetrics\.map/g) || []).length, 2);
+  assert.match(experience, /Boundary and area/);
+  assert.match(experience, /Utilities and site conditions/);
   assert.doesNotMatch(experience, /MARKET_METRICS\.map/);
   const order = ["parcel-overview-grid", "parcel-planning-panel", "parcel-access-panel", "parcel-price-evidence", "<BuyerListingEvidence", "parcel-risk-panel"].map((marker) => experience.indexOf(marker));
   assert.ok(order.every((value, index) => value >= 0 && (index === 0 || value > order[index - 1])), "buyer sections should follow the purchase decision order");
