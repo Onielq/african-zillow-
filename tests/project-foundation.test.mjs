@@ -621,7 +621,7 @@ test("parcel asking prices never derive from area averages", async () => {
   assert.doesNotMatch(mapView, /calculateParcelAskingPrice/);
   assert.match(experience, /No parcel-specific price evidence/);
   assert.match(experience, /A cell or district average is context only/);
-  assert.match(mapView, /No parcel-specific price record is connected/);
+  assert.match(mapView, /no parcel-level transaction series is connected/);
   assert.match(mapView, /Price filters include only a named source price attached to this parcel/);
 });
 
@@ -806,7 +806,9 @@ test("map price tags use one compact uppercase formatter, preserve zoom hierarch
   assert.match(mapView, /activeIndex <= AREA_LEVELS\.indexOf\("village"\)/);
   assert.match(mapView, /activeFootprintRatio >= ADMIN_FOOTPRINT_PREFETCH_RATIO/);
   assert.match(mapView, /requestedLevels\.push\(nextLevel\)/);
-  assert.match(mapView, /status = "calculated-asking-price"/);
+  assert.match(mapView, /This map metric is an area-level RWF\\/m² reference/);
+  assert.match(mapView, /no parcel price bubble is shown/);
+  assert.doesNotMatch(mapView, /status = "calculated-asking-price"/);
   assert.match(mapView, /properties\.parcel_size_m2/);
   assert.match(mapView, /selectedMetricRef\.current === "averageLandPricePerM2"/);
   assert.match(metricRoute, /formatCompactValue\(value\)/);
@@ -924,7 +926,7 @@ test("parcel price markers match the compact reference and combine NEW with pric
   assert.ok(mapView.includes('map.on("click", "metric-bubbles-parcel-label", selectParcelFromMarker)'));
   assert.match(mapView, /selectedFeatureHighlightActive = nextFeature !== null/);
   assert.doesNotMatch(mapView, /clearParcelGlow|handleDocumentPointerMove|handleWindowBlur/);
-  assert.ok(experience.includes("Availability unverified"));
+  assert.ok(experience.includes("Sale status not confirmed"));
   assert.ok(mapView.includes("refreshMetricBubblesRef.current?.()"));
   assert.ok(mapView.includes("selectFeatureState(null)"));
   assert.ok(mapView.includes("onAreaSelected(null)"));
@@ -940,8 +942,8 @@ test("parcel availability is never invented when no verified listing source is c
   assert.match(mapView, /const parcelMarketStatus = level === "parcel" \? suppliedMarketStatus : null/);
   assert.match(mapView, /const marketStatusSource = sourceMarketStatus \? "source" as const : null/);
   assert.match(mapView, /Verified current listings available to transact are not connected/);
-  assert.match(experience, /Availability unverified/);
-  assert.match(experience, /For-sale status unverified/);
+  assert.match(experience, /Sale status not confirmed/);
+  assert.match(experience, /Sale status not confirmed; this parcel is not a verified listing/);
   assert.match(css, /\.parcel-market-status-inline-unverified/);
   assert.match(css, /\.parcel-market-status-inline-off-market/);
 });
