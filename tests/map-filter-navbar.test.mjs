@@ -364,13 +364,15 @@ test("RWF parcel price filtering uses source-backed parcel prices only", async (
   assert.match(mapView, /const hasParcelPriceRange = hasPriceRange && filters\.priceCurrency === "RWF"/);
   assert.match(mapView, /const hasParcelFilters = zoningCanBeApplied \|\| hasParcelPriceRange/);
   assert.match(mapView, /const parcelMapPrice =/);
+  assert.match(mapView, /properties\.parcel_price_type === "confirmed-asking-price"/);
+  assert.match(mapView, /properties\.parcel_market_status === "available"/);
   assert.match(mapView, /properties\.parcel_price_source\.trim\(\)\.length > 0/);
   assert.doesNotMatch(mapView, /calculateParcelAskingPrice/);
   assert.match(mapView, /filter_active: hasParcelFilters/);
   assert.match(mapView, /filter_match: !hasParcelFilters \|\| matchedParcelIds\.has\(id\)/);
   assert.doesNotMatch(mapView, /if \(filters\.propertyTypes\.length > 0 && !landOnly\) return true/);
   assert.match(experience, /priceMode: activePriceTab/);
-  assert.match(experience, /Parcel price filters include source-backed parcel price records only/);
+  assert.match(experience, /Parcel price filters include only source-confirmed asking prices for parcels marked available/);
   assert.match(experience, /See " \+ \(priceResultCount \?\? 0\)\.toLocaleString\(\) \+ " results"/);
 });
 
