@@ -6788,7 +6788,7 @@ input {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
-  margin: 13px 0 2px;
+  margin: 12px 0 0;
 }
 
 .parcel-overview-grid,
@@ -6804,10 +6804,10 @@ input {
   min-width: 0;
   min-height: 62px;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   padding: 8px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   background: var(--surface-muted);
 }
 
@@ -6849,8 +6849,8 @@ input {
 }
 
 .parcel-section-heading > div > span {
-  color: var(--ink-muted);
-  font-size: 9px;
+  color: var(--ink-secondary);
+  font-size: 10px;
   font-weight: 750;
   letter-spacing: .06em;
 }
@@ -6865,7 +6865,7 @@ input {
 
 .parcel-section-heading > span {
   flex: 0 0 auto;
-  color: var(--ink-muted);
+  color: var(--ink-secondary);
   font-size: 11px;
   font-weight: 650;
   text-align: right;
@@ -6895,7 +6895,7 @@ input {
   min-width: 0;
   padding: 8px;
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   background: var(--surface-muted);
 }
 
@@ -6935,7 +6935,7 @@ input {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding-top: 9px;
+  padding-top: 8px;
   border-top: 1px solid var(--border);
 }
 
@@ -6953,14 +6953,14 @@ input {
 }
 
 .parcel-risk-note {
-  padding: 9px 10px;
+  padding: 8px 12px;
   border-left: 3px solid var(--warning);
   border-radius: 0 7px 7px 0;
   background: var(--surface-muted);
 }
 
 .parcel-source-line {
-  color: var(--ink-muted);
+  color: var(--ink-secondary);
   font-size: 11px;
   line-height: 1.45;
   overflow-wrap: anywhere;
@@ -6990,12 +6990,12 @@ input {
   min-width: 0;
   padding: 8px;
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   background: var(--surface-muted);
 }
 
 .parcel-price-evidence-grid > div > span {
-  color: var(--ink-muted);
+  color: var(--ink-secondary);
   font-size: 11px;
   font-weight: 680;
   line-height: 1.4;
@@ -7018,7 +7018,7 @@ input {
 
 .parcel-price-evidence-warning {
   margin: 0;
-  padding: 9px 10px;
+  padding: 8px 12px;
   border-left: 3px solid var(--warning);
   border-radius: 0 7px 7px 0;
   background: var(--surface-muted);
@@ -7061,7 +7061,7 @@ input {
 }
 
 .parcel-access-panel .parcel-access-list {
-  gap: 9px;
+  gap: 8px;
 }
 
 .parcel-access-panel .parcel-access-list li {
@@ -7095,14 +7095,14 @@ input {
 }
 
 .parcel-access-panel .parcel-access-note {
-  color: var(--ink-muted);
+  color: var(--ink-secondary);
   font-size: 11px;
   line-height: 1.5;
 }
 
 .parcel-risk-panel ul {
   display: grid;
-  gap: 9px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
