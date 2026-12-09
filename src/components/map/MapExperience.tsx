@@ -4239,7 +4239,7 @@ export function MapExperience() {
                   {hasSourcedParcelPrice
                     ? "The displayed amount comes from the named source above. It is not independently validated as fair market value."
                     : linkedBuyerListing
-                      ? "A source listing linked below reports " + linkedListingPriceKind + ". It is not a completed sale or an independent valuation."
+                      ? "A source listing linked below reports " + linkedListingPriceKind + ". It is not a recorded transaction or an independent valuation."
                       : "No parcel-specific asking price or valuation is connected. A cell or district average is context only; multiplying it by this parcel area would not prove what this land is worth."}
                 </p>
                 <p className="parcel-price-history-note">Dated comparable sales and this parcel transaction/listing history are not connected yet. Price growth cannot be calculated reliably from this snapshot.</p>
