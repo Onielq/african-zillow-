@@ -2011,6 +2011,7 @@ export function MapExperience() {
   const linkedBuyerListingParcelLink = linkedBuyerListing && selectedBuyerListing
     ? selectedBuyerListing.link
     : null;
+  const linkedListingPriceKind = linkedBuyerListing?.listingType === "rent" ? "asking rent" : "asking price";
   // For a parcel, show only a price that comes from a named source record.
   // Cell/district benchmarks remain context and are never multiplied into a parcel valuation.
   const parcelUnitPriceEstimate = selectedArea?.level === "parcel"
@@ -4238,7 +4239,7 @@ export function MapExperience() {
                   {hasSourcedParcelPrice
                     ? "The displayed amount comes from the named source above. It is not independently validated as fair market value."
                     : linkedBuyerListing
-                      ? "A source listing linked below reports an asking price. It is not a completed sale or an independent valuation."
+                      ? "A source listing linked below reports an {linkedListingPriceKind}. It is not a completed sale or an independent valuation."
                       : "No parcel-specific asking price or valuation is connected. A cell or district average is context only; multiplying it by this parcel area would not prove what this land is worth."}
                 </p>
                 <p className="parcel-price-history-note">Dated comparable sales and this parcel transaction/listing history are not connected yet. Price growth cannot be calculated reliably from this snapshot.</p>
