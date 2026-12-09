@@ -4160,7 +4160,7 @@ export function MapExperience() {
                       : "No overlap in the connected layer"
                     : "No overlap data supplied"}</span>
                 </div>
-                <p className="parcel-risk-note">A zoning map is not a building permit. Title, ownership, encumbrances, easements, road reserves, servitudes and final buildability are not verified here. Confirm them with the competent authority before paying.</p>
+                <p className="parcel-risk-note">A zoning map is not a building permit. Mapped zoning and wetland overlays are screening layers, not legal clearance. Title, ownership, encumbrances, easements, road reserves, servitudes, full environmental constraints and final buildability are not verified here. Confirm them with the competent authority before paying.</p>
                 <a className="parcel-source-link" href="https://www.lands.rw/land-use-and-mapping" rel="noreferrer" target="_blank">NLA guidance on land-use changes and rezoning ↗</a>
                 {selectedArea.zoningSource || typeof selectedArea.lastUpdatedOn === "number" ? (
                   <small className="parcel-source-line">
