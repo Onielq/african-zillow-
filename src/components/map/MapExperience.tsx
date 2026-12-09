@@ -37,7 +37,6 @@ import {
   type LucideIcon
 } from "lucide-react";
 import { BrandImage } from "@/components/directories/BrandImage";
-import { BuyerPropertyProfile } from "@/components/map/BuyerPropertyProfile";
 import { BuyerListingLookup, type BuyerListingRecord, type BuyerVerifiedParcelLink } from "@/components/map/BuyerListingLookup";
 import { ProjectReportModal } from "@/components/map/ProjectReportModal";
 import { websiteFaviconUrl } from "@/lib/brand-assets";
@@ -2034,13 +2033,6 @@ export function MapExperience() {
       : hasParcelUnitPriceOnly
         ? "Average transaction price / m²"
         : "Price information";
-  const buyerProfilePriceEvidenceNote = hasSourcedParcelPrice
-    ? "Source-supplied price record. Review the named source and its observation date before relying on it."
-    : hasParcelAskingPrice
-      ? "Calculated from parcel area × average transaction price per m². This is not a verified listing or completed-sale price."
-      : hasParcelUnitPriceOnly
-        ? "An area-level price per square metre is available, but no parcel total is calculated."
-        : "No parcel-specific price or usable area-level benchmark is available.";
   const selectedDistrictPriceBenchmark = selectedArea
     ? getDistrictLandPriceBenchmark(selectedArea.district)
     : null;
@@ -4035,18 +4027,6 @@ export function MapExperience() {
             ) : null}
 
             {selectedArea.level === "parcel" ? (
-              <BuyerPropertyProfile
-                area={selectedArea}
-                linkedProject={selectedParcelProject}
-                priceEvidenceLabel={parcelPriceDisplayLabel}
-                priceEvidenceNote={buyerProfilePriceEvidenceNote}
-                transactionBenchmarkPerM2={parcelUnitPriceEstimate?.pricePerM2 ?? null}
-                linkedListing={selectedBuyerListing && selectedArea.upi && selectedBuyerListing.link.upi.trim().toLocaleUpperCase("en") === selectedArea.upi.trim().toLocaleUpperCase("en") ? selectedBuyerListing.listing : null}
-                listingParcelLink={selectedBuyerListing && selectedArea.upi && selectedBuyerListing.link.upi.trim().toLocaleUpperCase("en") === selectedArea.upi.trim().toLocaleUpperCase("en") ? selectedBuyerListing.link : null}
-              />
-            ) : null}
-
-            {selectedArea.level === "parcel" ? (
               <>
               <div className="parcel-details" aria-label="Selected parcel information">
                 {selectedParcelProject ? (
@@ -4091,11 +4071,19 @@ export function MapExperience() {
                 <div className="parcel-fact">
                   <ParcelFactIcon name="district" />
                   <div className="parcel-fact-copy">
-                    <span>District / ID · Sector / ID</span>
+                    <span>District</span>
                     <strong>
                       {selectedArea.district}
                       {selectedArea.districtId ? " · ID " + selectedArea.districtId : ""}
-                      {selectedArea.sector ? " · " + selectedArea.sector : ""}
+                    </strong>
+                  </div>
+                </div>
+                <div className="parcel-fact">
+                  <ParcelFactIcon name="sector" />
+                  <div className="parcel-fact-copy">
+                    <span>Sector</span>
+                    <strong>
+                      {selectedArea.sector ?? "Not published"}
                       {selectedArea.sectorId ? " · ID " + selectedArea.sectorId : ""}
                     </strong>
                   </div>
@@ -4103,11 +4091,19 @@ export function MapExperience() {
                 <div className="parcel-fact">
                   <ParcelFactIcon name="cell" />
                   <div className="parcel-fact-copy">
-                    <span>Cell / ID · Village / ID</span>
+                    <span>Cell</span>
                     <strong>
                       {selectedArea.cell ?? "Not published"}
                       {selectedArea.cellId ? " · ID " + selectedArea.cellId : ""}
-                      {selectedArea.village ? " · " + selectedArea.village : ""}
+                    </strong>
+                  </div>
+                </div>
+                <div className="parcel-fact">
+                  <ParcelFactIcon name="village" />
+                  <div className="parcel-fact-copy">
+                    <span>Village</span>
+                    <strong>
+                      {selectedArea.village ?? "Not published"}
                       {selectedArea.villageId ? " · ID " + selectedArea.villageId : ""}
                     </strong>
                   </div>
