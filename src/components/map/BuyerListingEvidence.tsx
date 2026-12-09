@@ -35,13 +35,13 @@ export function BuyerListingEvidence({ linkedListing, listingParcelLink }: Props
   const advertisedPlotArea = Number(linkedListing.plotAreaSqm ?? linkedListing.propertyAreaSqm ?? "");
 
   return (
-    <section aria-label="Verified source listing" className={styles.evidence}>
+    <section aria-label="Source listing linked to parcel" className={styles.evidence}>
       <div className={styles.header}>
         <div>
           <p className={styles.eyebrow}>SOURCE LISTING</p>
-          <h3>Verified listing linked to this UPI</h3>
+          <h3>Source listing linked to this UPI</h3>
         </div>
-        <span className={styles.status}>UPI relationship checked</span>
+        <span className={styles.status}>Parcel link checked</span>
       </div>
       <div className={styles.summary}>
         <div>
