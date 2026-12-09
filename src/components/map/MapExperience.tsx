@@ -573,7 +573,7 @@ type AreaSearchResponse = {
   hasMore?: boolean;
 };
 type ComparisonZoningResponse = { status?: "found" | "not-covered"; zones?: Array<{ code: string | null; name: string }>; error?: string };
-type NearbyAccessCategory = "Road access" | "School" | "University / college" | "Clinic / hospital" | "Public transport" | "Mall" | "Town centre" | "Airport" | "Landmark" | "Village office";
+type NearbyAccessCategory = "Road access" | "School" | "University / college" | "Clinic / hospital" | "Bus station / stop" | "Mall" | "Town centre" | "Airport";
 type NearbyAccessItem = {
   id: string;
   category: NearbyAccessCategory;
@@ -596,12 +596,10 @@ const NEARBY_ACCESS_ICONS: Record<NearbyAccessCategory, LucideIcon> = {
   "School": GraduationCap,
   "University / college": GraduationCap,
   "Clinic / hospital": Stethoscope,
-  "Public transport": Bus,
+  "Bus station / stop": Bus,
   "Mall": ShoppingBag,
   "Town centre": Building2,
-  "Airport": Plane,
-  "Landmark": MapPinned,
-  "Village office": Landmark
+  "Airport": Plane
 };
 
 type TransactionEstimateResponse = {
@@ -4198,7 +4196,7 @@ export function MapExperience() {
                   <span>Nearest mapped</span>
                 </div>
                 {nearbyAccess?.status === "loading" ? (
-                  <p className="parcel-access-message" role="status">Finding nearby roads, schools, universities, hospitals, transport, malls, town centres and airports…</p>
+                  <p className="parcel-access-message" role="status">Finding nearby roads, schools, universities, hospitals, bus stations, malls, town centres and airports…</p>
                 ) : nearbyAccess?.status === "error" ? (
                   <p className="parcel-access-message" role="status">Could not retrieve nearby access information. This does not mean the parcel has no road access.</p>
                 ) : nearbyAccess?.items.length ? (
