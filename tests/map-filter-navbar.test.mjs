@@ -411,4 +411,4 @@ test("parcel location access uses distinct Lucide icons for buyer-relevant nearb
   assert.match(source, /NEARBY_ACCESS_ICONS\\[item\\.category\\]/);
   assert.match(source, /<CategoryIcon aria-hidden="true" size=\\{15\\}/);
   assert.match(styles, /\\.parcel-access-category svg/);
-});;
+});
