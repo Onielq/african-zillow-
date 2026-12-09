@@ -909,8 +909,8 @@ const MARKET_METRICS: Array<{
     id: "transactionVolume",
     label: "Transaction volume",
     shortLabel: "Transactions",
-    description: "How many registered land transactions take place in an area.",
-    dataStatus: "NISR Statistical Yearbook 2025 Table 5.2 supplies annual district transaction totals for 2023. The app divides those totals by 12 for a historical monthly baseline in Gasabo, Kicukiro and Nyarugenge. For Bugesera, 4,350 is a user-reported month-to-date reading observed 24 Oct 2026; an indexed overview separately showed 4,031, so the current figure remains unverified. Sector, cell and village numbers are modelled by their share of returned cadastral parcel records, not official transaction counts. The public Data Sharing Platform lists transaction summaries by district, sector and cell, but approved access is required before integrating that dataset. Transaction volume is activity, not proof of price appreciation."
+    description: "Registered transaction activity can indicate market liquidity, but it is not rental income or cash flow.",
+    dataStatus: "NISR Statistical Yearbook 2025 Table 5.2 supplies annual district transaction totals for 2023. The app divides those totals by 12 for a historical monthly baseline in Gasabo, Kicukiro and Nyarugenge. For Bugesera, 4,350 is a user-reported month-to-date reading observed 24 Oct 2026; an indexed overview separately showed 4,031, so the current figure remains unverified. Sector, cell and village numbers are modelled by their share of returned cadastral parcel records, not official transaction counts. The public Data Sharing Platform lists transaction summaries by district, sector and cell, but approved access is required before integrating that dataset. Transaction volume is activity and a possible liquidity signal, not proof of price appreciation or cash flow."
   },
   {
     id: "capitalAppreciation",
@@ -923,21 +923,21 @@ const MARKET_METRICS: Array<{
     id: "rentalYield",
     label: "Rental yield",
     shortLabel: "Rental yield",
-    description: "Annual rent relative to purchase price, before costs.",
-    dataStatus: "Verified rent and sale-price records are both required; neither feed is connected."
+    description: "Verified annual rent relative to market value, before costs. Vacant land has no conventional yield without a lease or other income.",
+    dataStatus: "Verified lease income and a comparable land value are required. No verified land lease or rental feed is connected; do not infer yield from asking prices."
   },
   {
     id: "marketSupply",
     label: "Market supply",
     shortLabel: "Market supply",
-    description: "Properties actively available to buy or rent.",
+    description: "Current residential property inventory. This is not a measure of land availability.",
     dataStatus: "Active property inventory is not connected. Registered parcel totals are not the same as properties for sale."
   },
   {
     id: "upcomingSupply",
     label: "Upcoming supply",
     shortLabel: "Upcoming supply",
-    description: "Verified planned developments and units expected to enter the market.",
+    description: "Verified residential development pipeline. Land releases require a separate government parcel or subdivision dataset.",
     dataStatus: "A verified developer and construction pipeline is not connected."
   }
 ];
