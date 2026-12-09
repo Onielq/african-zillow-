@@ -276,19 +276,30 @@ async function calculateNearbyRoutes(lat: number, lon: number): Promise<{ items:
     "School", "University / college", "Clinic / hospital", "Bus station / stop",
     "Mall", "Town centre", "Airport"
   ];
-  const nearest = categories.map((category) => Array.from(unique.values())
-    .filter((candidate) => candidate.category === category)
-    .sort((a, b) => a.straightKm - b.straightKm)[0])
-    .filter((candidate): candidate is Candidate => Boolean(candidate));
-  const routedItems = await Promise.all(nearest.map((candidate) => getRoadRoute({ lat, lon }, candidate)));
+  const nearestByRoad = await Promise.all(categories.map(async (category) => {
+    const candidates = Array.from(unique.values())
+      .filter((candidate) => candidate.category === category)
+      .sort((a, b) => a.straightKm - b.straightKm)
+      .slice(0, 2);
+    if (!candidates.length) return null;
+    const routes = await Promise.all(candidates.map(async (candidate) => ({
+      candidate,
+      route: await getRoadRoute({ lat, lon }, candidate)
+    })));
+    const routed = routes
+      .filter((item) => item.route.routeStatus === "routed" && item.route.distanceKm !== null)
+      .sort((a, b) => (a.route.distanceKm ?? Number.POSITIVE_INFINITY) - (b.route.distanceKm ?? Number.POSITIVE_INFINITY));
+    return routed[0]?.route ?? routes[0]?.route ?? null;
+  }));
+  const routedItems = nearestByRoad.filter((item): item is RouteResult => Boolean(item));
   const items: RouteResult[] = [
     ...(nearestRoad ? [nearestRoad] : []),
     ...routedItems
   ];
   const noteParts = [
-    "Distances to schools, universities, hospitals, bus stops, malls, town centres and airports are road-route estimates from the selected parcel coordinate; routes do not include live traffic.",
+    "For each destination category, the two closest mapped candidates are checked and the shorter available road route is shown. Routes do not include live traffic.",
     "Road access is the straight-line distance from the parcel centre to the nearest mapped road segment. It does not prove a driveway, public right-of-way or legal access.",
-    "OpenStreetMap may have incomplete or outdated facility and landmark coverage."
+    "OpenStreetMap may have incomplete or outdated facility coverage."
   ];
   if (!nearestRoad) noteParts.push("No nearby mapped road geometry was returned by the map source for this request.");
   return { items, note: noteParts.join(" ") };
