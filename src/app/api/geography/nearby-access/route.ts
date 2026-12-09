@@ -244,8 +244,8 @@ async function calculateNearbyRoutes(lat: number, lon: number): Promise<{ items:
   }
 
   // Measure the shortest distance from the parcel-area center to a mapped
-  // trunk/primary/secondary/tertiary road segment. This is straight-line
-  // proximity, not a driving route or a legal driveway-access determination.
+  // public or local road segment. This is straight-line proximity, not a
+  // driving route or a legal driveway-access determination.
   let nearestRoad: RouteResult | null = null;
   let nearestRoadDistanceKm = Number.POSITIVE_INFINITY;
   for (const road of roadElements) {
@@ -260,7 +260,7 @@ async function calculateNearbyRoutes(lat: number, lon: number): Promise<{ items:
         nearestRoad = {
           id: "osm-road-" + road.id,
           category: "Road access",
-          name: tags.name?.trim() || tags["name:en"]?.trim() || highway.charAt(0).toUpperCase() + highway.slice(1) + " road",
+          name: tags.name?.trim() ? tags.name.trim() + " · " + highway : tags["name:en"]?.trim() ? tags["name:en"].trim() + " · " + highway : highway.charAt(0).toUpperCase() + highway.slice(1) + " road",
           distanceKm: Math.round(distanceKm * 1000) / 1000,
           timeMinutes: null,
           routeStatus: "straight-line"
