@@ -3077,7 +3077,7 @@ export function MapExperience() {
                         </strong>
                         <small>
                           {priceUsesParcelMapEstimate
-                            ? "Parcel price filters include source-backed parcel price records only. Area averages are not converted into parcel prices."
+                            ? "Parcel price filters include only source-confirmed asking prices for parcels marked available. Area averages are never converted into parcel prices."
                             : marketInventory?.message ?? (marketInventory?.dataStatus === "available"
                               ? "Counts include current, source-authorized listings inside the visible map bounds."
                               : "Listing counts use current source-authorized asking-price records inside the visible map bounds.")}
