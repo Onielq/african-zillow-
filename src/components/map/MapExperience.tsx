@@ -1931,8 +1931,11 @@ export function MapExperience() {
   const visibleMarketMetrics = propertyScope === "land"
     ? MARKET_METRICS.filter((metric) => metric.id !== "marketSupply" && metric.id !== "upcomingSupply")
     : MARKET_METRICS;
+  const effectiveSelectedMetric = visibleMarketMetrics.some((metric) => metric.id === selectedMetric)
+    ? selectedMetric
+    : visibleMarketMetrics[0].id;
   const activeMetric =
-    visibleMarketMetrics.find((metric) => metric.id === selectedMetric) ??
+    visibleMarketMetrics.find((metric) => metric.id === effectiveSelectedMetric) ??
     visibleMarketMetrics[0];
   const selectedLandPrice = selectedArea
     ? lookupLandPriceForArea(landPriceRows, selectedArea)
@@ -2035,12 +2038,6 @@ export function MapExperience() {
   const selectedDistrictPriceBenchmark = selectedArea
     ? getDistrictLandPriceBenchmark(selectedArea.district)
     : null;
-
-  useEffect(() => {
-    if (propertyScope === "land" && (selectedMetric === "marketSupply" || selectedMetric === "upcomingSupply")) {
-      setSelectedMetric("averageLandPricePerM2");
-    }
-  }, [propertyScope, selectedMetric]);
 
   useEffect(() => {
     if (
@@ -2524,8 +2521,8 @@ export function MapExperience() {
       <section aria-label="Map workspace" className="map-workspace">
         <MapView
           basemapMode={basemapMode}
-          showLandPriceHeatmap={selectedMetric === "averageLandPricePerM2"}
-          selectedMetric={selectedMetric}
+          showLandPriceHeatmap={effectiveSelectedMetric === "averageLandPricePerM2"}
+          selectedMetric={effectiveSelectedMetric}
           showLayers={showLayers}
           showZoning={showZoning}
           showScope="pilot"
@@ -3592,8 +3589,8 @@ export function MapExperience() {
               <div className="metrics-option-list">
                 {visibleMarketMetrics.map((metric) => (
                   <button
-                    aria-pressed={selectedMetric === metric.id}
-                    className={selectedMetric === metric.id ? "metrics-option metrics-option-active" : "metrics-option"}
+                    aria-pressed={effectiveSelectedMetric === metric.id}
+                    className={effectiveSelectedMetric === metric.id ? "metrics-option metrics-option-active" : "metrics-option"}
                     key={metric.id}
                     onClick={() => {
                       setSelectedMetric(metric.id);
@@ -3872,13 +3869,13 @@ export function MapExperience() {
                 <div className="metric-info-unit">
                   <span>Expected unit</span>
                   <strong>
-                    {selectedMetric === "averageLandPricePerM2"
+                    {effectiveSelectedMetric === "averageLandPricePerM2"
                       ? "RWF per m²"
-                      : selectedMetric === "transactionVolume"
+                      : effectiveSelectedMetric === "transactionVolume"
                         ? "Count of registered land transactions"
-                        : selectedMetric === "capitalAppreciation" || selectedMetric === "rentalYield"
+                        : effectiveSelectedMetric === "capitalAppreciation" || effectiveSelectedMetric === "rentalYield"
                           ? "Percent (%)"
-                          : selectedMetric === "marketSupply"
+                          : effectiveSelectedMetric === "marketSupply"
                             ? "Count of active sale/rent listings"
                             : "Count of expected units from verified projects"}
                   </strong>
@@ -3887,7 +3884,7 @@ export function MapExperience() {
                   <strong>Data status</strong>
                   <p>{activeMetric.dataStatus}</p>
                 </div>
-                {selectedMetric === "transactionVolume" ? (
+                {effectiveSelectedMetric === "transactionVolume" ? (
                   <div className="transaction-types-note">
                     <strong>Transaction types to track</strong>
                     <p>
@@ -3910,28 +3907,28 @@ export function MapExperience() {
                 <div className="metric-info-status">
                   <strong>Map interpretation</strong>
                   <p>
-                    Current filters: {selectedMetric === "averageLandPricePerM2" ? (PROPERTY_SCOPES.find((item) => item.value === propertyScope)?.label ?? "Land") + " · static district/cell transaction-price snapshot" : (PROPERTY_SCOPES.find((item) => item.value === propertyScope)?.label ?? "All") + " · " + (ANALYSIS_PERIODS.find((item) => item.value === analysisPeriod)?.label ?? "1 year")}.
-                    {selectedMetric === "averageLandPricePerM2"
+                    Current filters: {effectiveSelectedMetric === "averageLandPricePerM2" ? (PROPERTY_SCOPES.find((item) => item.value === propertyScope)?.label ?? "Land") + " · static district/cell transaction-price snapshot" : (PROPERTY_SCOPES.find((item) => item.value === propertyScope)?.label ?? "All") + " · " + (ANALYSIS_PERIODS.find((item) => item.value === analysisPeriod)?.label ?? "1 year")}.
+                    {effectiveSelectedMetric === "averageLandPricePerM2"
                       ? " District polygons are shaded by the sourced land-price snapshot. Period filtering is not applied because the source observation date is not exposed; prices for sectors, cells, villages or individual plots are not inferred."
                       : " The map keeps administrative colors for this metric until verified market data can be joined to the polygons."}
                   </p>
                 </div>
-                {selectedMetric === "averageLandPricePerM2" ? (
+                {effectiveSelectedMetric === "averageLandPricePerM2" ? (
                   <div className="land-price-legend" aria-label="Land price heatmap legend">
                     <span>RWF/m²</span>
                     <div className="land-price-legend-scale" />
                     <div className="land-price-legend-labels"><span>Lower</span><span>Higher</span></div>
                   </div>
                 ) : null}
-                {selectedMetric === "averageLandPricePerM2" ? (
+                {effectiveSelectedMetric === "averageLandPricePerM2" ? (
                   <a className="metric-info-source" href={LAND_PRICE_PRICES_CROSSCHECK_SOURCE} target="_blank" rel="noreferrer">
                     Open Rwanda Land Dashboard ↗
                   </a>
-                ) : selectedMetric === "transactionVolume" ? (
+                ) : effectiveSelectedMetric === "transactionVolume" ? (
                   <a className="metric-info-source" href={TRANSACTION_DASHBOARD_SOURCE} target="_blank" rel="noreferrer">
                     Open official transaction dashboard ↗
                   </a>
-                ) : selectedMetric === "capitalAppreciation" ? (
+                ) : effectiveSelectedMetric === "capitalAppreciation" ? (
                   <a className="metric-info-source" href="https://data.gov.rw/datasets/3cee397e-8da0-418f-a382-b97feffba7ed" target="_blank" rel="noreferrer">
                     Review annual transaction dataset and access terms ↗
                   </a>
