@@ -808,7 +808,7 @@ test("map price tags use one compact uppercase formatter, preserve zoom hierarch
   assert.match(mapView, /activeIndex <= AREA_LEVELS\.indexOf\("village"\)/);
   assert.match(mapView, /activeFootprintRatio >= ADMIN_FOOTPRINT_PREFETCH_RATIO/);
   assert.match(mapView, /requestedLevels\.push\(nextLevel\)/);
-  assert.match(mapView, /This map metric is an area-level RWF\\/m² reference/);
+  assert.match(mapView, /This map metric is an area-level RWF\/m² reference/);
   assert.match(mapView, /no parcel-level transaction series is connected, so no parcel price bubble is shown/);
   assert.doesNotMatch(mapView, /status = "calculated-asking-price"/);
   assert.match(mapView, /properties\.parcel_size_m2/);
