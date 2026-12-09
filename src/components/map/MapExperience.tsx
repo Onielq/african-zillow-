@@ -4043,111 +4043,117 @@ export function MapExperience() {
                     </div>
                   </div>
                 ) : null}
-                <div className="parcel-fact">
-                  <ParcelFactIcon name="identifier" />
-                  <div className="parcel-fact-copy">
-                    <span>Unique parcel identifier (UPI)</span>
-                    <strong>{selectedArea.upi ?? "Not published"}</strong>
+                <div className="parcel-overview-grid" aria-label="Parcel identity and size">
+                  <div className="parcel-fact parcel-fact-upi">
+                    <ParcelFactIcon name="identifier" />
+                    <div className="parcel-fact-copy">
+                      <span>Unique parcel identifier (UPI)</span>
+                      <strong>{selectedArea.upi ?? "Not published"}</strong>
+                    </div>
+                  </div>
+                  <div className="parcel-fact">
+                    <ParcelFactIcon name="number" />
+                    <div className="parcel-fact-copy">
+                      <span>Parcel number</span>
+                      <strong>{selectedArea.parcelNumber ?? "Not published"}</strong>
+                    </div>
+                  </div>
+                  <div className="parcel-fact parcel-fact-area">
+                    <ParcelFactIcon name="area" />
+                    <div className="parcel-fact-copy">
+                      <span>{selectedArea.parcelSizeSource === "geometry-estimate" ? "Approx. area from mapped boundary" : "Parcel area"}</span>
+                      <strong>
+                        {typeof selectedArea.parcelSizeM2 === "number"
+                          ? new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(selectedArea.parcelSizeM2) + " m²"
+                          : "Not published"}
+                      </strong>
+                    </div>
                   </div>
                 </div>
-                <div className="parcel-fact">
-                  <ParcelFactIcon name="number" />
-                  <div className="parcel-fact-copy">
-                    <span>Parcel number</span>
-                    <strong>{selectedArea.parcelNumber ?? "Not published"}</strong>
+                <section className="parcel-admin-section" aria-label="Administrative location">
+                  <div className="parcel-section-heading">
+                    <strong>Administrative location</strong>
+                    <span>Parcel hierarchy</span>
                   </div>
-                </div>
-                <div className="parcel-fact">
-                  <ParcelFactIcon name="area" />
-                  <div className="parcel-fact-copy">
-                    <span>{selectedArea.parcelSizeSource === "geometry-estimate" ? "Approx. area from mapped boundary" : "Parcel area"}</span>
-                    <strong>
-                      {typeof selectedArea.parcelSizeM2 === "number"
-                        ? new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(selectedArea.parcelSizeM2) + " m²"
-                        : "Not published"}
-                    </strong>
+                  <div className="parcel-admin-grid">
+                    <div className="parcel-fact">
+                      <ParcelFactIcon name="district" />
+                      <div className="parcel-fact-copy">
+                        <span>District</span>
+                        <strong>{selectedArea.district}{selectedArea.districtId ? " · ID " + selectedArea.districtId : ""}</strong>
+                      </div>
+                    </div>
+                    <div className="parcel-fact">
+                      <ParcelFactIcon name="sector" />
+                      <div className="parcel-fact-copy">
+                        <span>Sector</span>
+                        <strong>{selectedArea.sector ?? "Not published"}{selectedArea.sectorId ? " · ID " + selectedArea.sectorId : ""}</strong>
+                      </div>
+                    </div>
+                    <div className="parcel-fact">
+                      <ParcelFactIcon name="cell" />
+                      <div className="parcel-fact-copy">
+                        <span>Cell</span>
+                        <strong>{selectedArea.cell ?? "Not published"}{selectedArea.cellId ? " · ID " + selectedArea.cellId : ""}</strong>
+                      </div>
+                    </div>
+                    <div className="parcel-fact">
+                      <ParcelFactIcon name="village" />
+                      <div className="parcel-fact-copy">
+                        <span>Village</span>
+                        <strong>{selectedArea.village ?? "Not published"}{selectedArea.villageId ? " · ID " + selectedArea.villageId : ""}</strong>
+                      </div>
+                    </div>
                   </div>
-                </div>
-                <div className="parcel-fact">
-                  <ParcelFactIcon name="district" />
-                  <div className="parcel-fact-copy">
-                    <span>District</span>
-                    <strong>
-                      {selectedArea.district}
-                      {selectedArea.districtId ? " · ID " + selectedArea.districtId : ""}
-                    </strong>
-                  </div>
-                </div>
-                <div className="parcel-fact">
-                  <ParcelFactIcon name="sector" />
-                  <div className="parcel-fact-copy">
-                    <span>Sector</span>
-                    <strong>
-                      {selectedArea.sector ?? "Not published"}
-                      {selectedArea.sectorId ? " · ID " + selectedArea.sectorId : ""}
-                    </strong>
-                  </div>
-                </div>
-                <div className="parcel-fact">
-                  <ParcelFactIcon name="cell" />
-                  <div className="parcel-fact-copy">
-                    <span>Cell</span>
-                    <strong>
-                      {selectedArea.cell ?? "Not published"}
-                      {selectedArea.cellId ? " · ID " + selectedArea.cellId : ""}
-                    </strong>
-                  </div>
-                </div>
-                <div className="parcel-fact">
-                  <ParcelFactIcon name="village" />
-                  <div className="parcel-fact-copy">
-                    <span>Village</span>
-                    <strong>
-                      {selectedArea.village ?? "Not published"}
-                      {selectedArea.villageId ? " · ID " + selectedArea.villageId : ""}
-                    </strong>
-                  </div>
-                </div>
-                <div className="parcel-fact parcel-fact-zoning">
-                  <ParcelFactIcon name="zoning" />
-                  <div className="parcel-fact-copy">
-                    <span>Zoning / planning designation</span>
-                    {!selectedArea.upi ? (
-                      <strong>Zoning unavailable — parcel identifier is missing</strong>
-                    ) : selectedArea.zoningStatus === "loading" || !selectedArea.zoningStatus ? (
-                      <strong>Checking mapped zoning…</strong>
-                    ) : selectedArea.zoningStatus === "found" ? (
-                      selectedArea.zoning?.length ? (
-                        selectedArea.zoning.length === 1 ? (
-                          <strong>{zoningEntryLabel(selectedArea.zoning[0])}</strong>
-                        ) : (
-                          <div className="parcel-zoning-results">
-                            <strong>Multiple mapped designations</strong>
-                            <ul className="parcel-zoning-list">
-                              {selectedArea.zoning.map((zone, index) => (
-                                <li key={(zone.code ?? zone.name) + "-" + index}>
-                                  <span>{zoningEntryLabel(zone)}</span>
-                                </li>
-                              ))}
-                            </ul>
-                            <small className="parcel-zoning-note">
-                              {selectedArea.zoning.some((zone) => zone.sourceListsMultipleCodes)
-                                ? "The source lists several codes in one record. Confirm which designation applies with the planning authority."
-                                : "This parcel intersects multiple zoning areas. The map cannot determine which rule takes precedence."}
-                            </small>
-                          </div>
-                        )
-                      ) : (
-                        <strong>Mapped area found, but no zoning label was supplied</strong>
-                      )
-                    ) : selectedArea.zoningStatus === "not-covered" ? (
-                      <strong>No zoning designation mapped for this parcel</strong>
-                    ) : (
-                      <strong>Zoning data unavailable</strong>
-                    )}
-                  </div>
-                </div>
+                </section>
               </div>
+              <section className="parcel-planning-panel" aria-label="Planning and restrictions">
+                <div className="parcel-section-heading">
+                  <div>
+                    <span>LAND USE</span>
+                    <strong>Planning & restrictions</strong>
+                  </div>
+                  <span>{selectedArea.zoningStatus === "found" ? "Mapped record" : "Evidence status"}</span>
+                </div>
+                {!selectedArea.upi ? (
+                  <p className="parcel-panel-message">Zoning cannot be checked because this parcel has no UPI.</p>
+                ) : selectedArea.zoningStatus === "loading" || !selectedArea.zoningStatus ? (
+                  <p className="parcel-panel-message" role="status">Checking the published planning layers…</p>
+                ) : selectedArea.zoningStatus === "found" && selectedArea.zoning?.length ? (
+                  <div className="parcel-zone-list">
+                    {selectedArea.zoning.map((zone, index) => (
+                      <article className="parcel-zone-item" key={(zone.code ?? zone.name) + "-" + index}>
+                        <strong>{zoningEntryLabel(zone)}</strong>
+                        {zone.condition?.trim() ? <p><b>Conditions</b> {zone.condition}</p> : null}
+                        {zone.prohibited?.trim() ? <p><b>Prohibited</b> {zone.prohibited}</p> : null}
+                        {zone.buffer?.trim() ? <p><b>Buffer / setback</b> {zone.buffer}</p> : null}
+                        {selectedArea.province?.toLowerCase().includes("kigali") && zone.code && KIGALI_ZONE_PLOT_RULES[zone.code] ? (
+                          <p><b>Kigali plot rule</b> {KIGALI_ZONE_PLOT_RULES[zone.code]}</p>
+                        ) : null}
+                      </article>
+                    ))}
+                    {selectedArea.zoning.some((zone) => zone.sourceListsMultipleCodes) ? (
+                      <p className="parcel-panel-message">The source record lists multiple zoning codes together. Confirm which designation and conditions apply with the planning authority.</p>
+                    ) : selectedArea.zoning.length > 1 ? (
+                      <p className="parcel-panel-message">The parcel intersects multiple mapped planning areas. This map cannot decide which rule takes precedence.</p>
+                    ) : null}
+                  </div>
+                ) : selectedArea.zoningStatus === "not-covered" ? (
+                  <p className="parcel-panel-message">No zoning designation is mapped for this parcel. This does not mean the land has no planning restrictions.</p>
+                ) : (
+                  <p className="parcel-panel-message">Planning data could not be confirmed from the connected source.</p>
+                )}
+                <div className="parcel-constraint-row">
+                  <strong>Wetland overlay</strong>
+                  <span>{typeof selectedArea.wetlandAreaM2 === "number"
+                    ? selectedArea.wetlandAreaM2 > 0
+                      ? new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(selectedArea.wetlandAreaM2) + " m² mapped overlap"
+                      : "No overlap in the connected layer"
+                    : "No overlap data supplied"}</span>
+                </div>
+                <p className="parcel-risk-note">A zoning map is not a building permit. Title, ownership, encumbrances, easements, road reserves, servitudes and final buildability are not verified here. Confirm them with the competent authority before paying.</p>
+                {selectedArea.zoningSource ? <small className="parcel-source-line">Planning source: {selectedArea.zoningSource}</small> : null}
+              </section>
               <div className="parcel-extra-details">
                 {typeof selectedArea.wetlandAreaM2 === "number" && selectedArea.wetlandAreaM2 > 0 ? (
                   <div>
