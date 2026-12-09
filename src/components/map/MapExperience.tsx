@@ -40,6 +40,7 @@ import {
 } from "lucide-react";
 import { BrandImage } from "@/components/directories/BrandImage";
 import { BuyerListingLookup, type BuyerListingRecord, type BuyerVerifiedParcelLink } from "@/components/map/BuyerListingLookup";
+import { BuyerListingEvidence } from "@/components/map/BuyerListingEvidence";
 import { ProjectReportModal } from "@/components/map/ProjectReportModal";
 import { websiteFaviconUrl } from "@/lib/brand-assets";
 import { gsap } from "gsap";
@@ -4023,6 +4024,7 @@ export function MapExperience() {
                       <span>Development on this parcel</span>
                       <strong>{selectedParcelProject.name}</strong>
                       <small>{selectedParcelProject.developer}</small>
+                      <small>Project directory match only · registration and approvals are not verified here.</small>
                     </div>
                   </div>
                 ) : null}
@@ -4190,6 +4192,10 @@ export function MapExperience() {
                 <p className="parcel-price-history-note">Dated comparable sales and this parcel transaction/listing history are not connected yet. Price growth cannot be calculated reliably from this snapshot.</p>
                 <a className="parcel-source-link" href={LAND_PRICE_BENCHMARK_SOURCE} target="_blank" rel="noreferrer">Open Rwanda Land Dashboard source ↗</a>
               </section>
+              <BuyerListingEvidence
+                linkedListing={selectedBuyerListing && selectedArea.upi && selectedBuyerListing.link.upi.trim().toLocaleUpperCase("en") === selectedArea.upi.trim().toLocaleUpperCase("en") ? selectedBuyerListing.listing : null}
+                listingParcelLink={selectedBuyerListing && selectedArea.upi && selectedBuyerListing.link.upi.trim().toLocaleUpperCase("en") === selectedArea.upi.trim().toLocaleUpperCase("en") ? selectedBuyerListing.link : null}
+              />
               <section className="parcel-access-panel" aria-label="Nearby places and road access">
                 <div className="parcel-section-heading">
                   <div>
