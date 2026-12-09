@@ -13,7 +13,7 @@ type OsmElement = {
   tags?: Record<string, string | undefined>;
 };
 type OsmResponse = { elements?: OsmElement[]; remark?: string };
-type NearbyCategory = "Road access" | "School" | "University / college" | "Clinic / hospital" | "Public transport" | "Mall" | "Town centre" | "Airport" | "Landmark" | "Village office";
+type NearbyCategory = "Road access" | "School" | "University / college" | "Clinic / hospital" | "Bus station / stop" | "Mall" | "Town centre" | "Airport";
 type NearbyAmenityCategory = Exclude<NearbyCategory, "Road access">;
 type Candidate = { id: string; name: string; category: NearbyAmenityCategory; lat: number; lon: number; straightKm: number };
 type RouteResult = { id: string; category: NearbyCategory; name: string; distanceKm: number | null; timeMinutes: number | null; routeStatus: "routed" | "straight-line" | "unavailable" };
@@ -43,13 +43,6 @@ function haversineKm(aLat: number, aLon: number, bLat: number, bLon: number): nu
 function classify(tags: Record<string, string | undefined>): NearbyAmenityCategory | null {
   const amenity = (tags.amenity ?? "").toLowerCase();
   const healthcare = (tags.healthcare ?? "").toLowerCase();
-  const office = (tags.office ?? "").toLowerCase();
-  const government = (tags.government ?? "").toLowerCase();
-  const tourism = (tags.tourism ?? "").toLowerCase();
-  const leisure = (tags.leisure ?? "").toLowerCase();
-  const natural = (tags.natural ?? "").toLowerCase();
-  const waterway = (tags.waterway ?? "").toLowerCase();
-  const historic = (tags.historic ?? "").toLowerCase();
   const place = (tags.place ?? "").toLowerCase();
   const aeroway = (tags.aeroway ?? "").toLowerCase();
   const shop = (tags.shop ?? "").toLowerCase();
@@ -58,17 +51,10 @@ function classify(tags: Record<string, string | undefined>): NearbyAmenityCatego
   if (["university", "college"].includes(amenity)) return "University / college";
   if (["hospital", "clinic", "doctors", "pharmacy"].includes(amenity) ||
       ["hospital", "clinic", "doctor", "pharmacy"].includes(healthcare)) return "Clinic / hospital";
-  if (tags.highway === "bus_stop" || ["bus_stop", "bus_station"].includes(amenity)) return "Public transport";
+  if (tags.highway === "bus_stop" || ["bus_stop", "bus_station"].includes(amenity)) return "Bus station / stop";
   if (shop === "mall") return "Mall";
   if (["city", "town"].includes(place)) return "Town centre";
   if (["aerodrome", "airport"].includes(aeroway)) return "Airport";
-  if (amenity === "townhall" || ["government", "administrative"].includes(office) ||
-      government === "administrative") return "Village office";
-  if (["attraction", "viewpoint", "museum", "zoo", "theme_park"].includes(tourism) ||
-      ["park", "nature_reserve"].includes(leisure) ||
-      ["lake", "peak", "waterfall", "spring"].includes(natural) ||
-      ["river", "waterfall"].includes(waterway) ||
-      ["monument", "memorial", "castle", "ruins"].includes(historic)) return "Landmark";
   return null;
 }
 
@@ -77,12 +63,10 @@ function categoryName(category: NearbyAmenityCategory): string {
     case "School": return "Unnamed school";
     case "University / college": return "Unnamed university or college";
     case "Clinic / hospital": return "Unnamed medical facility";
-    case "Public transport": return "Unnamed transport stop";
+    case "Bus station / stop": return "Unnamed bus station or stop";
     case "Mall": return "Unnamed shopping mall";
     case "Town centre": return "Unnamed town centre";
     case "Airport": return "Unnamed airport";
-    case "Landmark": return "Unnamed landmark";
-    case "Village office": return "Unnamed local office";
   }
 }
 
@@ -90,16 +74,9 @@ function buildQuery(south: number, west: number, north: number, east: number): s
   const box = [south, west, north, east].map((value) => value.toFixed(6)).join(",");
   return [
     "[out:json][timeout:8];", "(",
-    'nwr["amenity"~"school|university|college|kindergarten|hospital|clinic|doctors|pharmacy|bus_station|bus_stop|townhall"](' + box + ");",
+    'nwr["amenity"~"school|university|college|kindergarten|hospital|clinic|doctors|pharmacy|bus_station|bus_stop"](' + box + ");",
     'nwr["shop"="mall"](' + box + ");",
     'nwr["healthcare"~"hospital|clinic|doctor|pharmacy"](' + box + ");",
-    'nwr["office"~"government|administrative"](' + box + ");",
-    'nwr["government"="administrative"](' + box + ");",
-    'nwr["tourism"~"attraction|viewpoint|museum|zoo|theme_park"](' + box + ");",
-    'nwr["leisure"~"park|nature_reserve"](' + box + ");",
-    'nwr["natural"~"lake|peak|waterfall|spring"](' + box + ");",
-    'nwr["waterway"~"river|waterfall"](' + box + ");",
-    'nwr["historic"~"monument|memorial|castle|ruins"](' + box + ");",
     'node["highway"="bus_stop"](' + box + ");",
     ");", "out center tags;"
   ].join("\n");
@@ -295,8 +272,8 @@ async function calculateNearbyRoutes(lat: number, lon: number): Promise<{ items:
   // Fetch road-route estimates for the nearest mapped facility in each category.
   // Calls are limited to one candidate per category and cached by parcel center.
   const categories: NearbyAmenityCategory[] = [
-    "School", "University / college", "Clinic / hospital", "Public transport",
-    "Mall", "Town centre", "Airport", "Landmark", "Village office"
+    "School", "University / college", "Clinic / hospital", "Bus station / stop",
+    "Mall", "Town centre", "Airport"
   ];
   const nearest = categories.map((category) => Array.from(unique.values())
     .filter((candidate) => candidate.category === category)
@@ -308,7 +285,7 @@ async function calculateNearbyRoutes(lat: number, lon: number): Promise<{ items:
     ...routedItems
   ];
   const noteParts = [
-    "Facility distances and driving times are road-route estimates from the selected parcel coordinate; routes do not include live traffic.",
+    "Distances to schools, universities, hospitals, bus stops, malls, town centres and airports are road-route estimates from the selected parcel coordinate; routes do not include live traffic.",
     "Road access is the straight-line distance from the parcel centre to the nearest mapped road segment. It does not prove a driveway, public right-of-way or legal access.",
     "OpenStreetMap may have incomplete or outdated facility and landmark coverage."
   ];
