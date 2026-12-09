@@ -4110,6 +4110,9 @@ export function MapExperience() {
                         {zone.condition?.trim() ? <p><b>Conditions</b> {zone.condition}</p> : null}
                         {zone.prohibited?.trim() ? <p><b>Prohibited</b> {zone.prohibited}</p> : null}
                         {zone.buffer?.trim() ? <p><b>Buffer / setback</b> {zone.buffer}</p> : null}
+                        {!zone.condition?.trim() && !zone.prohibited?.trim() && !zone.buffer?.trim() ? (
+                          <p>Detailed conditions, prohibited uses and buffers were not supplied in this source record. Check the governing plan.</p>
+                        ) : null}
                         {selectedArea.province?.toLowerCase().includes("kigali") && zone.code && KIGALI_ZONE_PLOT_RULES[zone.code] ? (
                           <p><b>Kigali plot rule</b> {KIGALI_ZONE_PLOT_RULES[zone.code]}</p>
                         ) : null}
