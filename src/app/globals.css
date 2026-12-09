@@ -6805,7 +6805,7 @@ input {
   min-height: 62px;
   align-items: center;
   gap: 9px;
-  padding: 10px;
+  padding: 8px;
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--surface-muted);
@@ -6821,6 +6821,9 @@ input {
 }
 
 .parcel-details .parcel-fact-area .parcel-fact-icon,
+.parcel-details .parcel-fact-copy { min-width: 0; }
+.parcel-details .parcel-fact-copy > strong { overflow-wrap: anywhere; }
+
 .parcel-details .parcel-fact-area .parcel-fact-copy > strong {
   color: var(--brand);
 }
@@ -6836,7 +6839,7 @@ input {
   min-width: 0;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
 }
 
 .parcel-section-heading > div {
@@ -6863,7 +6866,7 @@ input {
 .parcel-section-heading > span {
   flex: 0 0 auto;
   color: var(--ink-muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 650;
   text-align: right;
 }
@@ -6872,10 +6875,10 @@ input {
 .parcel-price-evidence,
 .parcel-risk-panel {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
   margin-top: 12px;
-  padding: 13px;
+  padding: 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-panel);
   background: var(--surface);
@@ -6890,7 +6893,7 @@ input {
   display: grid;
   gap: 6px;
   min-width: 0;
-  padding: 10px;
+  padding: 8px;
   border: 1px solid var(--border);
   border-radius: 9px;
   background: var(--surface-muted);
@@ -6906,7 +6909,7 @@ input {
 .parcel-zone-item p {
   margin: 0;
   color: var(--ink-secondary);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -6921,7 +6924,7 @@ input {
 .parcel-price-history-note {
   margin: 0;
   color: var(--ink-secondary);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -6938,13 +6941,13 @@ input {
 
 .parcel-constraint-row strong {
   color: var(--ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 750;
 }
 
 .parcel-constraint-row span {
   color: var(--ink-secondary);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
   text-align: right;
 }
@@ -6958,7 +6961,7 @@ input {
 
 .parcel-source-line {
   color: var(--ink-muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
@@ -6985,7 +6988,7 @@ input {
   align-content: start;
   gap: 6px;
   min-width: 0;
-  padding: 10px;
+  padding: 8px;
   border: 1px solid var(--border);
   border-radius: 9px;
   background: var(--surface-muted);
@@ -6993,7 +6996,7 @@ input {
 
 .parcel-price-evidence-grid > div > span {
   color: var(--ink-muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 680;
   line-height: 1.4;
 }
@@ -7008,7 +7011,7 @@ input {
 
 .parcel-price-evidence-grid > div > small {
   color: var(--ink-secondary);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
@@ -7020,7 +7023,7 @@ input {
   border-radius: 0 7px 7px 0;
   background: var(--surface-muted);
   color: var(--ink-secondary);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -7032,7 +7035,7 @@ input {
 .parcel-source-link {
   justify-self: start;
   color: var(--brand);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 740;
   text-decoration: none;
 }
@@ -7042,10 +7045,16 @@ input {
   text-underline-offset: 3px;
 }
 
+.parcel-source-link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
 .parcel-access-panel {
-  gap: 10px;
+  gap: 8px;
   margin-top: 12px;
-  padding: 13px;
+  padding: 12px;
   border-color: var(--border);
   border-radius: var(--radius-panel);
   background: var(--surface);
@@ -7069,25 +7078,25 @@ input {
 
 .parcel-access-panel .parcel-access-category {
   color: var(--ink-secondary);
-  font-size: 10px;
+  font-size: 11px;
   white-space: normal;
 }
 
 .parcel-access-panel .parcel-access-list li strong {
   color: var(--ink);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .parcel-access-panel .parcel-access-list li small {
   color: var(--brand);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 720;
   white-space: normal;
 }
 
 .parcel-access-panel .parcel-access-note {
   color: var(--ink-muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.5;
 }
 
@@ -7113,13 +7122,13 @@ input {
 
 .parcel-risk-panel li strong {
   color: var(--ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 760;
 }
 
 .parcel-risk-panel li span {
   color: var(--ink-secondary);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.45;
 }
 
