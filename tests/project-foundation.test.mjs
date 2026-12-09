@@ -621,7 +621,7 @@ test("parcel asking prices never derive from area averages", async () => {
   assert.doesNotMatch(mapView, /calculateParcelAskingPrice/);
   assert.match(experience, /No parcel-specific price evidence/);
   assert.match(experience, /A cell or district average is context only/);
-  assert.match(mapView, /no parcel-level transaction series is connected/);
+  assert.match(mapView, /No parcel-level transaction series is connected/);
   assert.match(mapView, /Price filters include only source-confirmed asking prices on parcels marked available/);
 });
 
@@ -742,7 +742,7 @@ test("map hover and metric bubbles follow the selected indicator at each adminis
   assert.match(mapView, /VILLAGE_ZOOM = 16\.2/);
   assert.match(mapView, /metric-bubbles-circle/);
   assert.match(mapView, /selectedMetricRef/);
-  assert.match(experience, /selectedMetric=\{selectedMetric\}/);
+  assert.match(experience, /selectedMetric=\{effectiveSelectedMetric\}/);
   assert.match(metrics, /groupByFieldsForStatistics/);
   assert.match(metrics, /parcel-share-model/);
   assert.match(metrics, /not an official sector\/cell\/village transaction count/i);
@@ -809,7 +809,7 @@ test("map price tags use one compact uppercase formatter, preserve zoom hierarch
   assert.match(mapView, /activeFootprintRatio >= ADMIN_FOOTPRINT_PREFETCH_RATIO/);
   assert.match(mapView, /requestedLevels\.push\(nextLevel\)/);
   assert.match(mapView, /This map metric is an area-level RWF\/m² reference/);
-  assert.match(mapView, /no parcel-level transaction series is connected, so no parcel price bubble is shown/);
+  assert.match(mapView, /No parcel-level transaction series is connected, so no parcel price bubble is shown/);
   assert.doesNotMatch(mapView, /status = "calculated-asking-price"/);
   assert.match(mapView, /properties\.parcel_size_m2/);
   assert.match(mapView, /selectedMetricRef\.current === "averageLandPricePerM2"/);
