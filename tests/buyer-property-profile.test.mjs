@@ -46,6 +46,7 @@ test("parcel price evidence never turns an area benchmark into a parcel valuatio
   assert.match(experience, /getUnitPriceEstimate\(landPriceRows, selectedArea, false\)/);
   assert.doesNotMatch(experience, /calculateParcelAskingPrice/);
   assert.doesNotMatch(mapView, /calculateParcelAskingPrice/);
+  await assert.rejects(readProjectFile("src/lib/parcel-pricing.ts"), { code: "ENOENT" });
   assert.match(experience, /No parcel-specific price evidence/);
   assert.match(experience, /Area-level transaction price reference/);
   assert.match(experience, /District reference benchmark/);
