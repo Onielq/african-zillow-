@@ -68,7 +68,7 @@ export function BuyerListingEvidence({ linkedListing, listingParcelLink }: Props
       </p>
       {firstSeen || lastSeen ? <p className={styles.detail}>Observed in source feed: {firstSeen ? "first seen " + firstSeen : ""}{firstSeen && lastSeen ? " · " : ""}{lastSeen ? "last seen " + lastSeen : ""}</p> : null}
       <p className={styles.caveat}>
-        This confirms the source listing was linked to this UPI. Feed observation dates are not proof of a completed sale, and the advertised price is not independently validated as fair market value or current availability.
+        This confirms the source listing was linked to this UPI. Feed observation dates are not proof of a completed sale or lease, and the reported amount is not independently validated as market value or current availability.
       </p>
       {linkedListing.attributionRequired ? (
         <p className={styles.caveat}>Source attribution is required for this listing record.</p>
