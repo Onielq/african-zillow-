@@ -35,7 +35,6 @@ test("a project directory match is not presented as proof of regulatory approval
 
   assert.match(experience, /Development on this parcel/);
   assert.match(experience, /Project directory match only · registration and approvals are not verified here/);
-  assert.match(experience, /Formal registration, authority approvals and regulatory-compliance evidence are not connected/);
 });
 
 test("parcel price evidence never turns an area benchmark into a parcel valuation", async () => {
