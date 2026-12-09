@@ -4159,44 +4159,6 @@ export function MapExperience() {
                   </strong>
                 </div>
               </div>
-              <section className="parcel-price-evidence" aria-label="Price evidence">
-                <div className="parcel-section-heading">
-                  <div>
-                    <span>MARKET EVIDENCE</span>
-                    <strong>What supports the price?</strong>
-                  </div>
-                  <span>{hasSourcedParcelPrice ? "Source supplied" : "Not enough evidence"}</span>
-                </div>
-                <div className="parcel-price-evidence-grid">
-                  <div>
-                    <span>Area-level transaction price reference</span>
-                    <strong>{parcelUnitPriceEstimate?.pricePerM2 !== null && parcelUnitPriceEstimate?.pricePerM2 !== undefined
-                      ? new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(parcelUnitPriceEstimate.pricePerM2) + " RWF/m²"
-                      : "No area-level benchmark"}</strong>
-                    <small>{parcelUnitPriceEstimate?.explanation ?? "No unique cell-level transaction-price observation is available for this parcel location."}</small>
-                  </div>
-                  <div>
-                    <span>District reference benchmark</span>
-                    <strong>{selectedDistrictPriceBenchmark
-                      ? new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(selectedDistrictPriceBenchmark.averageReferencePricePerM2) + " RWF/m²"
-                      : "Not available"}</strong>
-                    <small>{selectedDistrictPriceBenchmark
-                      ? "Reviewed " + selectedDistrictPriceBenchmark.reviewedOn + ". Source observation date and weighting method are not disclosed."
-                      : "No district reference benchmark is connected for this area."}</small>
-                  </div>
-                </div>
-                <p className="parcel-price-evidence-warning">
-                  {hasSourcedParcelPrice
-                    ? "The displayed amount comes from the named source above. It is not independently validated as fair market value."
-                    : "No parcel-specific asking price or valuation is connected. A cell or district average is context only; multiplying it by this parcel area would not prove what this land is worth."}
-                </p>
-                <p className="parcel-price-history-note">Dated comparable sales and this parcel transaction/listing history are not connected yet. Price growth cannot be calculated reliably from this snapshot.</p>
-                <a className="parcel-source-link" href={LAND_PRICE_BENCHMARK_SOURCE} target="_blank" rel="noreferrer">Open Rwanda Land Dashboard source ↗</a>
-              </section>
-              <BuyerListingEvidence
-                linkedListing={selectedBuyerListing && selectedArea.upi && selectedBuyerListing.link.upi.trim().toLocaleUpperCase("en") === selectedArea.upi.trim().toLocaleUpperCase("en") ? selectedBuyerListing.listing : null}
-                listingParcelLink={selectedBuyerListing && selectedArea.upi && selectedBuyerListing.link.upi.trim().toLocaleUpperCase("en") === selectedArea.upi.trim().toLocaleUpperCase("en") ? selectedBuyerListing.link : null}
-              />
               <section className="parcel-access-panel" aria-label="Nearby places and road access">
                 <div className="parcel-section-heading">
                   <div>
@@ -4237,6 +4199,45 @@ export function MapExperience() {
                   {nearbyAccess?.note ?? "Distances are estimates. Road proximity is not proof of a driveway or legal access. OpenStreetMap coverage may be incomplete and routes do not include live traffic."}
                 </small>
               </section>
+              <section className="parcel-price-evidence" aria-label="Price evidence">
+                <div className="parcel-section-heading">
+                  <div>
+                    <span>MARKET EVIDENCE</span>
+                    <strong>What supports the price?</strong>
+                  </div>
+                  <span>{hasSourcedParcelPrice ? "Source supplied" : "Not enough evidence"}</span>
+                </div>
+                <div className="parcel-price-evidence-grid">
+                  <div>
+                    <span>Area-level transaction price reference</span>
+                    <strong>{parcelUnitPriceEstimate?.pricePerM2 !== null && parcelUnitPriceEstimate?.pricePerM2 !== undefined
+                      ? new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(parcelUnitPriceEstimate.pricePerM2) + " RWF/m²"
+                      : "No area-level benchmark"}</strong>
+                    <small>{parcelUnitPriceEstimate?.explanation ?? "No unique cell-level transaction-price observation is available for this parcel location."}</small>
+                  </div>
+                  <div>
+                    <span>District reference benchmark</span>
+                    <strong>{selectedDistrictPriceBenchmark
+                      ? new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(selectedDistrictPriceBenchmark.averageReferencePricePerM2) + " RWF/m²"
+                      : "Not available"}</strong>
+                    <small>{selectedDistrictPriceBenchmark
+                      ? "Reviewed " + selectedDistrictPriceBenchmark.reviewedOn + ". Source observation date and weighting method are not disclosed."
+                      : "No district reference benchmark is connected for this area."}</small>
+                  </div>
+                </div>
+                <p className="parcel-price-evidence-warning">
+                  {hasSourcedParcelPrice
+                    ? "The displayed amount comes from the named source above. It is not independently validated as fair market value."
+                    : "No parcel-specific asking price or valuation is connected. A cell or district average is context only; multiplying it by this parcel area would not prove what this land is worth."}
+                </p>
+                <p className="parcel-price-history-note">Dated comparable sales and this parcel transaction/listing history are not connected yet. Price growth cannot be calculated reliably from this snapshot.</p>
+                <a className="parcel-source-link" href={LAND_PRICE_BENCHMARK_SOURCE} target="_blank" rel="noreferrer">Open Rwanda Land Dashboard source ↗</a>
+              </section>
+              <BuyerListingEvidence
+                linkedListing={selectedBuyerListing && selectedArea.upi && selectedBuyerListing.link.upi.trim().toLocaleUpperCase("en") === selectedArea.upi.trim().toLocaleUpperCase("en") ? selectedBuyerListing.listing : null}
+                listingParcelLink={selectedBuyerListing && selectedArea.upi && selectedBuyerListing.link.upi.trim().toLocaleUpperCase("en") === selectedArea.upi.trim().toLocaleUpperCase("en") ? selectedBuyerListing.link : null}
+              />
+
               <section className="parcel-risk-panel" aria-label="Important checks before buying">
                 <div className="parcel-section-heading">
                   <div>
