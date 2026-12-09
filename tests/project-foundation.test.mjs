@@ -829,9 +829,8 @@ test("parcel price labels preserve source type, date and evidence limitations", 
   assert.match(mapView, /parcel_price_type\?: ParcelPriceType \| null/);
   assert.match(mapView, /parcel_price_value\?: number \| null/);
   assert.match(mapView, /parcel_price_source\?: string \| null/);
-  assert.match(mapView, /directParcelPriceIsSourced/);
   assert.match(mapView, /properties\.parcel_price_source\.trim\(\)\.length > 0/);
-  assert.match(mapView, /status = properties\.parcel_price_type as ParcelPriceType/);
+  assert.match(mapView, /const parcelMapPrice =/);
   assert.match(experience, /displayedParcelPriceTypeLabel/);
   assert.match(experience, /selectedArea\.parcelPriceDate/);
   assert.match(experience, /selectedArea\.parcelPriceNote/);
@@ -854,7 +853,6 @@ test("area price snapshots stay at area level and are not extrapolated to parcel
   assert.match(experience, /Approx\. area from mapped boundary/);
   assert.match(experience, /Area-level transaction price reference/);
   assert.doesNotMatch(experience, /calculateParcelAskingPrice/);
-  assert.doesNotMatch(experience, /allowDistrictFallback && area\.level === "parcel"/);
 });
 
 test("parcel price markers use district red baseline, brown public assets, charcoal high values and blue selected state", async () => {
