@@ -7171,3 +7171,9 @@ input {
   gap: 8px;
   min-width: 0;
 }
+
+@media (max-width: 460px) {
+  .parcel-details > .parcel-overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
