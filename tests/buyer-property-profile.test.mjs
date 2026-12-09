@@ -40,7 +40,7 @@ test("parcel panel is organized around buyer decisions, not internal intelligenc
   assert.match(experience, /Utilities and site conditions/);
   assert.match(experience, /not rental income or cash flow/);
   assert.match(experience, /No verified land lease or rental feed is connected/);
-  assert.match(experience, /Current residential property inventory/);
+  assert.match(experience, /Active residential units or properties available to buy or rent/);
   assert.match(experience, /Government land releases require a separate parcel or subdivision dataset/);
   assert.doesNotMatch(experience, /MARKET_METRICS\.map/);
   const order = ["parcel-overview-grid", "parcel-planning-panel", "parcel-access-panel", "parcel-price-evidence", "<BuyerListingEvidence", "parcel-risk-panel"].map((marker) => experience.indexOf(marker));
@@ -68,7 +68,7 @@ test("parcel price evidence never turns an area benchmark into a parcel valuatio
   assert.match(experience, /Source observation date and weighting method are not disclosed/);
   assert.match(experience, /multiplying it by this parcel area would not prove/);
   assert.match(mapView, /This map metric is an area-level RWF\/m² reference/);
-  assert.match(mapView, /Price filters include only a named source price attached to this parcel/);
+  assert.match(mapView, /Price filters include only source-confirmed asking prices on parcels marked available/);
 });
 
 test("listing records cannot be joined to a parcel using proximity alone", async () => {
