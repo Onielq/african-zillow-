@@ -6,6 +6,8 @@ import Link from "next/link";
 import {
   CalendarDays,
   BarChart3,
+  Plane,
+  ShoppingBag,
   Building,
   Building2,
   Blocks,
@@ -77,7 +79,6 @@ import {
   TRANSACTION_BENCHMARK_SOURCE,
   TRANSACTION_DASHBOARD_SOURCE
 } from "@/data/transaction-benchmarks";
-import { calculateParcelAskingPrice } from "@/lib/parcel-pricing";
 import { searchRwandaProjects } from "@/lib/project-search";
 
 type WorkspaceMode = "areas" | "projects";
@@ -572,7 +573,7 @@ type AreaSearchResponse = {
   hasMore?: boolean;
 };
 type ComparisonZoningResponse = { status?: "found" | "not-covered"; zones?: Array<{ code: string | null; name: string }>; error?: string };
-type NearbyAccessCategory = "Main road" | "School" | "Clinic / hospital" | "Public transport" | "Landmark" | "Village office";
+type NearbyAccessCategory = "Road access" | "School" | "University / college" | "Clinic / hospital" | "Public transport" | "Mall" | "Town centre" | "Airport" | "Landmark" | "Village office";
 type NearbyAccessItem = {
   id: string;
   category: NearbyAccessCategory;
@@ -591,10 +592,14 @@ type NearbyAccessResponse = {
 type NearbyAccessState = NearbyAccessResponse | { status: "loading"; items: []; source: string; note: string } | null;
 
 const NEARBY_ACCESS_ICONS: Record<NearbyAccessCategory, LucideIcon> = {
-  "Main road": Route,
+  "Road access": Route,
   "School": GraduationCap,
+  "University / college": GraduationCap,
   "Clinic / hospital": Stethoscope,
   "Public transport": Bus,
+  "Mall": ShoppingBag,
+  "Town centre": Building2,
+  "Airport": Plane,
   "Landmark": MapPinned,
   "Village office": Landmark
 };
@@ -1977,10 +1982,8 @@ export function MapExperience() {
       Number.isFinite(area.parcelPriceValue) &&
       area.parcelPriceValue > 0 &&
       Boolean(area.parcelPriceSource?.trim());
-    const unitEstimate = getUnitPriceEstimate(landPriceRows, area, true);
-    const askingPrice = suppliedPrice
-      ? area.parcelPriceValue!
-      : calculateParcelAskingPrice(area.parcelSizeM2, unitEstimate.pricePerM2);
+    // An area average is context, not proof of this parcel price.
+    const askingPrice = suppliedPrice ? area.parcelPriceValue! : null;
     return { key: comparisonItemKey(area), area, askingPrice };
   });
   const comparableAskingPrices = comparisonParcelAskingPrices
@@ -1994,14 +1997,11 @@ export function MapExperience() {
       typeof area.parcelSizeM2 === "number" && Number.isFinite(area.parcelSizeM2) && area.parcelSizeM2 > 0)
     .map((area) => area.parcelSizeM2 as number);
   const largestComparisonParcelArea = comparisonParcelAreas.length > 1 ? Math.max(...comparisonParcelAreas) : null;
+  // For a parcel, show only a price that comes from a named source record.
+  // Cell/district benchmarks remain context and are never multiplied into a parcel valuation.
   const parcelUnitPriceEstimate = selectedArea?.level === "parcel"
-    ? getUnitPriceEstimate(landPriceRows, selectedArea, true)
+    ? getUnitPriceEstimate(landPriceRows, selectedArea, false)
     : null;
-  const calculatedParcelAskingPrice = selectedArea?.level === "parcel"
-    ? calculateParcelAskingPrice(selectedArea.parcelSizeM2, parcelUnitPriceEstimate?.pricePerM2)
-    : null;
-  // Use direct-price records only when a recognized type and named source exist.
-  // Otherwise keep the current area-based figure explicitly labelled as an estimate.
   const hasSourcedParcelPrice = selectedArea?.level === "parcel" &&
     isParcelPriceType(selectedArea.parcelPriceType) &&
     typeof selectedArea.parcelPriceValue === "number" &&
@@ -2009,39 +2009,18 @@ export function MapExperience() {
     selectedArea.parcelPriceValue > 0 &&
     typeof selectedArea.parcelPriceSource === "string" &&
     selectedArea.parcelPriceSource.trim().length > 0;
-  const hasParcelAskingPrice = calculatedParcelAskingPrice !== null;
-  const hasParcelUnitPriceOnly = selectedArea?.level === "parcel" &&
-    !hasParcelAskingPrice &&
-    parcelUnitPriceEstimate?.pricePerM2 !== null &&
-    parcelUnitPriceEstimate?.pricePerM2 !== undefined;
-  const displayedParcelValue = hasSourcedParcelPrice
-    ? selectedArea?.parcelPriceValue ?? null
-    : calculatedParcelAskingPrice ?? (hasParcelUnitPriceOnly ? parcelUnitPriceEstimate?.pricePerM2 ?? null : null);
+  const displayedParcelValue = hasSourcedParcelPrice ? selectedArea?.parcelPriceValue ?? null : null;
   const displayedParcelPriceType: ParcelPriceType =
     hasSourcedParcelPrice && isParcelPriceType(selectedArea?.parcelPriceType)
       ? selectedArea.parcelPriceType
       : "calculated-asking-price";
   const displayedParcelPriceTypeLabel = hasSourcedParcelPrice
     ? parcelPriceTypeLabel(displayedParcelPriceType)
-    : hasParcelUnitPriceOnly
-      ? "Average transaction price / m²"
-      : parcelPriceTypeLabel("calculated-asking-price");
-  const parcelPriceDisplayLabel = hasSourcedParcelPrice
-    ? displayedParcelPriceTypeLabel
-    : hasParcelAskingPrice
-      ? "Calculated estimate"
-      : hasParcelUnitPriceOnly
-        ? "Average transaction price / m²"
-        : "Price information";
+    : "Parcel-specific price evidence";
+  const parcelPriceDisplayLabel = displayedParcelPriceTypeLabel;
   const selectedDistrictPriceBenchmark = selectedArea
     ? getDistrictLandPriceBenchmark(selectedArea.district)
     : null;
-  const estimatedReferenceBenchmark = selectedArea?.level === "parcel" &&
-    typeof selectedArea.parcelSizeM2 === "number" &&
-    selectedArea.parcelSizeM2 > 0 &&
-    selectedDistrictPriceBenchmark
-      ? Math.round(selectedArea.parcelSizeM2 * selectedDistrictPriceBenchmark.averageReferencePricePerM2)
-      : null;
 
   useEffect(() => {
     if (
