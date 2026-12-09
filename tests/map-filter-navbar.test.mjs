@@ -363,12 +363,14 @@ test("RWF parcel price filtering uses the displayed map estimate and highlights 
   assert.match(mapView, /filters\.priceMode !== "monthly"/);
   assert.match(mapView, /const hasParcelPriceRange = hasPriceRange && filters\.priceCurrency === "RWF"/);
   assert.match(mapView, /const hasParcelFilters = zoningCanBeApplied \|\| hasParcelPriceRange/);
-  assert.match(mapView, /calculateParcelAskingPrice\(parcelArea, unitPrice\)/);
+  assert.match(mapView, /const parcelMapPrice =/);
+  assert.match(mapView, /properties\.parcel_price_source\.trim\(\)\.length > 0/);
+  assert.doesNotMatch(mapView, /calculateParcelAskingPrice/);
   assert.match(mapView, /filter_active: hasParcelFilters/);
   assert.match(mapView, /filter_match: !hasParcelFilters \|\| matchedParcelIds\.has\(id\)/);
   assert.doesNotMatch(mapView, /if \(filters\.propertyTypes\.length > 0 && !landOnly\) return true/);
   assert.match(experience, /priceMode: activePriceTab/);
-  assert.match(experience, /Parcel matches use the same displayed map estimate/);
+  assert.match(experience, /Parcel price filters include source-backed parcel price records only/);
   assert.match(experience, /See " \+ \(priceResultCount \?\? 0\)\.toLocaleString\(\) \+ " results"/);
 });
 
@@ -406,7 +408,7 @@ test("parcel location access uses distinct Lucide icons for buyer-relevant nearb
     assert.ok(source.includes('"' + category + '"'), "missing category " + category);
   }
   for (const icon of ["Route", "GraduationCap", "Stethoscope", "Bus", "ShoppingBag", "Building2", "Plane"]) {
-    assert.match(source, new RegExp("\\\\b" + icon + "\\\\b"));
+    assert.ok(source.includes(icon), "missing Lucide icon " + icon);
   }
   assert.match(source, /NEARBY_ACCESS_ICONS\\[item\\.category\\]/);
   assert.match(source, /<CategoryIcon aria-hidden="true" size=\\{15\\}/);
