@@ -152,6 +152,7 @@ test("parcel zoning exposes source-supplied restrictions and overlap warnings", 
   assert.match(experience, /zone\.buffer/);
   assert.match(experience, /Wetland overlay/);
   assert.match(experience, /A zoning map is not a building permit/);
+  assert.match(experience, /NLA guidance on land-use changes and rezoning/);
   assert.match(experience, /Detailed conditions, prohibited uses and buffers were not supplied/);
 });
 
