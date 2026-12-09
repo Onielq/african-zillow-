@@ -4004,7 +4004,11 @@ export function MapExperience() {
               </section>
             ) : null}
             {selectedArea.level === "parcel" && hasSourcedParcelPrice && selectedArea.parcelPriceSource ? (
-              <p className="parcel-price-source">Source: {selectedArea.parcelPriceSource}</p>
+              <p className="parcel-price-source">
+                Source: {selectedArea.parcelPriceSource}
+                {selectedArea.parcelPriceDate ? " · Observed " + selectedArea.parcelPriceDate : ""}
+                {selectedArea.parcelPriceNote ? " · " + selectedArea.parcelPriceNote : ""}
+              </p>
             ) : null}
 
             {selectedArea.level === "parcel" ? (
@@ -4161,10 +4165,10 @@ export function MapExperience() {
                 </div>
                 <div className="parcel-price-evidence-grid">
                   <div>
-                    <span>Closest available transaction benchmark</span>
+                    <span>Area-level transaction price reference</span>
                     <strong>{parcelUnitPriceEstimate?.pricePerM2 !== null && parcelUnitPriceEstimate?.pricePerM2 !== undefined
                       ? new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(parcelUnitPriceEstimate.pricePerM2) + " RWF/m²"
-                      : "No comparable benchmark"}</strong>
+                      : "No area-level benchmark"}</strong>
                     <small>{parcelUnitPriceEstimate?.explanation ?? "No unique cell-level transaction-price observation is available for this parcel location."}</small>
                   </div>
                   <div>
