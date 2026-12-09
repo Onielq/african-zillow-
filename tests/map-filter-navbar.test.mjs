@@ -399,16 +399,16 @@ test("zoning selection displays the actual zone codes", async () => {
   assert.doesNotMatch(source, /mapFilters\.zoningCodes\.length \? mapFilters\.zoningCodes\.length \+ " selected"/);
 });
 
-test("parcel location access uses a distinct Lucide icon for each nearby category", async () => {
+test("parcel location access uses distinct Lucide icons for buyer-relevant nearby categories", async () => {
   const source = await read("../src/components/map/MapExperience.tsx");
   const styles = await read("../src/app/globals.css");
-  for (const category of ["Main road", "School", "Clinic / hospital", "Public transport", "Landmark", "Village office"]) {
+  for (const category of ["Road access", "School", "University / college", "Clinic / hospital", "Bus station / stop", "Mall", "Town centre", "Airport"]) {
     assert.ok(source.includes('"' + category + '"'), "missing category " + category);
   }
-  for (const icon of ["Route", "GraduationCap", "Stethoscope", "Bus", "MapPinned", "Landmark"]) {
-    assert.match(source, new RegExp("\\b" + icon + "\\b"));
+  for (const icon of ["Route", "GraduationCap", "Stethoscope", "Bus", "ShoppingBag", "Building2", "Plane"]) {
+    assert.match(source, new RegExp("\\\\b" + icon + "\\\\b"));
   }
-  assert.match(source, /NEARBY_ACCESS_ICONS\[item\.category\]/);
-  assert.match(source, /<CategoryIcon aria-hidden="true" size=\{14\}/);
-  assert.match(styles, /\.parcel-access-category svg/);
-});
+  assert.match(source, /NEARBY_ACCESS_ICONS\\[item\\.category\\]/);
+  assert.match(source, /<CategoryIcon aria-hidden="true" size=\\{15\\}/);
+  assert.match(styles, /\\.parcel-access-category svg/);
+});;
