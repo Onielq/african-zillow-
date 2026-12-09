@@ -2018,11 +2018,10 @@ export function MapExperience() {
     typeof selectedArea.parcelPriceSource === "string" &&
     selectedArea.parcelPriceSource.trim().length > 0;
   const displayedParcelValue = hasSourcedParcelPrice ? selectedArea?.parcelPriceValue ?? null : null;
-  const displayedParcelPriceType: ParcelPriceType =
-    hasSourcedParcelPrice && isParcelPriceType(selectedArea?.parcelPriceType)
-      ? selectedArea.parcelPriceType
-      : "calculated-asking-price";
-  const displayedParcelPriceTypeLabel = hasSourcedParcelPrice
+  const displayedParcelPriceType = hasSourcedParcelPrice && isParcelPriceType(selectedArea?.parcelPriceType)
+    ? selectedArea.parcelPriceType
+    : null;
+  const displayedParcelPriceTypeLabel = displayedParcelPriceType
     ? parcelPriceTypeLabel(displayedParcelPriceType)
     : "Parcel-specific price evidence";
   const parcelPriceDisplayLabel = hasSourcedParcelPrice
