@@ -133,3 +133,12 @@ Supported event types should include:
 Do not infer a transaction from a listing being removed. Do not infer a relisting unless a source record links the new listing to the same property. Show price changes only when the same currency, price type and area basis can be compared. Keep asking prices, recorded sale prices and formal valuations as separate event types.
 
 Market signals should be calculated from dated observations, not from a single undated snapshot. Capital appreciation requires comparable prices across time; transaction volume requires dated registered transactions; rental yield requires verified rent and sale-price evidence. Proposed infrastructure should appear as a dated development event with its approval/status and source, not as a guaranteed price increase.
+
+
+## Land market metrics
+
+- **Transaction volume** is a market-activity and possible liquidity signal. It is not rental income or cash flow. District NISR totals are source-reported; lower-level allocations are modelled and must be labelled as such.
+- **Capital appreciation** requires dated, comparable sale prices over time. A district reference price or a single old snapshot cannot prove a parcel's appreciation.
+- **Rental yield** requires verified lease income and a comparable market value. Vacant land has no conventional rental yield unless it produces lease or other income.
+- **Market supply** and **upcoming residential supply** are hidden in land scope. A future land-supply view must use a separate, verified government land-release or subdivision pipeline, with geometry, parcel counts, authority, status, dates and source evidence.
+- High transaction activity may indicate liquidity, but it does not guarantee price growth, cash flow or a future buyer.
