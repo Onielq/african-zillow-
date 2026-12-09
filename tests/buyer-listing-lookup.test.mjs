@@ -51,6 +51,7 @@ test("verified listing context is shown in a separate evidence card only for the
   assert.match(evidence, /firstSeenAt/);
   assert.match(evidence, /lastSeenAt/);
   assert.match(evidence, /Advertised plot area/);
+  assert.match(evidence, /Advertised property area/);
   assert.match(evidence, /the advertised price is not independently validated as fair market value or current availability/);
 });
 
