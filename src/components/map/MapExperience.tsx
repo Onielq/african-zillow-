@@ -4095,7 +4095,7 @@ export function MapExperience() {
               <section className="parcel-planning-panel" aria-label="Planning and restrictions">
                 <div className="parcel-section-heading">
                   <div>
-                    <span>LAND USE</span>
+                    <span>ZONING / PLANNING DESIGNATION</span>
                     <strong>Planning & restrictions</strong>
                   </div>
                   <span>{selectedArea.zoningStatus === "found" ? "Mapped record" : "Evidence status"}</span>
@@ -4121,13 +4121,13 @@ export function MapExperience() {
                       </article>
                     ))}
                     {selectedArea.zoning.some((zone) => zone.sourceListsMultipleCodes) ? (
-                      <p className="parcel-panel-message">The source record lists multiple zoning codes together. Confirm which designation and conditions apply with the planning authority.</p>
+                      <p className="parcel-panel-message">Multiple mapped designations are recorded together in the source. Confirm which designation and conditions apply with the planning authority.</p>
                     ) : selectedArea.zoning.length > 1 ? (
-                      <p className="parcel-panel-message">The parcel intersects multiple mapped planning areas. This map cannot decide which rule takes precedence.</p>
+                      <p className="parcel-panel-message">Multiple mapped planning areas intersect this parcel. This map cannot decide which rule takes precedence.</p>
                     ) : null}
                   </div>
                 ) : selectedArea.zoningStatus === "not-covered" ? (
-                  <p className="parcel-panel-message">No zoning designation is mapped for this parcel. This does not mean the land has no planning restrictions.</p>
+                  <p className="parcel-panel-message">No zoning designation mapped for this parcel. This does not mean the land has no planning restrictions.</p>
                 ) : (
                   <p className="parcel-panel-message">Planning data could not be confirmed from the connected source.</p>
                 )}
