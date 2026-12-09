@@ -47,6 +47,9 @@ test("verified listing context is shown in a separate evidence card only for the
   assert.match(evidence, /Source-reported asking price/);
   assert.match(evidence, /Source-reported status/);
   assert.match(evidence, /Source attribution is required/);
+  assert.match(evidence, /firstSeenAt/);
+  assert.match(evidence, /lastSeenAt/);
+  assert.match(evidence, /Advertised plot area/);
   assert.match(evidence, /does not independently verify that the advertised price is fair market value/);
 });
 
