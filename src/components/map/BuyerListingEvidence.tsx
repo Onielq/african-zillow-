@@ -32,7 +32,8 @@ export function BuyerListingEvidence({ linkedListing, listingParcelLink }: Props
   const listingUrl = linkedListing.listingUrl ?? linkedListing.sourceUrl;
   const firstSeen = formatEvidenceDate(linkedListing.firstSeenAt);
   const lastSeen = formatEvidenceDate(linkedListing.lastSeenAt);
-  const advertisedPlotArea = Number(linkedListing.plotAreaSqm ?? linkedListing.propertyAreaSqm ?? "");
+  const advertisedPlotArea = Number(linkedListing.plotAreaSqm ?? "");
+  const advertisedPropertyArea = Number(linkedListing.propertyAreaSqm ?? "");
 
   return (
     <section aria-label="Source listing linked to parcel" className={styles.evidence}>
@@ -58,6 +59,8 @@ export function BuyerListingEvidence({ linkedListing, listingParcelLink }: Props
       </p>
       {Number.isFinite(advertisedPlotArea) && advertisedPlotArea > 0 ? (
         <p className={styles.detail}>Advertised plot area: {new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(advertisedPlotArea)} m²</p>
+      ) : Number.isFinite(advertisedPropertyArea) && advertisedPropertyArea > 0 ? (
+        <p className={styles.detail}>Advertised property area: {new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(advertisedPropertyArea)} m²</p>
       ) : null}
       <p className={styles.detail}>
         Link role: {listingParcelLink.relationshipRole.replaceAll("_", " ")} · Evidence: {listingParcelLink.evidenceType.replaceAll("_", " ")}
