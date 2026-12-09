@@ -690,6 +690,8 @@ test("parcel location access prioritizes roads and useful nearby destinations", 
   assert.match(route, /routeStatus: "unavailable"/);
   assert.match(route, /routeStatus: "straight-line"/);
   assert.match(route, /Road access is the straight-line distance/);
+  assert.match(route, /slice\(0, 2\)/);
+  assert.match(route, /two closest mapped candidates are checked and the shorter available road route is shown/);
   assert.match(experience, /schools, universities, hospitals, bus stations, malls, town centres and airports/);
   assert.match(experience, /straight-line/);
   assert.match(experience, /Road route unavailable/);
