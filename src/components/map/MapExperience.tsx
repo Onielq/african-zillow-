@@ -3973,9 +3973,9 @@ export function MapExperience() {
                     <span
                       className="parcel-market-status-inline parcel-market-status-inline-unverified"
                       title="Cadastral parcel geometry does not establish whether land is listed for sale."
-                      aria-label="For-sale status unverified; this parcel is not a verified listing"
+                      aria-label="Sale status not confirmed; this parcel is not a verified listing"
                     >
-                      Availability unverified
+                      Sale status not confirmed
                     </span>
                   )}
                 </div>
