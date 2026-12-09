@@ -43,7 +43,7 @@ test("verified listing context is shown in a separate evidence card only for the
   assert.ok(experience.includes('linkedListing={selectedBuyerListing && selectedArea.upi && selectedBuyerListing.link.upi.trim().toLocaleUpperCase("en")'));
   assert.ok(experience.includes('listingParcelLink={selectedBuyerListing && selectedArea.upi && selectedBuyerListing.link.upi.trim().toLocaleUpperCase("en")'));
   assert.match(experience, /<BuyerListingEvidence/);
-  assert.match(evidence, /Verified listing linked to this UPI/);
+  assert.match(evidence, /Source listing linked to this UPI/);
   assert.match(evidence, /Source-reported asking price/);
   assert.match(evidence, /Source-reported status/);
   assert.match(evidence, /Source attribution is required/);
