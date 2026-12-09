@@ -30,7 +30,9 @@ test("parcel panel is organized around buyer decisions, not internal intelligenc
   assert.match(experience, /Road access & nearby places/);
   assert.match(experience, /const visibleMarketMetrics = propertyScope === "land"/);
   assert.match(experience, /metric.id !== "marketSupply" && metric.id !== "upcomingSupply"/);
-  assert.match(experience, /setSelectedMetric\("averageLandPricePerM2"\)/);
+  assert.match(experience, /const effectiveSelectedMetric = visibleMarketMetrics\.some/);
+  assert.match(experience, /visibleMarketMetrics\.find\(\(metric\) => metric\.id === effectiveSelectedMetric\)/);
+  assert.doesNotMatch(experience, /setSelectedMetric\("averageLandPricePerM2"\)/);
   assert.equal((experience.match(/visibleMarketMetrics\.map/g) || []).length, 2);
   assert.match(experience, /Boundary and area/);
   assert.match(experience, /Utilities and site conditions/);
