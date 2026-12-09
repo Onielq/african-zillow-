@@ -1931,7 +1931,8 @@ export function MapView({
       const parcelMapPrice = (feature: MapFeatureCollection["features"][number]): number | null => {
         const properties = feature.properties ?? {};
         if (
-          isParcelPriceType(properties.parcel_price_type) &&
+          properties.parcel_price_type === "confirmed-asking-price" &&
+          properties.parcel_market_status === "available" &&
           typeof properties.parcel_price_value === "number" &&
           Number.isFinite(properties.parcel_price_value) &&
           properties.parcel_price_value > 0 &&
