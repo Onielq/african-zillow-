@@ -4154,24 +4154,15 @@ export function MapExperience() {
                 </div>
                 <p className="parcel-risk-note">A zoning map is not a building permit. Title, ownership, encumbrances, easements, road reserves, servitudes and final buildability are not verified here. Confirm them with the competent authority before paying.</p>
                 <a className="parcel-source-link" href="https://www.lands.rw/land-use-and-mapping" rel="noreferrer" target="_blank">NLA guidance on land-use changes and rezoning ↗</a>
-                {selectedArea.zoningSource ? <small className="parcel-source-line">Planning source: {selectedArea.zoningSource}</small> : null}
-              </section>
-              <div className="parcel-extra-details">
-                {typeof selectedArea.wetlandAreaM2 === "number" && selectedArea.wetlandAreaM2 > 0 ? (
-                  <div>
-                    <span>Area intersecting wetlands</span>
-                    <strong>{new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(selectedArea.wetlandAreaM2)} m²</strong>
-                  </div>
-                ) : null}
-                <div>
-                  <span>Last updated in source</span>
-                  <strong>
+                {selectedArea.zoningSource || typeof selectedArea.lastUpdatedOn === "number" ? (
+                  <small className="parcel-source-line">
+                    {selectedArea.zoningSource ? "Planning source: " + selectedArea.zoningSource : "Planning source not supplied"}
                     {typeof selectedArea.lastUpdatedOn === "number"
-                      ? new Date(selectedArea.lastUpdatedOn).toLocaleDateString("en-RW")
-                      : "Date not supplied"}
-                  </strong>
-                </div>
-              </div>
+                      ? " · Last updated " + new Date(selectedArea.lastUpdatedOn).toLocaleDateString("en-RW")
+                      : " · Source update date not supplied"}
+                  </small>
+                ) : null}
+              </section>
               <section className="parcel-access-panel" aria-label="Nearby places and road access">
                 <div className="parcel-section-heading">
                   <div>
