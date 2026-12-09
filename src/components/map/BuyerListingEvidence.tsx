@@ -46,7 +46,7 @@ export function BuyerListingEvidence({ linkedListing, listingParcelLink }: Props
           <strong>{formatAskingPrice(linkedListing)}</strong>
         </div>
         <div>
-          <span>Listing status</span>
+          <span>Source-reported status</span>
           <strong>{linkedListing.sourceReportedStatus || "Not supplied"}</strong>
         </div>
       </div>
