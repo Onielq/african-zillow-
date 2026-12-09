@@ -4920,7 +4920,7 @@ export function MapExperience() {
                           </tr>
                         </>
                       ) : null}
-                      {MARKET_METRICS.map((metric) => (
+                      {visibleMarketMetrics.map((metric) => (
                         <tr key={metric.id}>
                           <th scope="row">{metric.shortLabel}</th>
                           {comparedAreas.map((area) => {
