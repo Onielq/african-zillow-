@@ -622,7 +622,7 @@ test("parcel asking prices never derive from area averages", async () => {
   assert.match(experience, /No parcel-specific price evidence/);
   assert.match(experience, /A cell or district average is context only/);
   assert.match(mapView, /no parcel-level transaction series is connected/);
-  assert.match(mapView, /Price filters include only a named source price attached to this parcel/);
+  assert.match(mapView, /Price filters include only source-confirmed asking prices on parcels marked available/);
 });
 
 test("Show uses minimal on-off switches for all four place categories and zoning across the pilot", async () => {
