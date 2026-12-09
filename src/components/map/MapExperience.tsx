@@ -928,16 +928,16 @@ const MARKET_METRICS: Array<{
   },
   {
     id: "marketSupply",
-    label: "Market supply",
-    shortLabel: "Market supply",
-    description: "Current residential property inventory. This is not a measure of land availability.",
+    label: "Residential market supply",
+    shortLabel: "Residential supply",
+    description: "Active residential units or properties available to buy or rent. This is not land availability.",
     dataStatus: "Active property inventory is not connected. Registered parcel totals are not the same as properties for sale."
   },
   {
     id: "upcomingSupply",
-    label: "Upcoming supply",
-    shortLabel: "Upcoming supply",
-    description: "Verified residential development pipeline. Land releases require a separate government parcel or subdivision dataset.",
+    label: "Upcoming residential supply",
+    shortLabel: "Upcoming residential",
+    description: "Verified residential development pipeline. Government land releases require a separate parcel or subdivision dataset.",
     dataStatus: "A verified developer and construction pipeline is not connected."
   }
 ];
