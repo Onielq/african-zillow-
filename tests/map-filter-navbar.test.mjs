@@ -357,7 +357,7 @@ test("price tab switching keeps a stable popover placement", async () => {
 });
 
 
-test("RWF parcel price filtering uses the displayed map estimate and highlights matches", async () => {
+test("RWF parcel price filtering uses source-backed parcel prices only", async () => {
   const mapView = await read("../src/components/map/MapView.tsx");
   const experience = await read("../src/components/map/MapExperience.tsx");
   assert.match(mapView, /filters\.priceMode !== "monthly"/);
