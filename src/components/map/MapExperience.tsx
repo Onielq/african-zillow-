@@ -4253,6 +4253,7 @@ export function MapExperience() {
                 </div>
                 <ul>
                   <li><strong>Title and encumbrances</strong><span>Not verified by this map. Request an official land-record check.</span></li>
+                  <li><strong>Boundary and area</strong><span>The mapped outline and calculated area are for screening. Verify them against the official cadastral record and a survey before purchase.</span></li>
                   <li><strong>Legal road access</strong><span>Mapped road proximity does not prove a registered right of way or driveway.</span></li>
                   <li><strong>Buildability</strong><span>Confirm zoning conditions, buffers, permits and applicable restrictions with the planning authority.</span></li>
                   <li><strong>Utilities and site conditions</strong><span>Water, power, drainage and ground conditions are not confirmed by this parcel map.</span></li>
