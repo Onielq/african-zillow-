@@ -1761,32 +1761,9 @@ export function MapView({
 
         if (level === "parcel") {
           if (metric === "averageLandPricePerM2") {
-            const directParcelPriceIsSourced =
-              isParcelPriceType(properties.parcel_price_type) &&
-              typeof properties.parcel_price_value === "number" &&
-              Number.isFinite(properties.parcel_price_value) &&
-              properties.parcel_price_value > 0 &&
-              typeof properties.parcel_price_source === "string" &&
-              properties.parcel_price_source.trim().length > 0;
-
-            if (directParcelPriceIsSourced) {
-              sortValue = properties.parcel_price_value as number;
-              label = formatCompactValue(sortValue);
-              hasValue = true;
-              status = properties.parcel_price_type as ParcelPriceType;
-              detail =
-                parcelPriceTypeLabel(properties.parcel_price_type as ParcelPriceType) +
-                ": " + formatCompactValue(sortValue) +
-                ". Source: " + properties.parcel_price_source +
-                (properties.parcel_price_date ? ". Date: " + properties.parcel_price_date : "") +
-                (properties.parcel_price_note ? ". " + properties.parcel_price_note : "") +
-                ". The amount is displayed according to its stated source type; verify the source record before relying on it.";
-            } else {
-              detail = "No parcel-specific price record is connected. Cell and district benchmarks are context only and are not used to calculate a parcel price.";
-            }
+            detail = "This map metric is an area-level RWF/m² reference, not a parcel asking price. No parcel-level transaction series is connected, so no parcel price bubble is shown. Check the selected parcel panel for a named source price record.";
           } else {
-            detail =
-              "A parcel-level value for the selected metric is not available; a broader-area number is not copied onto individual parcels.";
+            detail = "A parcel-level value for the selected metric is not available; a broader-area number is not copied onto individual parcels.";
           }
         } else {
           const key = normalizedMetricKey(
