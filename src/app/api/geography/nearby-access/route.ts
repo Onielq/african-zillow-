@@ -92,7 +92,7 @@ function buildQuery(south: number, west: number, north: number, east: number): s
     "[out:json][timeout:8];", "(",
     'nwr["amenity"~"school|university|college|kindergarten|hospital|clinic|doctors|pharmacy|bus_station|bus_stop|townhall"](' + box + ");",
     'nwr["shop"="mall"](' + box + ");",
-    'nwr["healthcare"~"hospital|clinic|doctor|pharmacy"](' + box + ");
+    'nwr["healthcare"~"hospital|clinic|doctor|pharmacy"](' + box + ");",
     'nwr["office"~"government|administrative"](' + box + ");",
     'nwr["government"="administrative"](' + box + ");",
     'nwr["tourism"~"attraction|viewpoint|museum|zoo|theme_park"](' + box + ");",
@@ -112,7 +112,7 @@ function buildContextQuery(south: number, west: number, north: number, east: num
     'nwr["place"~"^(city|town)$"](' + box + ");",
     'nwr["aeroway"~"^(aerodrome|airport)$"](' + box + ");",
     ");", "out center tags;"
-  ].join("\\n");
+  ].join("\n");
 }
 
 function buildRoadQuery(south: number, west: number, north: number, east: number): string {
