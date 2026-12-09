@@ -89,7 +89,7 @@ Keep the order stable on every parcel profile:
 
 Each section must support explicit states such as **source record found**, **estimated**, **not connected**, **not covered**, **conflicting**, and **source unavailable**. Do not use a single green “verified” badge for the whole profile. Evidence is assessed fact by fact and source by source.
 
-The profile should not hide an incomplete layer. A buyer should be able to see which parts are supported and which still need independent checking.
+The profile should not hide incomplete evidence. A buyer should see which purchase questions are answered and which still need independent checking. Keep the evidence domains separate internally, but do not explain them as three product layers in the parcel panel.
 
 ## Current implementation boundary
 
@@ -98,14 +98,14 @@ As of the current canonical application:
 - **Development:** the application has a sourced Rwanda project directory. A subset of projects can be matched to parcels by exact UPI. This directory is not an authoritative development-registration or approvals register.
 - **Market:** the application has market-data adapters and area-level price references, but production listing feeds, parcel-linked comparables and parcel-specific completed-transaction history are not connected as a complete live service. Area-level benchmarks may be shown as context, but must not be converted into a parcel total or presented as a valuation.
 
-The buyer-profile UI must reflect these boundaries. Do not seed sample records or invent approvals, advertiser names, comparable listings, transaction values, availability or source dates to make the three sections appear complete.
+The buyer UI must reflect these boundaries through decision-focused sections. Do not seed sample records or invent approvals, advertiser names, comparable listings, transaction values, availability or source dates to make empty sections appear complete.
 
 ## Acceptance criteria
 
 - A full UPI search opens the exact mapped parcel where the source returns an unambiguous match.
 - A listing can enter the same profile only through an explicit verified listing-to-UPI relationship; unlinked listings remain separate.
-- One parcel profile displays the three layers in the same order.
-- Every layer reports its own evidence state and source context.
+- The parcel panel presents parcel identity and size, planning restrictions, nearby access, price evidence and purchase risks in a clear order.
+- Every displayed fact reports its own evidence state and source context; the UI does not present an internal three-layer architecture explainer.
 - Missing, conflicting, stale or unavailable data remains visible as such; it is never converted to zero, “none”, “approved”, “sold” or “not affected”.
 - Asking prices, calculated estimates, transaction-price benchmarks, recorded-sale evidence and formal valuations remain distinct.
 - The UI explains that mapped information is not proof of ownership or permission to build.
