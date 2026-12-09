@@ -40,8 +40,9 @@ test("listing-to-parcel navigation requires exactly one cadastral result for the
 test("verified listing context is shown in a separate evidence card only for the linked UPI", async () => {
   const experience = await read("src/components/map/MapExperience.tsx");
   const evidence = await read("src/components/map/BuyerListingEvidence.tsx");
-  assert.ok(experience.includes('linkedListing={selectedBuyerListing && selectedArea.upi && selectedBuyerListing.link.upi.trim().toLocaleUpperCase("en")'));
-  assert.ok(experience.includes('listingParcelLink={selectedBuyerListing && selectedArea.upi && selectedBuyerListing.link.upi.trim().toLocaleUpperCase("en")'));
+  assert.match(experience, /selectedBuyerListing\.link\.upi\.trim\(\)\.toLocaleUpperCase\("en"\) === selectedArea\.upi\.trim\(\)\.toLocaleUpperCase\("en"\)/);
+  assert.match(experience, /linkedListing=\{linkedBuyerListing\}/);
+  assert.match(experience, /listingParcelLink=\{linkedBuyerListingParcelLink\}/);
   assert.match(experience, /<BuyerListingEvidence/);
   assert.match(evidence, /Source listing linked to this UPI/);
   assert.match(evidence, /Source-reported asking price/);
