@@ -1932,7 +1932,7 @@ export function MapView({
         const properties = feature.properties ?? {};
         if (
           properties.parcel_price_type === "confirmed-asking-price" &&
-          properties.market_status === "available" &&
+          propertyMarketStatus(properties.market_status) === "available" &&
           properties.market_status_source === "source" &&
           typeof properties.parcel_price_value === "number" &&
           Number.isFinite(properties.parcel_price_value) &&
