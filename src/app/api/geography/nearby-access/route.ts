@@ -88,6 +88,7 @@ function buildContextQuery(south: number, west: number, north: number, east: num
     "[out:json][timeout:8];", "(",
     'nwr["place"~"^(city|town)$"](' + box + ");",
     'nwr["aeroway"~"^(aerodrome|airport)$"](' + box + ");",
+    'nwr["shop"="mall"](' + box + ");",
     ");", "out center tags;"
   ].join("\n");
 }
@@ -234,7 +235,7 @@ async function calculateNearbyRoutes(lat: number, lon: number): Promise<{ items:
     const pointLon = element.type === "node" ? element.lon : element.center?.lon;
     if (typeof pointLat !== "number" || typeof pointLon !== "number" || !Number.isFinite(pointLat) || !Number.isFinite(pointLon)) continue;
     const straightKm = haversineKm(lat, lon, pointLat, pointLon);
-    const maximumDistanceKm = category === "Airport" ? 30 : category === "Town centre" ? 25 : 6;
+    const maximumDistanceKm = category === "Airport" ? 30 : category === "Town centre" ? 25 : category === "Mall" ? 15 : 6;
     if (straightKm > maximumDistanceKm) continue;
     const id = "osm-" + element.type + "-" + element.id;
     if (!unique.has(id)) unique.set(id, {
