@@ -4001,24 +4001,26 @@ export function MapExperience() {
                   )}
                 </div>
                 <div className="parcel-price-headline" aria-label={parcelPriceDisplayLabel}>
-                  <button
-                    aria-label={isCompactParcelPrice ? "Show full price amount" : "Show rounded price amount"}
-                    className="parcel-price-value-button"
-                    onClick={() => {
-                      if (!parcelPriceIdentity) return;
-                      setCompactParcelPriceKey(isCompactParcelPrice ? null : parcelPriceIdentity);
-                    }}
-                    title={isCompactParcelPrice ? "Click to show the full amount" : "Click to round the amount"}
-                    type="button"
-                  >
-                    <strong className="parcel-price-value parcel-price-value-animate" key={isCompactParcelPrice ? "compact" : "exact"}>
-                      {displayedParcelValue !== null
-                        ? "RWF " + (isCompactParcelPrice
+                  {displayedParcelValue !== null ? (
+                    <button
+                      aria-label={isCompactParcelPrice ? "Show full price amount" : "Show rounded price amount"}
+                      className="parcel-price-value-button"
+                      onClick={() => {
+                        if (!parcelPriceIdentity) return;
+                        setCompactParcelPriceKey(isCompactParcelPrice ? null : parcelPriceIdentity);
+                      }}
+                      title={isCompactParcelPrice ? "Click to show the full amount" : "Click to round the amount"}
+                      type="button"
+                    >
+                      <strong className="parcel-price-value parcel-price-value-animate" key={isCompactParcelPrice ? "compact" : "exact"}>
+                        RWF {isCompactParcelPrice
                           ? formatShortMoney(displayedParcelValue)
-                          : new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(displayedParcelValue))
-                        : "Not available"}
-                    </strong>
-                  </button>
+                          : new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(displayedParcelValue)}
+                      </strong>
+                    </button>
+                  ) : (
+                    <strong className="parcel-price-value parcel-price-value-missing">No parcel-specific price evidence</strong>
+                  )}
                 </div>
               </section>
             ) : null}
@@ -4170,73 +4172,92 @@ export function MapExperience() {
                   </strong>
                 </div>
               </div>
-              <div className="parcel-valuation-comparison" aria-label="Transaction and reference price comparison">
-                <div>
-                  <span>Average transaction price</span>
-                  <strong>
-                    {parcelUnitPriceEstimate?.pricePerM2 !== null && parcelUnitPriceEstimate?.pricePerM2 !== undefined
-                      ? new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(parcelUnitPriceEstimate.pricePerM2) + " RWF/m²"
-                      : "Not available"}
-                  </strong>
-                  <small>{hasSourcedParcelPrice ? "Area-level benchmark for comparison; it is not the displayed parcel price." : "Asking price is calculated as parcel area × the available average transaction price per m². This is an estimate, not a verified listing price."}</small>
-                </div>
-                <div>
-                  <span>Average reference price · district benchmark</span>
-                  <strong>
-                    {selectedDistrictPriceBenchmark
-                      ? new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(selectedDistrictPriceBenchmark.averageReferencePricePerM2) + " RWF/m²"
-                      : "Not available"}
-                  </strong>
-                  <small>Separate official dashboard reference-price series.</small>
-                </div>
-                {estimatedReferenceBenchmark !== null ? (
-                  <div className="parcel-reference-total">
-                    <span>Reference-price benchmark for this area</span>
-                    <strong>RWF {new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(estimatedReferenceBenchmark)}</strong>
-                    <small>Parcel area × district average reference price. Comparison only; it does not determine the headline estimate.</small>
+              <section className="parcel-price-evidence" aria-label="Price evidence">
+                <div className="parcel-section-heading">
+                  <div>
+                    <span>MARKET EVIDENCE</span>
+                    <strong>What supports the price?</strong>
                   </div>
-                ) : null}
-              </div>
-              <section className="parcel-access-panel" aria-label="Nearby road access">
-                <div className="parcel-access-heading">
-                  <strong>Location access</strong>
-                  <span>By road</span>
+                  <span>{hasSourcedParcelPrice ? "Source supplied" : "Not enough evidence"}</span>
+                </div>
+                <div className="parcel-price-evidence-grid">
+                  <div>
+                    <span>Closest available transaction benchmark</span>
+                    <strong>{parcelUnitPriceEstimate?.pricePerM2 !== null && parcelUnitPriceEstimate?.pricePerM2 !== undefined
+                      ? new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(parcelUnitPriceEstimate.pricePerM2) + " RWF/m²"
+                      : "No comparable benchmark"}</strong>
+                    <small>{parcelUnitPriceEstimate?.explanation ?? "No unique cell-level transaction-price observation is available for this parcel location."}</small>
+                  </div>
+                  <div>
+                    <span>District reference benchmark</span>
+                    <strong>{selectedDistrictPriceBenchmark
+                      ? new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(selectedDistrictPriceBenchmark.averageReferencePricePerM2) + " RWF/m²"
+                      : "Not available"}</strong>
+                    <small>{selectedDistrictPriceBenchmark
+                      ? "Reviewed " + selectedDistrictPriceBenchmark.reviewedOn + ". Source observation date and weighting method are not disclosed."
+                      : "No district reference benchmark is connected for this area."}</small>
+                  </div>
+                </div>
+                <p className="parcel-price-evidence-warning">
+                  {hasSourcedParcelPrice
+                    ? "The displayed amount comes from the named source above. It is not independently validated as fair market value."
+                    : "No parcel-specific asking price or valuation is connected. A cell or district average is context only; multiplying it by this parcel area would not prove what this land is worth."}
+                </p>
+                <p className="parcel-price-history-note">Dated comparable sales and this parcel transaction/listing history are not connected yet. Price growth cannot be calculated reliably from this snapshot.</p>
+                <a className="parcel-source-link" href={LAND_PRICE_BENCHMARK_SOURCE} target="_blank" rel="noreferrer">Open Rwanda Land Dashboard source ↗</a>
+              </section>
+              <section className="parcel-access-panel" aria-label="Nearby places and road access">
+                <div className="parcel-section-heading">
+                  <div>
+                    <span>LOCATION</span>
+                    <strong>Road access & nearby places</strong>
+                  </div>
+                  <span>Nearest mapped</span>
                 </div>
                 {nearbyAccess?.status === "loading" ? (
-                  <p className="parcel-access-message" role="status">Checking road, school, hospital, transport and landmark access…</p>
+                  <p className="parcel-access-message" role="status">Finding nearby roads, schools, universities, hospitals, transport, malls, town centres and airports…</p>
                 ) : nearbyAccess?.status === "error" ? (
-                  <p className="parcel-access-message" role="status">Nearby road and place information is unavailable right now.</p>
+                  <p className="parcel-access-message" role="status">Could not retrieve nearby access information. This does not mean the parcel has no road access.</p>
                 ) : nearbyAccess?.items.length ? (
                   <ul className="parcel-access-list">
                     {nearbyAccess.items.map((item) => (
                       <li key={item.id}>
                         {(() => {
                           const CategoryIcon = NEARBY_ACCESS_ICONS[item.category] ?? MapPin;
-                          return <span className="parcel-access-category"><CategoryIcon aria-hidden="true" size={14} /><span>{item.category}</span></span>;
+                          return <span className="parcel-access-category"><CategoryIcon aria-hidden="true" size={15} /><span>{item.category === "Road access" ? "Nearest mapped road" : item.category}</span></span>;
                         })()}
                         <strong>{item.name}</strong>
                         <small>
-                          {item.routeStatus === "routed" && item.distanceKm !== null && item.timeMinutes !== null
-                            ? `${item.distanceKm < 1 ? item.distanceKm.toFixed(2) : item.distanceKm.toFixed(1)} km by road · about ${Math.max(1, Math.round(item.timeMinutes))} min`
-                            : item.routeStatus === "straight-line" && item.distanceKm !== null
-                              ? item.category === "Main road"
-                                ? item.distanceKm < 1
-                                  ? `~${Math.round(item.distanceKm * 1000)} m straight-line to mapped road`
-                                  : `~${item.distanceKm.toFixed(1)} km straight-line to mapped road`
-                                : item.distanceKm < 1
-                                  ? `~${Math.round(item.distanceKm * 1000)} m straight-line · driving route unavailable`
-                                  : `~${item.distanceKm.toFixed(1)} km straight-line · driving route unavailable`
-                              : "Distance unavailable"}
+                          {item.category === "Road access" && item.distanceKm !== null
+                            ? item.distanceKm < 1
+                              ? "~" + Math.round(item.distanceKm * 1000) + " m from parcel centre · straight-line"
+                              : "~" + item.distanceKm.toFixed(1) + " km from parcel centre · straight-line"
+                            : item.routeStatus === "routed" && item.distanceKm !== null && item.timeMinutes !== null
+                              ? (item.distanceKm < 1 ? item.distanceKm.toFixed(2) : item.distanceKm.toFixed(1)) + " km by road · about " + Math.max(1, Math.round(item.timeMinutes)) + " min"
+                              : "Road route unavailable"}
                         </small>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="parcel-access-message" role="status">No mapped main roads, schools, hospitals, transport stops, landmarks or local offices found nearby.</p>
+                  <p className="parcel-access-message" role="status">No nearby places or roads were returned by the connected map source. Coverage may be incomplete; this does not prove that none exist.</p>
                 )}
                 <small className="parcel-access-note">
-                  {nearbyAccess?.note ?? "Road distances are estimates. OpenStreetMap coverage may be incomplete; routes do not include live traffic."}
+                  {nearbyAccess?.note ?? "Distances are estimates. Road proximity is not proof of a driveway or legal access. OpenStreetMap coverage may be incomplete and routes do not include live traffic."}
                 </small>
+              </section>
+              <section className="parcel-risk-panel" aria-label="Important checks before buying">
+                <div className="parcel-section-heading">
+                  <div>
+                    <span>BUYER CHECKS</span>
+                    <strong>Risks to verify before purchase</strong>
+                  </div>
+                </div>
+                <ul>
+                  <li><strong>Title and encumbrances</strong><span>Not verified by this map. Request an official land-record check.</span></li>
+                  <li><strong>Legal road access</strong><span>Mapped road proximity does not prove a registered right of way or driveway.</span></li>
+                  <li><strong>Buildability</strong><span>Confirm zoning conditions, buffers, permits and applicable restrictions with the planning authority.</span></li>
+                </ul>
               </section>
               </>
             ) : (
