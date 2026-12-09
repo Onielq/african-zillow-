@@ -1996,6 +1996,15 @@ export function MapExperience() {
       typeof area.parcelSizeM2 === "number" && Number.isFinite(area.parcelSizeM2) && area.parcelSizeM2 > 0)
     .map((area) => area.parcelSizeM2 as number);
   const largestComparisonParcelArea = comparisonParcelAreas.length > 1 ? Math.max(...comparisonParcelAreas) : null;
+  const linkedBuyerListing = selectedBuyerListing &&
+    selectedArea?.level === "parcel" &&
+    selectedArea.upi &&
+    selectedBuyerListing.link.upi.trim().toLocaleUpperCase("en") === selectedArea.upi.trim().toLocaleUpperCase("en")
+      ? selectedBuyerListing.listing
+      : null;
+  const linkedBuyerListingParcelLink = linkedBuyerListing && selectedBuyerListing
+    ? selectedBuyerListing.link
+    : null;
   // For a parcel, show only a price that comes from a named source record.
   // Cell/district benchmarks remain context and are never multiplied into a parcel valuation.
   const parcelUnitPriceEstimate = selectedArea?.level === "parcel"
@@ -2016,7 +2025,11 @@ export function MapExperience() {
   const displayedParcelPriceTypeLabel = hasSourcedParcelPrice
     ? parcelPriceTypeLabel(displayedParcelPriceType)
     : "Parcel-specific price evidence";
-  const parcelPriceDisplayLabel = displayedParcelPriceTypeLabel;
+  const parcelPriceDisplayLabel = hasSourcedParcelPrice
+    ? displayedParcelPriceTypeLabel
+    : linkedBuyerListing
+      ? "Source listing linked"
+      : "Parcel-specific price evidence";
   const selectedDistrictPriceBenchmark = selectedArea
     ? getDistrictLandPriceBenchmark(selectedArea.district)
     : null;
@@ -3997,7 +4010,7 @@ export function MapExperience() {
                       </strong>
                     </button>
                   ) : (
-                    <strong className="parcel-price-value parcel-price-value-missing">No parcel-specific price evidence</strong>
+                    <strong className="parcel-price-value parcel-price-value-missing">{linkedBuyerListing ? "See linked source listing below" : "No parcel-specific price evidence"}</strong>
                   )}
                 </div>
               </section>
@@ -4205,7 +4218,7 @@ export function MapExperience() {
                     <span>MARKET EVIDENCE</span>
                     <strong>What supports the price?</strong>
                   </div>
-                  <span>{hasSourcedParcelPrice ? "Source supplied" : "Not enough evidence"}</span>
+                  <span>{hasSourcedParcelPrice ? "Source supplied" : linkedBuyerListing ? "Listing linked" : "Not enough evidence"}</span>
                 </div>
                 <div className="parcel-price-evidence-grid">
                   <div>
@@ -4228,14 +4241,16 @@ export function MapExperience() {
                 <p className="parcel-price-evidence-warning">
                   {hasSourcedParcelPrice
                     ? "The displayed amount comes from the named source above. It is not independently validated as fair market value."
-                    : "No parcel-specific asking price or valuation is connected. A cell or district average is context only; multiplying it by this parcel area would not prove what this land is worth."}
+                    : linkedBuyerListing
+                      ? "A source listing linked below reports an asking price. It is not a completed sale or an independent valuation."
+                      : "No parcel-specific asking price or valuation is connected. A cell or district average is context only; multiplying it by this parcel area would not prove what this land is worth."}
                 </p>
                 <p className="parcel-price-history-note">Dated comparable sales and this parcel transaction/listing history are not connected yet. Price growth cannot be calculated reliably from this snapshot.</p>
                 <a className="parcel-source-link" href={LAND_PRICE_BENCHMARK_SOURCE} target="_blank" rel="noreferrer">Open Rwanda Land Dashboard source ↗</a>
               </section>
               <BuyerListingEvidence
-                linkedListing={selectedBuyerListing && selectedArea.upi && selectedBuyerListing.link.upi.trim().toLocaleUpperCase("en") === selectedArea.upi.trim().toLocaleUpperCase("en") ? selectedBuyerListing.listing : null}
-                listingParcelLink={selectedBuyerListing && selectedArea.upi && selectedBuyerListing.link.upi.trim().toLocaleUpperCase("en") === selectedArea.upi.trim().toLocaleUpperCase("en") ? selectedBuyerListing.link : null}
+                linkedListing={linkedBuyerListing}
+                listingParcelLink={linkedBuyerListingParcelLink}
               />
 
               <section className="parcel-risk-panel" aria-label="Important checks before buying">
