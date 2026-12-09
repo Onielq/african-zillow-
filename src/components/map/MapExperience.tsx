@@ -1928,9 +1928,12 @@ export function MapExperience() {
     setComparisonFeedback("");
   };
 
+  const visibleMarketMetrics = propertyScope === "land"
+    ? MARKET_METRICS.filter((metric) => metric.id !== "marketSupply" && metric.id !== "upcomingSupply")
+    : MARKET_METRICS;
   const activeMetric =
-    MARKET_METRICS.find((metric) => metric.id === selectedMetric) ??
-    MARKET_METRICS[0];
+    visibleMarketMetrics.find((metric) => metric.id === selectedMetric) ??
+    visibleMarketMetrics[0];
   const selectedLandPrice = selectedArea
     ? lookupLandPriceForArea(landPriceRows, selectedArea)
     : null;
@@ -2032,6 +2035,12 @@ export function MapExperience() {
   const selectedDistrictPriceBenchmark = selectedArea
     ? getDistrictLandPriceBenchmark(selectedArea.district)
     : null;
+
+  useEffect(() => {
+    if (propertyScope === "land" && (selectedMetric === "marketSupply" || selectedMetric === "upcomingSupply")) {
+      setSelectedMetric("averageLandPricePerM2");
+    }
+  }, [propertyScope, selectedMetric]);
 
   useEffect(() => {
     if (
@@ -3581,7 +3590,7 @@ export function MapExperience() {
             <div className="metrics-menu-section metrics-options-section">
               <span className="metrics-section-label">Market indicators</span>
               <div className="metrics-option-list">
-                {MARKET_METRICS.map((metric) => (
+                {visibleMarketMetrics.map((metric) => (
                   <button
                     aria-pressed={selectedMetric === metric.id}
                     className={selectedMetric === metric.id ? "metrics-option metrics-option-active" : "metrics-option"}
