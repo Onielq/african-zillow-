@@ -52,7 +52,7 @@ test("verified listing context is shown in a separate evidence card only for the
   assert.match(evidence, /lastSeenAt/);
   assert.match(evidence, /Advertised plot area/);
   assert.match(evidence, /Advertised property area/);
-  assert.match(evidence, /the advertised price is not independently validated as fair market value or current availability/);
+  assert.match(evidence, /reported amount is not independently validated as market value or current availability/);
 });
 
 test("buyer listing lookup never treats an advertised location as parcel identity", async () => {
