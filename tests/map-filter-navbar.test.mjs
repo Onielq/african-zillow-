@@ -365,7 +365,7 @@ test("RWF parcel price filtering uses current source-confirmed asking prices onl
   assert.match(mapView, /const hasParcelFilters = zoningCanBeApplied \|\| hasParcelPriceRange/);
   assert.match(mapView, /const parcelMapPrice =/);
   assert.match(mapView, /properties\.parcel_price_type === "confirmed-asking-price"/);
-  assert.match(mapView, /properties\.parcel_market_status === "available"/);
+  assert.match(mapView, /properties\.market_status === "available" &&\s*properties\.market_status_source === "source"/);
   assert.match(mapView, /properties\.parcel_price_source\.trim\(\)\.length > 0/);
   assert.doesNotMatch(mapView, /calculateParcelAskingPrice/);
   assert.match(mapView, /filter_active: hasParcelFilters/);
