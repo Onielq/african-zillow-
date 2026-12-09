@@ -28,6 +28,8 @@ test("parcel panel is organized around buyer decisions, not internal intelligenc
   assert.match(experience, /Approx\. area from mapped boundary/);
   assert.match(experience, /Planning & restrictions/);
   assert.match(experience, /Road access & nearby places/);
+  const order = ["parcel-overview-grid", "parcel-planning-panel", "parcel-access-panel", "parcel-price-evidence", "<BuyerListingEvidence", "parcel-risk-panel"].map((marker) => experience.indexOf(marker));
+  assert.ok(order.every((value, index) => value >= 0 && (index === 0 || value > order[index - 1])), "buyer sections should follow the purchase decision order");
 });
 
 test("a project directory match is not presented as proof of regulatory approval", async () => {
