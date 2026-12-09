@@ -30,6 +30,9 @@ export function BuyerListingEvidence({ linkedListing, listingParcelLink }: Props
   const sourceName = linkedListing.sourcePublisher ?? linkedListing.sourceTitle ?? linkedListing.sourceKey;
   const reviewedDate = formatEvidenceDate(listingParcelLink.reviewedAt);
   const listingUrl = linkedListing.listingUrl ?? linkedListing.sourceUrl;
+  const firstSeen = formatEvidenceDate(linkedListing.firstSeenAt);
+  const lastSeen = formatEvidenceDate(linkedListing.lastSeenAt);
+  const advertisedPlotArea = Number(linkedListing.plotAreaSqm ?? linkedListing.propertyAreaSqm ?? "");
 
   return (
     <section aria-label="Verified source listing" className={styles.evidence}>
@@ -53,12 +56,16 @@ export function BuyerListingEvidence({ linkedListing, listingParcelLink }: Props
       <p className={styles.detail}>
         {sourceName} · Listing ID {linkedListing.sourceListingId}
       </p>
+      {Number.isFinite(advertisedPlotArea) && advertisedPlotArea > 0 ? (
+        <p className={styles.detail}>Advertised plot area: {new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(advertisedPlotArea)} m²</p>
+      ) : null}
       <p className={styles.detail}>
         Link role: {listingParcelLink.relationshipRole.replaceAll("_", " ")} · Evidence: {listingParcelLink.evidenceType.replaceAll("_", " ")}
         {reviewedDate ? " · Checked " + reviewedDate : ""}
       </p>
+      {firstSeen || lastSeen ? <p className={styles.detail}>Observed in source feed: {firstSeen ? "first seen " + firstSeen : ""}{firstSeen && lastSeen ? " · " : ""}{lastSeen ? "last seen " + lastSeen : ""}</p> : null}
       <p className={styles.caveat}>
-        This confirms the source listing was linked to this UPI. It does not independently verify that the advertised price is fair market value or that the property remains available today.
+        This confirms the source listing was linked to this UPI. Feed observation dates are not proof of a completed sale, and the advertised price is not independently validated as fair market value or current availability.
       </p>
       {linkedListing.attributionRequired ? (
         <p className={styles.caveat}>Source attribution is required for this listing record.</p>
