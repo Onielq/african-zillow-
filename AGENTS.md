@@ -17,7 +17,9 @@ Taiseel is a Rwanda-first land-intelligence product. The map is the main workspa
 ## Buyer property profile contract
 
 - The buyer journey starts with a UPI or a property listing and resolves to one connected property profile only when the identity relationship is supported by evidence.
-- Keep the three pillars separate inside that profile: Land Intelligence; Development and Regulatory Intelligence; Marketplace and Market Intelligence.
+- Keep land, development/regulatory, and marketplace/market evidence distinct in the data model.
+- These are internal evidence domains, not a buyer-facing architecture lesson. Do not render a card such as “One Property, Three Intelligence Layers” or explain the product pillars inside the parcel panel.
+- Organize the buyer UI around purchase questions: parcel identity and size; what planning rules restrict; road and nearby-place access; what price evidence exists; and what risks remain unverified.
 - A listing may join a parcel only through an explicit, independently checked listing-to-UPI relationship. Never attach records using nearest coordinates, a similar address, or neighbourhood proximity.
 - A mapped parcel is not proof of title. A project-directory record is not proof of registration or approval. An asking price or area benchmark is not proof of a completed transaction.
 - Show the evidence state for each fact. Missing source coverage, conflicting records, estimates and unavailable services must remain visible.

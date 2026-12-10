@@ -37,16 +37,22 @@ test("listing-to-parcel navigation requires exactly one cadastral result for the
   assert.match(experience, /<BuyerListingLookup onParcelSelected=\{openBuyerListingParcel\}/);
 });
 
-test("verified listing context is shown inside the three-layer property profile only for the linked UPI", async () => {
+test("verified listing context is shown in a separate evidence card only for the linked UPI", async () => {
   const experience = await read("src/components/map/MapExperience.tsx");
-  const profile = await read("src/components/map/BuyerPropertyProfile.tsx");
-  assert.ok(experience.includes('linkedListing={selectedBuyerListing && selectedArea.upi && selectedBuyerListing.link.upi.trim().toLocaleUpperCase("en")'));
-  assert.ok(experience.includes('listingParcelLink={selectedBuyerListing && selectedArea.upi && selectedBuyerListing.link.upi.trim().toLocaleUpperCase("en")'));
-  assert.match(profile, /Verified source listing attached/);
-  assert.match(profile, /Asking price:/);
-  assert.match(profile, /Source-reported status:/);
-  assert.match(profile, /Source attribution is required/);
-  assert.match(profile, /completed-sale record is connected/);
+  const evidence = await read("src/components/map/BuyerListingEvidence.tsx");
+  assert.match(experience, /selectedBuyerListing\.link\.upi\.trim\(\)\.toLocaleUpperCase\("en"\) === selectedArea\.upi\.trim\(\)\.toLocaleUpperCase\("en"\)/);
+  assert.match(experience, /linkedListing=\{linkedBuyerListing\}/);
+  assert.match(experience, /listingParcelLink=\{linkedBuyerListingParcelLink\}/);
+  assert.match(experience, /<BuyerListingEvidence/);
+  assert.match(evidence, /Source listing linked to this UPI/);
+  assert.match(evidence, /Source-reported asking price/);
+  assert.match(evidence, /Source-reported status/);
+  assert.match(evidence, /Source attribution is required/);
+  assert.match(evidence, /firstSeenAt/);
+  assert.match(evidence, /lastSeenAt/);
+  assert.match(evidence, /Advertised plot area/);
+  assert.match(evidence, /Advertised property area/);
+  assert.match(evidence, /reported amount is not independently validated as market value or current availability/);
 });
 
 test("buyer listing lookup never treats an advertised location as parcel identity", async () => {

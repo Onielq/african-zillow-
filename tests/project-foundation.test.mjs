@@ -139,18 +139,21 @@ test("initial map idle recovery is preserved while camera movement requests an e
   assert.match(mapView, /if \(activeController === controller\) \{[\s\S]*?activeController = null;[\s\S]*?activeRefreshKey = null;/);
 });
 
-test("zoning codes are separated when a source record combines short codes and sources live in the Sources panel", async () => {
+test("parcel zoning exposes source-supplied restrictions and overlap warnings", async () => {
   const route = await readProjectFile("src/app/api/geography/parcel-zoning/route.ts");
   const experience = await readProjectFile("src/components/map/MapExperience.tsx");
 
   assert.match(route, /splitSimpleZoneCodes/);
   assert.match(route, /sourceListsMultipleCodes: true/);
-  assert.match(experience, /Multiple mapped designations/);
-  assert.match(experience, /The source lists several codes in one record/);
-  assert.doesNotMatch(experience, /parcel-zoning-source/);
-  assert.match(experience, /Planning and zoning/);
-  assert.match(experience, /Open Kigali zoning layer/);
-  assert.match(experience, /Open Bugesera zoning layer/);
+  assert.match(experience, /Planning & restrictions/);
+  assert.match(experience, /Multiple mapped designations are recorded together in the source/);
+  assert.match(experience, /zone\.condition/);
+  assert.match(experience, /zone\.prohibited/);
+  assert.match(experience, /zone\.buffer/);
+  assert.match(experience, /Wetland overlay/);
+  assert.match(experience, /A zoning map is not a building permit/);
+  assert.match(experience, /National Land Authority: land-use changes and rezoning/);
+  assert.match(experience, /Detailed conditions, prohibited uses and buffers were not supplied/);
 });
 
 test("parcel boundary requests preserve source vertices and use a precise viewport envelope", async () => {
@@ -166,7 +169,7 @@ test("parcel boundary requests preserve source vertices and use a precise viewpo
   assert.match(mapView, /feature-state.*selected/s);
 });
 
-test("average transaction price is the valuation basis and reference price remains a separate benchmark", async () => {
+test("area transaction and district reference benchmarks remain context, not parcel valuation", async () => {
   const route = await readProjectFile("src/app/api/geography/areas/route.ts");
   const mapView = await readProjectFile("src/components/map/MapView.tsx");
   const experience = await readProjectFile("src/components/map/MapExperience.tsx");
@@ -182,15 +185,15 @@ test("average transaction price is the valuation basis and reference price remai
   assert.match(benchmarks, /averageReferencePricePerM2: 27914/);
   assert.match(benchmarks, /averageReferencePricePerM2: 28077/);
   assert.match(benchmarks, /averageReferencePricePerM2: 1145/);
-  assert.match(benchmarks, /94 RWF\/m² difference/);
   assert.match(mapView, /showLandPriceHeatmap/);
   assert.match(mapView, /average_land_price_per_m2/);
   assert.match(mapView, /LAND_PRICE_RAMP/);
-  assert.match(experience, /Average transaction price \/ m²/);
-  assert.match(experience, /Average reference price · district benchmark/);
-  assert.match(experience, /estimatedReferenceBenchmark/);
-  assert.match(experience, /observation date and weighting method are not disclosed/i);
-  assert.match(experience, /district-level land prices are not a valid substitute/i);
+  assert.match(experience, /Area-level transaction price reference/);
+  assert.match(experience, /District reference benchmark/);
+  assert.match(experience, /Source observation date and weighting method are not disclosed/);
+  assert.match(experience, /getUnitPriceEstimate\(landPriceRows, selectedArea, false\)/);
+  assert.doesNotMatch(experience, /estimatedReferenceBenchmark|calculateParcelAskingPrice/);
+  assert.match(mapView, /This map metric is an area-level RWF\/m² reference/);
 });
 
 test("the map cannot zoom out past the Rwanda extent and constrains panning", async () => {
@@ -289,7 +292,7 @@ test("the basemap has a documented fallback style", async () => {
   assert.match(mapView, /map\.setStyle\(FALLBACK_STYLE_URL\)/);
 });
 
-test("Bugesera parcel attributes and UPI-derived location codes are mapped from published fields", async () => {
+test("Bugesera parcel attributes and administrative fields remain independently readable", async () => {
   const route = await readProjectFile("src/app/api/geography/areas/route.ts");
   const mapView = await readProjectFile("src/components/map/MapView.tsx");
   const experience = await readProjectFile("src/components/map/MapExperience.tsx");
@@ -303,8 +306,13 @@ test("Bugesera parcel attributes and UPI-derived location codes are mapped from 
   assert.match(route, /reuse permission pending/i);
   assert.match(mapView, /villageIdByCellAndName/);
   assert.match(mapView, /ambiguousVillageKeys/);
-  assert.match(experience, /Sector \/ ID/);
-  assert.match(experience, /Village \/ ID/);
+  for (const level of ["district", "sector", "cell", "village"]) {
+    assert.match(experience, new RegExp("selectedArea\\." + level + "Id"));
+  }
+  for (const label of ["District", "Sector", "Cell", "Village"]) {
+    assert.ok(experience.includes("<span>" + label + "</span>"));
+  }
+  assert.doesNotMatch(experience, /District \/ ID|Sector \/ ID|Cell \/ ID|Village \/ ID/);
 });
 
 test("the UI identifies Kigali parcels without presenting them as proof of ownership", async () => {
@@ -604,15 +612,17 @@ test("transaction volume explains sourced baselines, model caveats, and current 
 });
 
 
-test("parcel asking price is parcel area multiplied by the available average transaction price per square metre", async () => {
+test("parcel asking prices never derive from area averages", async () => {
   const experience = await readProjectFile("src/components/map/MapExperience.tsx");
-  const pricing = await readProjectFile("src/lib/parcel-pricing.ts");
-  assert.match(experience, /getUnitPriceEstimate\(landPriceRows, selectedArea, true\)/);
-  assert.match(experience, /calculateParcelAskingPrice\(selectedArea\.parcelSizeM2, parcelUnitPriceEstimate\?\.pricePerM2\)/);
-  assert.match(experience, /parcelPriceTypeLabel\("calculated-asking-price"\)/);
-  assert.match(experience, /Asking price is calculated as parcel area × the available average transaction price per m²/);
-  assert.match(pricing, /Math\.round\(parcelAreaM2 \* averageTransactionPricePerM2\)/);
-  assert.equal(Math.round(546 * 49757), 27167322);
+  const mapView = await readProjectFile("src/components/map/MapView.tsx");
+
+  assert.match(experience, /getUnitPriceEstimate\(landPriceRows, selectedArea, false\)/);
+  assert.doesNotMatch(experience, /calculateParcelAskingPrice/);
+  assert.doesNotMatch(mapView, /calculateParcelAskingPrice/);
+  assert.match(experience, /No parcel-specific price evidence/);
+  assert.match(experience, /A cell or district average is context only/);
+  assert.match(mapView, /No parcel-level transaction series is connected/);
+  assert.match(mapView, /Price filters include only source-confirmed asking prices on parcels marked available/);
 });
 
 test("Show uses minimal on-off switches for all four place categories and zoning across the pilot", async () => {
@@ -665,29 +675,29 @@ test("comparison searches every pilot administrative level and accepts any mixed
   assert.match(experience, /Search across all levels\. Add any mix of districts, sectors, cells, villages and parcels to one comparison\./);
 });
 
-test("parcel location access covers main-road proximity, schools, hospitals, transport, landmarks and local offices", async () => {
+test("parcel location access prioritizes roads and useful nearby destinations", async () => {
   const route = await readProjectFile("src/app/api/geography/nearby-access/route.ts");
   const experience = await readProjectFile("src/components/map/MapExperience.tsx");
   const css = await readProjectFile("src/app/globals.css");
 
-  assert.match(route, /type NearbyCategory = "Main road" \| "School" \| "Clinic \/ hospital" \| "Public transport" \| "Landmark" \| "Village office"/);
-  assert.match(route, /type NearbyAmenityCategory = Exclude<NearbyCategory, "Main road">/);
-  assert.match(route, /function buildRoadQuery/);
-  assert.match(route, /trunk\|primary\|secondary\|tertiary/);
-  assert.match(route, /function distanceToRoadSegmentKm/);
+  assert.match(route, /type NearbyCategory = "Road access" \| "School" \| "University \/ college" \| "Clinic \/ hospital" \| "Bus station \/ stop" \| "Mall" \| "Town centre" \| "Airport"/);
+  assert.match(route, /type NearbyAmenityCategory = Exclude<NearbyCategory, "Road access">/);
+  assert.match(route, /function buildContextQuery/);
+  assert.match(route, /place.*city.*town/);
+  assert.match(route, /aeroway/);
+  assert.match(route, /shop.*mall/);
+  assert.match(route, /residential/);
+  assert.match(route, /routeStatus: "unavailable"/);
   assert.match(route, /routeStatus: "straight-line"/);
-  assert.match(route, /Math\.round\(destination\.straightKm \* 100\) \/ 100/);
-  assert.match(route, /amenity === "townhall"/);
-  assert.match(route, /government === "administrative"/);
-  assert.ok(route.includes('["lake", "peak", "waterfall", "spring"]'));
-  assert.ok(route.includes('["attraction", "viewpoint", "museum", "zoo", "theme_park"]'));
-  assert.match(route, /OpenStreetMap may have incomplete or outdated facility and landmark coverage/);
-  assert.match(experience, /Checking road, school, hospital, transport and landmark access/);
-  assert.match(experience, /straight-line to mapped road/);
-  assert.match(experience, /straight-line · driving route unavailable/);
-  assert.match(experience, /No mapped main roads, schools, hospitals, transport stops, landmarks or local offices found nearby/);
-  assert.match(css, /\.comparison-search-filter-row/);
-  assert.match(css, /\.comparison-level-filter:focus-visible/);
+  assert.match(route, /Road access is the straight-line distance/);
+  assert.match(route, /slice\(0, 2\)/);
+  assert.match(route, /two closest mapped candidates are checked and the shorter available road route is shown/);
+  assert.match(experience, /schools, universities, hospitals, bus stations, malls, town centres and airports/);
+  assert.match(experience, /straight-line/);
+  assert.match(experience, /Road route unavailable/);
+  assert.match(experience, /Could not retrieve nearby access information/);
+  assert.doesNotMatch(experience, /straight-line · driving route unavailable/);
+  assert.match(css, /\.parcel-access-panel/);
 });
 
 test("transaction indicators distinguish NISR 2023 baselines from the unverified Bugesera month-to-date observation", async () => {
@@ -732,7 +742,7 @@ test("map hover and metric bubbles follow the selected indicator at each adminis
   assert.match(mapView, /VILLAGE_ZOOM = 16\.2/);
   assert.match(mapView, /metric-bubbles-circle/);
   assert.match(mapView, /selectedMetricRef/);
-  assert.match(experience, /selectedMetric=\{selectedMetric\}/);
+  assert.match(experience, /selectedMetric=\{effectiveSelectedMetric\}/);
   assert.match(metrics, /groupByFieldsForStatistics/);
   assert.match(metrics, /parcel-share-model/);
   assert.match(metrics, /not an official sector\/cell\/village transaction count/i);
@@ -798,13 +808,15 @@ test("map price tags use one compact uppercase formatter, preserve zoom hierarch
   assert.match(mapView, /activeIndex <= AREA_LEVELS\.indexOf\("village"\)/);
   assert.match(mapView, /activeFootprintRatio >= ADMIN_FOOTPRINT_PREFETCH_RATIO/);
   assert.match(mapView, /requestedLevels\.push\(nextLevel\)/);
-  assert.match(mapView, /status = "calculated-asking-price"/);
+  assert.match(mapView, /This map metric is an area-level RWF\/m² reference/);
+  assert.match(mapView, /No parcel-level transaction series is connected, so no parcel price bubble is shown/);
+  assert.doesNotMatch(mapView, /status = "calculated-asking-price"/);
   assert.match(mapView, /properties\.parcel_size_m2/);
   assert.match(mapView, /selectedMetricRef\.current === "averageLandPricePerM2"/);
   assert.match(metricRoute, /formatCompactValue\(value\)/);
 });
 
-test("parcel price labels distinguish estimates from source-backed asking prices, recorded sales, and valuations", async () => {
+test("parcel price labels preserve source type, date and evidence limitations", async () => {
   const mapView = await readProjectFile("src/components/map/MapView.tsx");
   const experience = await readProjectFile("src/components/map/MapExperience.tsx");
   const areaRoute = await readProjectFile("src/app/api/geography/areas/route.ts");
@@ -822,37 +834,30 @@ test("parcel price labels distinguish estimates from source-backed asking prices
   assert.match(mapView, /parcel_price_type\?: ParcelPriceType \| null/);
   assert.match(mapView, /parcel_price_value\?: number \| null/);
   assert.match(mapView, /parcel_price_source\?: string \| null/);
-  assert.match(mapView, /directParcelPriceIsSourced/);
   assert.match(mapView, /properties\.parcel_price_source\.trim\(\)\.length > 0/);
-  assert.match(mapView, /status = properties\.parcel_price_type as ParcelPriceType/);
-
+  assert.match(mapView, /const parcelMapPrice =/);
   assert.match(experience, /displayedParcelPriceTypeLabel/);
-  assert.match(experience, /Source: \{selectedArea\.parcelPriceSource\}/);
-  assert.match(experience, /Asking price is calculated as parcel area × the available average transaction price per m²/);
+  assert.match(experience, /selectedArea\.parcelPriceDate/);
+  assert.match(experience, /selectedArea\.parcelPriceNote/);
+  assert.match(experience, /No parcel-specific price evidence/);
+  assert.doesNotMatch(experience, /Asking price is calculated as parcel area/);
+  assert.doesNotMatch(mapView, /calculateParcelAskingPrice/);
   assert.match(areaRoute, /upi,province,district,sector,cell,village,parcel_number,size,area_in_wetland,last_updated_on/);
   assert.doesNotMatch(areaRoute, /asking_price|recorded_sale_price|formal_valuation/i);
 });
 
-test("parcel price estimates exhaust existing price snapshots and use mapped geometry area before showing a unit-price fallback", async () => {
+test("area price snapshots stay at area level and are not extrapolated to parcels", async () => {
   const mapView = await readProjectFile("src/components/map/MapView.tsx");
   const experience = await readProjectFile("src/components/map/MapExperience.tsx");
 
   assert.match(mapView, /function geometryAreaM2\(geometry: Geometry\)/);
   assert.match(mapView, /geometryAreaM2\(feature\.geometry as Geometry\)/);
   assert.match(mapView, /parcelSizeSource/);
-  assert.match(mapView, /priceByCell/);
-  assert.match(mapView, /priceBySector/);
-  assert.match(mapView, /priceByDistrict/);
-  assert.match(mapView, /matching cell-level transaction-price snapshot/);
-  assert.match(mapView, /derived sector mean of available cell snapshots/);
-  assert.match(mapView, /district average transaction-price snapshot/);
-  assert.match(mapView, /status = "asking-price-unit-rate"/);
-  assert.match(mapView, /The parcel total uses parcel area × this rate when the parcel area is available/);
-
-  assert.match(experience, /allowDistrictFallback && area\.level === "parcel" && area\.sector/);
+  assert.doesNotMatch(mapView, /priceByCell|priceBySector|priceByDistrict/);
+  assert.match(experience, /getUnitPriceEstimate\(landPriceRows, selectedArea, false\)/);
   assert.match(experience, /Approx\. area from mapped boundary/);
-  assert.match(experience, /Average transaction price \/ m²/);
-  assert.match(experience, /uses the currently connected district transaction-price snapshot where finer-level data is missing/i);
+  assert.match(experience, /Area-level transaction price reference/);
+  assert.doesNotMatch(experience, /calculateParcelAskingPrice/);
 });
 
 test("parcel price markers use district red baseline, brown public assets, charcoal high values and blue selected state", async () => {
@@ -923,7 +928,7 @@ test("parcel price markers match the compact reference and combine NEW with pric
   assert.ok(mapView.includes('map.on("click", "metric-bubbles-parcel-label", selectParcelFromMarker)'));
   assert.match(mapView, /selectedFeatureHighlightActive = nextFeature !== null/);
   assert.doesNotMatch(mapView, /clearParcelGlow|handleDocumentPointerMove|handleWindowBlur/);
-  assert.ok(experience.includes("Availability unverified"));
+  assert.ok(experience.includes("Sale status not confirmed"));
   assert.ok(mapView.includes("refreshMetricBubblesRef.current?.()"));
   assert.ok(mapView.includes("selectFeatureState(null)"));
   assert.ok(mapView.includes("onAreaSelected(null)"));
@@ -939,8 +944,8 @@ test("parcel availability is never invented when no verified listing source is c
   assert.match(mapView, /const parcelMarketStatus = level === "parcel" \? suppliedMarketStatus : null/);
   assert.match(mapView, /const marketStatusSource = sourceMarketStatus \? "source" as const : null/);
   assert.match(mapView, /Verified current listings available to transact are not connected/);
-  assert.match(experience, /Availability unverified/);
-  assert.match(experience, /For-sale status unverified/);
+  assert.match(experience, /Sale status not confirmed/);
+  assert.match(experience, /Sale status not confirmed; this parcel is not a verified listing/);
   assert.match(css, /\.parcel-market-status-inline-unverified/);
   assert.match(css, /\.parcel-market-status-inline-off-market/);
 });
@@ -957,7 +962,7 @@ test("parcel outlines use strong active borders without glow or casing above roa
   assert.match(mapView, /keepParcelBoundariesAndMarkersAboveContext\(\);/);
 });
 
-test("parcel detail zoning uses exact cadastral geometry and reports mapped classifications", async () => {
+test("parcel detail zoning uses exact cadastral geometry and explains planning constraints", async () => {
   const route = await readProjectFile("src/app/api/geography/parcel-zoning/route.ts");
   const mapView = await readProjectFile("src/components/map/MapView.tsx");
   const experience = await readProjectFile("src/components/map/MapExperience.tsx");
@@ -971,11 +976,14 @@ test("parcel detail zoning uses exact cadastral geometry and reports mapped clas
   assert.match(route, /spatialRel: "esriSpatialRelIntersects"/);
   assert.match(route, /status: zones\.length > 0 \? "found" : "not-covered"/);
   assert.match(mapView, /zoningStatus\?: ParcelZoningStatus/);
-  assert.match(experience, /Zoning \/ planning designation/);
+  assert.match(experience, /ZONING \/ PLANNING DESIGNATION/);
+  assert.match(experience, /Planning & restrictions/);
   assert.match(experience, /No zoning designation mapped for this parcel/);
+  assert.match(experience, /zone\.condition/);
+  assert.match(experience, /zone\.prohibited/);
+  assert.match(experience, /zone\.buffer/);
   assert.match(experience, /parcel-zoning\?/);
 });
-
 
 test("parcel API fails fast on upstream gateway outages and bounds the browser probe", async () => {
   const route = await readProjectFile("src/app/api/geography/areas/route.ts");

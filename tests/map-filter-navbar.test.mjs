@@ -357,18 +357,22 @@ test("price tab switching keeps a stable popover placement", async () => {
 });
 
 
-test("RWF parcel price filtering uses the displayed map estimate and highlights matches", async () => {
+test("RWF parcel price filtering uses current source-confirmed asking prices only", async () => {
   const mapView = await read("../src/components/map/MapView.tsx");
   const experience = await read("../src/components/map/MapExperience.tsx");
   assert.match(mapView, /filters\.priceMode !== "monthly"/);
   assert.match(mapView, /const hasParcelPriceRange = hasPriceRange && filters\.priceCurrency === "RWF"/);
   assert.match(mapView, /const hasParcelFilters = zoningCanBeApplied \|\| hasParcelPriceRange/);
-  assert.match(mapView, /calculateParcelAskingPrice\(parcelArea, unitPrice\)/);
+  assert.match(mapView, /const parcelMapPrice =/);
+  assert.match(mapView, /properties\.parcel_price_type === "confirmed-asking-price"/);
+  assert.match(mapView, /propertyMarketStatus\(properties\.market_status\) === "available" &&\s*properties\.market_status_source === "source"/);
+  assert.match(mapView, /properties\.parcel_price_source\.trim\(\)\.length > 0/);
+  assert.doesNotMatch(mapView, /calculateParcelAskingPrice/);
   assert.match(mapView, /filter_active: hasParcelFilters/);
   assert.match(mapView, /filter_match: !hasParcelFilters \|\| matchedParcelIds\.has\(id\)/);
   assert.doesNotMatch(mapView, /if \(filters\.propertyTypes\.length > 0 && !landOnly\) return true/);
   assert.match(experience, /priceMode: activePriceTab/);
-  assert.match(experience, /Parcel matches use the same displayed map estimate/);
+  assert.match(experience, /Parcel price filters include only source-confirmed asking prices for parcels marked available/);
   assert.match(experience, /See " \+ \(priceResultCount \?\? 0\)\.toLocaleString\(\) \+ " results"/);
 });
 
@@ -399,16 +403,16 @@ test("zoning selection displays the actual zone codes", async () => {
   assert.doesNotMatch(source, /mapFilters\.zoningCodes\.length \? mapFilters\.zoningCodes\.length \+ " selected"/);
 });
 
-test("parcel location access uses a distinct Lucide icon for each nearby category", async () => {
+test("parcel location access uses distinct Lucide icons for buyer-relevant nearby categories", async () => {
   const source = await read("../src/components/map/MapExperience.tsx");
   const styles = await read("../src/app/globals.css");
-  for (const category of ["Main road", "School", "Clinic / hospital", "Public transport", "Landmark", "Village office"]) {
+  for (const category of ["Road access", "School", "University / college", "Clinic / hospital", "Bus station / stop", "Mall", "Town centre", "Airport"]) {
     assert.ok(source.includes('"' + category + '"'), "missing category " + category);
   }
-  for (const icon of ["Route", "GraduationCap", "Stethoscope", "Bus", "MapPinned", "Landmark"]) {
-    assert.match(source, new RegExp("\\b" + icon + "\\b"));
+  for (const icon of ["Route", "GraduationCap", "Stethoscope", "Bus", "ShoppingBag", "Building2", "Plane"]) {
+    assert.ok(source.includes(icon), "missing Lucide icon " + icon);
   }
   assert.match(source, /NEARBY_ACCESS_ICONS\[item\.category\]/);
-  assert.match(source, /<CategoryIcon aria-hidden="true" size=\{14\}/);
-  assert.match(styles, /\.parcel-access-category svg/);
+  assert.match(source, /<CategoryIcon aria-hidden="true" size=\\{15\\}/);
+  assert.match(styles, /\\.parcel-access-category svg/);
 });

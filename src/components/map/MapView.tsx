@@ -17,7 +17,6 @@ import {
 import type { FeatureCollection, Geometry } from "geojson";
 import type { RwandaProjectRecord } from "@/data/project-directory";
 import { formatCompactValue } from "@/lib/format-compact-value";
-import { calculateParcelAskingPrice } from "@/lib/parcel-pricing";
 
 // Next.js 16 defaults to Turbopack. Serve both MapLibre worker modules from
 // the same versioned public directory so the worker can resolve its sibling.
@@ -1709,54 +1708,7 @@ export function MapView({
         );
       }
 
-      // A parcel's map price is a size × transaction price per m² estimate.
-      // Prefer a matching cell snapshot; use the existing district fallback only
-      // when the cell has no unique usable value, just as the parcel detail does.
-      const priceByCell = new Map<string, number>();
-      for (const feature of (areaDataRef.current.cell ?? emptyFeatureCollection()).features) {
-        const properties = feature.properties ?? {};
-        const unitPrice = properties.average_land_price_per_m2;
-        if (
-          typeof unitPrice === "number" &&
-          Number.isFinite(unitPrice) &&
-          unitPrice > 0
-        ) {
-          priceByCell.set(
-            normalizedMetricKey(properties.district, properties.sector, properties.cell),
-            unitPrice
-          );
-        }
-      }
-      const priceBySector = new Map<string, number>();
-      for (const feature of (areaDataRef.current.sector ?? emptyFeatureCollection()).features) {
-        const properties = feature.properties ?? {};
-        const unitPrice = properties.average_land_price_per_m2;
-        if (
-          typeof unitPrice === "number" &&
-          Number.isFinite(unitPrice) &&
-          unitPrice > 0 &&
-          properties.district &&
-          properties.sector
-        ) {
-          priceBySector.set(
-            normalizedMetricKey(properties.district, properties.sector),
-            unitPrice
-          );
-        }
-      }
-      const priceByDistrict = new Map<string, number>();
-      for (const feature of (areaDataRef.current.district ?? emptyFeatureCollection()).features) {
-        const properties = feature.properties ?? {};
-        const unitPrice = properties.average_land_price_per_m2;
-        if (
-          typeof unitPrice === "number" &&
-          Number.isFinite(unitPrice) &&
-          unitPrice > 0 &&
-          properties.district
-        ) {
-          priceByDistrict.set(normalizeMetricKeyPart(properties.district), unitPrice);
-        }
-      }
+      // Parcel map prices are sourced parcel records only. Area averages are not parcel prices.
 
       const metric = selectedMetricRef.current;
       const isPublicAssetAt = (center: [number, number]): boolean => {
@@ -1809,102 +1761,9 @@ export function MapView({
 
         if (level === "parcel") {
           if (metric === "averageLandPricePerM2") {
-            const directParcelPriceIsSourced =
-              isParcelPriceType(properties.parcel_price_type) &&
-              typeof properties.parcel_price_value === "number" &&
-              Number.isFinite(properties.parcel_price_value) &&
-              properties.parcel_price_value > 0 &&
-              typeof properties.parcel_price_source === "string" &&
-              properties.parcel_price_source.trim().length > 0;
-
-            if (directParcelPriceIsSourced) {
-              sortValue = properties.parcel_price_value as number;
-              label = formatCompactValue(sortValue);
-              hasValue = true;
-              status = properties.parcel_price_type as ParcelPriceType;
-              detail =
-                parcelPriceTypeLabel(properties.parcel_price_type as ParcelPriceType) +
-                ": " + formatCompactValue(sortValue) +
-                ". Source: " + properties.parcel_price_source +
-                (properties.parcel_price_date ? ". Date: " + properties.parcel_price_date : "") +
-                (properties.parcel_price_note ? ". " + properties.parcel_price_note : "") +
-                ". The amount is displayed according to its stated source type; verify the source record before relying on it.";
-            } else {
-            const cadastralArea =
-              typeof properties.parcel_size_m2 === "number" && properties.parcel_size_m2 > 0
-                ? properties.parcel_size_m2
-                : null;
-            const geometryArea = geometryAreaM2(feature.geometry as Geometry);
-            const parcelArea = cadastralArea ?? geometryArea;
-            const directUnitPrice = properties.average_land_price_per_m2;
-            const cellKey = normalizedMetricKey(district, sector, cell);
-            const cellPrice = priceByCell.get(cellKey);
-            const sectorPrice = district && sector
-              ? priceBySector.get(normalizedMetricKey(district, sector))
-              : undefined;
-            const districtPrice = district ? priceByDistrict.get(normalizeMetricKeyPart(district)) : undefined;
-            const unitPrice =
-              typeof directUnitPrice === "number" && directUnitPrice > 0
-                ? directUnitPrice
-                : cellPrice ?? sectorPrice ?? districtPrice;
-            const unitPriceSource =
-              typeof directUnitPrice === "number" && directUnitPrice > 0
-                ? "parcel-level"
-                : cellPrice !== undefined
-                  ? "matching cell-level transaction-price snapshot"
-                  : sectorPrice !== undefined
-                    ? "derived sector mean of available cell snapshots"
-                    : districtPrice !== undefined
-                      ? "district average transaction-price snapshot"
-                      : "unavailable";
-
-            if (
-              typeof unitPrice === "number" &&
-              Number.isFinite(unitPrice) &&
-              unitPrice > 0
-            ) {
-              if (typeof parcelArea === "number" && Number.isFinite(parcelArea) && parcelArea > 0) {
-                sortValue = calculateParcelAskingPrice(parcelArea, unitPrice) ?? 0;
-                label = formatCompactValue(sortValue);
-                hasValue = true;
-                status = "calculated-asking-price";
-                detail =
-                  "Asking price: " +
-                  formatCompactValue(parcelArea) +
-                  " m² × " +
-                  formatCompactValue(unitPrice) +
-                  " RWF/m² average transaction-price snapshot = " +
-                  formatCompactValue(sortValue) +
-                  ". " +
-                  (cadastralArea === null
-                    ? "Parcel area is calculated approximately from the mapped parcel polygon. "
-                    : "Parcel area comes from the cadastral size attribute. ") +
-                  "Price basis: " +
-                  unitPriceSource +
-                  ". The current system defines asking price as parcel area × the available average transaction price per m².";
-              } else {
-                // Still show the existing price signal rather than blanking the
-                // marker: this is the available area-level price per m², not a
-                // total parcel price when no usable parcel area exists.
-                sortValue = unitPrice;
-                label = formatCompactValue(unitPrice);
-                hasValue = true;
-                status = "asking-price-unit-rate";
-                detail =
-                  "Average transaction price: " + formatCompactValue(unitPrice) +
-                  " RWF/m² from the " + unitPriceSource +
-                  ". The parcel total uses parcel area × this rate when the parcel area is available.";
-              }
-            } else {
-              // The pilot districts have dashboard transaction-price snapshots.
-              // If a GIS attribute is missing, do not substitute a made-up price;
-              // leave this branch for genuinely missing future source coverage.
-              detail = "No transaction-price snapshot is available for this parcel's district.";
-            }
-            }
+            detail = "This map metric is an area-level RWF/m² reference, not a parcel asking price. No parcel-level transaction series is connected, so no parcel price bubble is shown. Check the selected parcel panel for a named source price record.";
           } else {
-            detail =
-              "A parcel-level value for the selected metric is not available; a broader-area number is not copied onto individual parcels.";
+            detail = "A parcel-level value for the selected metric is not available; a broader-area number is not copied onto individual parcels.";
           }
         } else {
           const key = normalizedMetricKey(
@@ -2067,68 +1926,21 @@ export function MapView({
       const hasParcelFilters = zoningCanBeApplied || hasParcelPriceRange || hasPlotRange || landOnly ||
         (filters.listingType !== "all" && raw.features.some((feature) => feature.properties?.market_status));
 
-      const priceByCell = new Map<string, number>();
-      for (const feature of (areaDataRef.current.cell ?? emptyFeatureCollection()).features) {
-        const properties = feature.properties ?? {};
-        const unitPrice = properties.average_land_price_per_m2;
-        if (typeof unitPrice === "number" && Number.isFinite(unitPrice) && unitPrice > 0) {
-          priceByCell.set(normalizedMetricKey(properties.district, properties.sector, properties.cell), unitPrice);
-        }
-      }
-      const priceBySector = new Map<string, number>();
-      for (const feature of (areaDataRef.current.sector ?? emptyFeatureCollection()).features) {
-        const properties = feature.properties ?? {};
-        const unitPrice = properties.average_land_price_per_m2;
-        if (
-          typeof unitPrice === "number" && Number.isFinite(unitPrice) && unitPrice > 0 &&
-          properties.district && properties.sector
-        ) {
-          priceBySector.set(normalizedMetricKey(properties.district, properties.sector), unitPrice);
-        }
-      }
-      const priceByDistrict = new Map<string, number>();
-      for (const feature of (areaDataRef.current.district ?? emptyFeatureCollection()).features) {
-        const properties = feature.properties ?? {};
-        const unitPrice = properties.average_land_price_per_m2;
-        if (typeof unitPrice === "number" && Number.isFinite(unitPrice) && unitPrice > 0 && properties.district) {
-          priceByDistrict.set(normalizeMetricKeyPart(properties.district), unitPrice);
-        }
-      }
-
-      // Match exactly the price capsule used by the parcel layer: a sourced
-      // parcel value first, otherwise parcel area × the best available
-      // transaction-price-per-m² snapshot. This remains an estimate, not a
-      // verified listing price.
+      // Price filters include only source-confirmed asking prices on parcels marked available.
+      // Cell and district averages must never be multiplied by parcel area.
       const parcelMapPrice = (feature: MapFeatureCollection["features"][number]): number | null => {
         const properties = feature.properties ?? {};
         if (
-          isParcelPriceType(properties.parcel_price_type) &&
+          properties.parcel_price_type === "confirmed-asking-price" &&
+          propertyMarketStatus(properties.market_status) === "available" &&
+          properties.market_status_source === "source" &&
           typeof properties.parcel_price_value === "number" &&
           Number.isFinite(properties.parcel_price_value) &&
           properties.parcel_price_value > 0 &&
           typeof properties.parcel_price_source === "string" &&
           properties.parcel_price_source.trim().length > 0
         ) return properties.parcel_price_value;
-
-        const cadastralArea = typeof properties.parcel_size_m2 === "number" && properties.parcel_size_m2 > 0
-          ? properties.parcel_size_m2
-          : null;
-        const parcelArea = cadastralArea ?? geometryAreaM2(feature.geometry as Geometry);
-        if (parcelArea === null || !Number.isFinite(parcelArea) || parcelArea <= 0) return null;
-
-        const directUnitPrice = properties.average_land_price_per_m2;
-        const cellPrice = priceByCell.get(normalizedMetricKey(properties.district, properties.sector, properties.cell));
-        const sectorPrice = properties.district && properties.sector
-          ? priceBySector.get(normalizedMetricKey(properties.district, properties.sector))
-          : undefined;
-        const districtPrice = properties.district
-          ? priceByDistrict.get(normalizeMetricKeyPart(properties.district))
-          : undefined;
-        const unitPrice = typeof directUnitPrice === "number" && Number.isFinite(directUnitPrice) && directUnitPrice > 0
-          ? directUnitPrice
-          : cellPrice ?? sectorPrice ?? districtPrice;
-        if (typeof unitPrice !== "number" || !Number.isFinite(unitPrice) || unitPrice <= 0) return null;
-        return calculateParcelAskingPrice(parcelArea, unitPrice);
+        return null;
       };
 
       // A map filter applies to the exact screen footprint, not every parcel

@@ -25,7 +25,7 @@ Vercel and Cloudflare each serve a deployed application and remain independently
 
 ## Buyer property intelligence flow
 
-The buyer-facing target is one property profile composed from three independent evidence layers. The UPI identifies a parcel; it is not a listing ID. A listing starts as its own source record and can be attached to the parcel only after an explicit, independently checked listing-to-UPI relationship exists.
+The internal target is one property profile composed from three independent evidence domains. These domains belong to the data model, not to a buyer-facing architecture explainer; the interface should present the practical purchase questions instead. The UPI identifies a parcel; it is not a listing ID. A listing starts as its own source record and can be attached to the parcel only after an explicit, independently checked listing-to-UPI relationship exists.
 
 The diagram below is the **target buyer flow**. The cadastral UPI lookup and part of the project directory already exist. Listing-ID resolution, a verified relationship workflow and complete regulatory and transaction evidence remain integration work; the diagram must not be read as proof that those feeds are live.
 
@@ -74,8 +74,8 @@ flowchart TD
   SELECT --> DETAIL[Parcel detail panel]
   GEOM --> ID[UPI and parcel attributes when supplied]
   DETAIL --> ZONE[Geometry-based zoning lookup]
-  DETAIL --> PRICE[Published price or calculated reference]
-  PRICE --> BASIS[Label source, calculation and area basis]
+  DETAIL --> PRICE[Source price, comparable evidence or area benchmark]
+  PRICE --> BASIS[Show source, date, price type and limits; never turn area average into parcel total]
   DETAIL --> ACCESS[Nearby place discovery and road route]
   ID --> NOTE[Show data-quality caveats]
   ZONE --> NOTE
@@ -91,7 +91,7 @@ flowchart TD
 | Geodata Rwanda Bugesera masterplan services | Bugesera administrative/planning context | Individual parcel coverage and reuse permissions require separate verification |
 | NLA-hosted LAIS Bugesera parcel service | Bugesera parcel records and attributes | Public access does not establish reuse permission, completeness, or current survey accuracy |
 | Zoning feature services | Intersect parcel geometry with published planning areas | A zoning intersection is not proof of legal build permission or title |
-| Transaction-price TSV and benchmark modules | Area-level price references | Reference snapshots are not automatically a parcel asking price or a live market feed |
+| Transaction-price TSV and benchmark modules | Area-level price references | Reference snapshots are context only; never multiply them by parcel area to create a parcel asking price or valuation |
 | OpenStreetMap Overpass | Nearby school, health, and transport candidates | Amenity coverage can be incomplete |
 | Valhalla | Estimated road distances and times | Not live traffic; omit route metrics if no usable route is returned |
 | Resend | Optional contact email delivery | Only active when valid runtime sender, recipient, and API-key settings are configured |

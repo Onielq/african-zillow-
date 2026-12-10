@@ -6,6 +6,8 @@ import Link from "next/link";
 import {
   CalendarDays,
   BarChart3,
+  Plane,
+  ShoppingBag,
   Building,
   Building2,
   Blocks,
@@ -37,8 +39,8 @@ import {
   type LucideIcon
 } from "lucide-react";
 import { BrandImage } from "@/components/directories/BrandImage";
-import { BuyerPropertyProfile } from "@/components/map/BuyerPropertyProfile";
 import { BuyerListingLookup, type BuyerListingRecord, type BuyerVerifiedParcelLink } from "@/components/map/BuyerListingLookup";
+import { BuyerListingEvidence } from "@/components/map/BuyerListingEvidence";
 import { ProjectReportModal } from "@/components/map/ProjectReportModal";
 import { websiteFaviconUrl } from "@/lib/brand-assets";
 import { gsap } from "gsap";
@@ -78,7 +80,6 @@ import {
   TRANSACTION_BENCHMARK_SOURCE,
   TRANSACTION_DASHBOARD_SOURCE
 } from "@/data/transaction-benchmarks";
-import { calculateParcelAskingPrice } from "@/lib/parcel-pricing";
 import { searchRwandaProjects } from "@/lib/project-search";
 
 type WorkspaceMode = "areas" | "projects";
@@ -573,7 +574,7 @@ type AreaSearchResponse = {
   hasMore?: boolean;
 };
 type ComparisonZoningResponse = { status?: "found" | "not-covered"; zones?: Array<{ code: string | null; name: string }>; error?: string };
-type NearbyAccessCategory = "Main road" | "School" | "Clinic / hospital" | "Public transport" | "Landmark" | "Village office";
+type NearbyAccessCategory = "Road access" | "School" | "University / college" | "Clinic / hospital" | "Bus station / stop" | "Mall" | "Town centre" | "Airport";
 type NearbyAccessItem = {
   id: string;
   category: NearbyAccessCategory;
@@ -592,12 +593,14 @@ type NearbyAccessResponse = {
 type NearbyAccessState = NearbyAccessResponse | { status: "loading"; items: []; source: string; note: string } | null;
 
 const NEARBY_ACCESS_ICONS: Record<NearbyAccessCategory, LucideIcon> = {
-  "Main road": Route,
+  "Road access": Route,
   "School": GraduationCap,
+  "University / college": GraduationCap,
   "Clinic / hospital": Stethoscope,
-  "Public transport": Bus,
-  "Landmark": MapPinned,
-  "Village office": Landmark
+  "Bus station / stop": Bus,
+  "Mall": ShoppingBag,
+  "Town centre": Building2,
+  "Airport": Plane
 };
 
 type TransactionEstimateResponse = {
@@ -906,8 +909,8 @@ const MARKET_METRICS: Array<{
     id: "transactionVolume",
     label: "Transaction volume",
     shortLabel: "Transactions",
-    description: "How many registered land transactions take place in an area.",
-    dataStatus: "NISR Statistical Yearbook 2025 Table 5.2 supplies annual district transaction totals for 2023. The app divides those totals by 12 for a historical monthly baseline in Gasabo, Kicukiro and Nyarugenge. For Bugesera, 4,350 is a user-reported month-to-date reading observed 24 Oct 2026; an indexed overview separately showed 4,031, so the current figure remains unverified. Sector, cell and village numbers are modelled by their share of returned cadastral parcel records, not official transaction counts. The public Data Sharing Platform lists transaction summaries by district, sector and cell, but approved access is required before integrating that dataset. Transaction volume is activity, not proof of price appreciation."
+    description: "Registered transaction activity can indicate market liquidity, but it is not rental income or cash flow.",
+    dataStatus: "NISR Statistical Yearbook 2025 Table 5.2 supplies annual district transaction totals for 2023. The app divides those totals by 12 for a historical monthly baseline in Gasabo, Kicukiro and Nyarugenge. For Bugesera, 4,350 is a user-reported month-to-date reading observed 24 Oct 2026; an indexed overview separately showed 4,031, so the current figure remains unverified. Sector, cell and village numbers are modelled by their share of returned cadastral parcel records, not official transaction counts. The public Data Sharing Platform lists transaction summaries by district, sector and cell, but approved access is required before integrating that dataset. Transaction volume is activity and a possible liquidity signal, not proof of price appreciation or cash flow."
   },
   {
     id: "capitalAppreciation",
@@ -920,21 +923,21 @@ const MARKET_METRICS: Array<{
     id: "rentalYield",
     label: "Rental yield",
     shortLabel: "Rental yield",
-    description: "Annual rent relative to purchase price, before costs.",
-    dataStatus: "Verified rent and sale-price records are both required; neither feed is connected."
+    description: "Verified annual rent relative to market value, before costs. Vacant land has no conventional yield without a lease or other income.",
+    dataStatus: "Verified lease income and a comparable land value are required. No verified land lease or rental feed is connected; do not infer yield from asking prices."
   },
   {
     id: "marketSupply",
-    label: "Market supply",
-    shortLabel: "Market supply",
-    description: "Properties actively available to buy or rent.",
+    label: "Residential market supply",
+    shortLabel: "Residential supply",
+    description: "Active residential units or properties available to buy or rent. This is not land availability.",
     dataStatus: "Active property inventory is not connected. Registered parcel totals are not the same as properties for sale."
   },
   {
     id: "upcomingSupply",
-    label: "Upcoming supply",
-    shortLabel: "Upcoming supply",
-    description: "Verified planned developments and units expected to enter the market.",
+    label: "Upcoming residential supply",
+    shortLabel: "Upcoming residential",
+    description: "Verified residential development pipeline. Government land releases require a separate parcel or subdivision dataset.",
     dataStatus: "A verified developer and construction pipeline is not connected."
   }
 ];
@@ -1925,9 +1928,15 @@ export function MapExperience() {
     setComparisonFeedback("");
   };
 
+  const visibleMarketMetrics = propertyScope === "land"
+    ? MARKET_METRICS.filter((metric) => metric.id !== "marketSupply" && metric.id !== "upcomingSupply")
+    : MARKET_METRICS;
+  const effectiveSelectedMetric = visibleMarketMetrics.some((metric) => metric.id === selectedMetric)
+    ? selectedMetric
+    : visibleMarketMetrics[0].id;
   const activeMetric =
-    MARKET_METRICS.find((metric) => metric.id === selectedMetric) ??
-    MARKET_METRICS[0];
+    visibleMarketMetrics.find((metric) => metric.id === effectiveSelectedMetric) ??
+    visibleMarketMetrics[0];
   const selectedLandPrice = selectedArea
     ? lookupLandPriceForArea(landPriceRows, selectedArea)
     : null;
@@ -1978,10 +1987,8 @@ export function MapExperience() {
       Number.isFinite(area.parcelPriceValue) &&
       area.parcelPriceValue > 0 &&
       Boolean(area.parcelPriceSource?.trim());
-    const unitEstimate = getUnitPriceEstimate(landPriceRows, area, true);
-    const askingPrice = suppliedPrice
-      ? area.parcelPriceValue!
-      : calculateParcelAskingPrice(area.parcelSizeM2, unitEstimate.pricePerM2);
+    // An area average is context, not proof of this parcel price.
+    const askingPrice = suppliedPrice ? area.parcelPriceValue! : null;
     return { key: comparisonItemKey(area), area, askingPrice };
   });
   const comparableAskingPrices = comparisonParcelAskingPrices
@@ -1995,14 +2002,21 @@ export function MapExperience() {
       typeof area.parcelSizeM2 === "number" && Number.isFinite(area.parcelSizeM2) && area.parcelSizeM2 > 0)
     .map((area) => area.parcelSizeM2 as number);
   const largestComparisonParcelArea = comparisonParcelAreas.length > 1 ? Math.max(...comparisonParcelAreas) : null;
+  const linkedBuyerListing = selectedBuyerListing &&
+    selectedArea?.level === "parcel" &&
+    selectedArea.upi &&
+    selectedBuyerListing.link.upi.trim().toLocaleUpperCase("en") === selectedArea.upi.trim().toLocaleUpperCase("en")
+      ? selectedBuyerListing.listing
+      : null;
+  const linkedBuyerListingParcelLink = linkedBuyerListing && selectedBuyerListing
+    ? selectedBuyerListing.link
+    : null;
+  const linkedListingPriceKind = linkedBuyerListing?.listingType === "rent" ? "asking rent" : "asking price";
+  // For a parcel, show only a price that comes from a named source record.
+  // Cell/district benchmarks remain context and are never multiplied into a parcel valuation.
   const parcelUnitPriceEstimate = selectedArea?.level === "parcel"
-    ? getUnitPriceEstimate(landPriceRows, selectedArea, true)
+    ? getUnitPriceEstimate(landPriceRows, selectedArea, false)
     : null;
-  const calculatedParcelAskingPrice = selectedArea?.level === "parcel"
-    ? calculateParcelAskingPrice(selectedArea.parcelSizeM2, parcelUnitPriceEstimate?.pricePerM2)
-    : null;
-  // Use direct-price records only when a recognized type and named source exist.
-  // Otherwise keep the current area-based figure explicitly labelled as an estimate.
   const hasSourcedParcelPrice = selectedArea?.level === "parcel" &&
     isParcelPriceType(selectedArea.parcelPriceType) &&
     typeof selectedArea.parcelPriceValue === "number" &&
@@ -2010,46 +2024,21 @@ export function MapExperience() {
     selectedArea.parcelPriceValue > 0 &&
     typeof selectedArea.parcelPriceSource === "string" &&
     selectedArea.parcelPriceSource.trim().length > 0;
-  const hasParcelAskingPrice = calculatedParcelAskingPrice !== null;
-  const hasParcelUnitPriceOnly = selectedArea?.level === "parcel" &&
-    !hasParcelAskingPrice &&
-    parcelUnitPriceEstimate?.pricePerM2 !== null &&
-    parcelUnitPriceEstimate?.pricePerM2 !== undefined;
-  const displayedParcelValue = hasSourcedParcelPrice
-    ? selectedArea?.parcelPriceValue ?? null
-    : calculatedParcelAskingPrice ?? (hasParcelUnitPriceOnly ? parcelUnitPriceEstimate?.pricePerM2 ?? null : null);
-  const displayedParcelPriceType: ParcelPriceType =
-    hasSourcedParcelPrice && isParcelPriceType(selectedArea?.parcelPriceType)
-      ? selectedArea.parcelPriceType
-      : "calculated-asking-price";
-  const displayedParcelPriceTypeLabel = hasSourcedParcelPrice
+  const displayedParcelValue = hasSourcedParcelPrice ? selectedArea?.parcelPriceValue ?? null : null;
+  const displayedParcelPriceType = hasSourcedParcelPrice && isParcelPriceType(selectedArea?.parcelPriceType)
+    ? selectedArea.parcelPriceType
+    : null;
+  const displayedParcelPriceTypeLabel = displayedParcelPriceType
     ? parcelPriceTypeLabel(displayedParcelPriceType)
-    : hasParcelUnitPriceOnly
-      ? "Average transaction price / m²"
-      : parcelPriceTypeLabel("calculated-asking-price");
+    : "Parcel-specific price evidence";
   const parcelPriceDisplayLabel = hasSourcedParcelPrice
     ? displayedParcelPriceTypeLabel
-    : hasParcelAskingPrice
-      ? "Calculated estimate"
-      : hasParcelUnitPriceOnly
-        ? "Average transaction price / m²"
-        : "Price information";
-  const buyerProfilePriceEvidenceNote = hasSourcedParcelPrice
-    ? "Source-supplied price record. Review the named source and its observation date before relying on it."
-    : hasParcelAskingPrice
-      ? "Calculated from parcel area × average transaction price per m². This is not a verified listing or completed-sale price."
-      : hasParcelUnitPriceOnly
-        ? "An area-level price per square metre is available, but no parcel total is calculated."
-        : "No parcel-specific price or usable area-level benchmark is available.";
+    : linkedBuyerListing
+      ? "Source listing linked"
+      : "Parcel-specific price evidence";
   const selectedDistrictPriceBenchmark = selectedArea
     ? getDistrictLandPriceBenchmark(selectedArea.district)
     : null;
-  const estimatedReferenceBenchmark = selectedArea?.level === "parcel" &&
-    typeof selectedArea.parcelSizeM2 === "number" &&
-    selectedArea.parcelSizeM2 > 0 &&
-    selectedDistrictPriceBenchmark
-      ? Math.round(selectedArea.parcelSizeM2 * selectedDistrictPriceBenchmark.averageReferencePricePerM2)
-      : null;
 
   useEffect(() => {
     if (
@@ -2533,8 +2522,8 @@ export function MapExperience() {
       <section aria-label="Map workspace" className="map-workspace">
         <MapView
           basemapMode={basemapMode}
-          showLandPriceHeatmap={selectedMetric === "averageLandPricePerM2"}
-          selectedMetric={selectedMetric}
+          showLandPriceHeatmap={effectiveSelectedMetric === "averageLandPricePerM2"}
+          selectedMetric={effectiveSelectedMetric}
           showLayers={showLayers}
           showZoning={showZoning}
           showScope="pilot"
@@ -3107,7 +3096,7 @@ export function MapExperience() {
                         </strong>
                         <small>
                           {priceUsesParcelMapEstimate
-                            ? "Parcel matches use the same displayed map estimate: parcel area × available average transaction price per m². This is not a verified asking-price listing."
+                            ? "Parcel price filters include only source-confirmed asking prices for parcels marked available. Area averages are never converted into parcel prices."
                             : marketInventory?.message ?? (marketInventory?.dataStatus === "available"
                               ? "Counts include current, source-authorized listings inside the visible map bounds."
                               : "Listing counts use current source-authorized asking-price records inside the visible map bounds.")}
@@ -3599,10 +3588,10 @@ export function MapExperience() {
             <div className="metrics-menu-section metrics-options-section">
               <span className="metrics-section-label">Market indicators</span>
               <div className="metrics-option-list">
-                {MARKET_METRICS.map((metric) => (
+                {visibleMarketMetrics.map((metric) => (
                   <button
-                    aria-pressed={selectedMetric === metric.id}
-                    className={selectedMetric === metric.id ? "metrics-option metrics-option-active" : "metrics-option"}
+                    aria-pressed={effectiveSelectedMetric === metric.id}
+                    className={effectiveSelectedMetric === metric.id ? "metrics-option metrics-option-active" : "metrics-option"}
                     key={metric.id}
                     onClick={() => {
                       setSelectedMetric(metric.id);
@@ -3881,13 +3870,13 @@ export function MapExperience() {
                 <div className="metric-info-unit">
                   <span>Expected unit</span>
                   <strong>
-                    {selectedMetric === "averageLandPricePerM2"
+                    {effectiveSelectedMetric === "averageLandPricePerM2"
                       ? "RWF per m²"
-                      : selectedMetric === "transactionVolume"
+                      : effectiveSelectedMetric === "transactionVolume"
                         ? "Count of registered land transactions"
-                        : selectedMetric === "capitalAppreciation" || selectedMetric === "rentalYield"
+                        : effectiveSelectedMetric === "capitalAppreciation" || effectiveSelectedMetric === "rentalYield"
                           ? "Percent (%)"
-                          : selectedMetric === "marketSupply"
+                          : effectiveSelectedMetric === "marketSupply"
                             ? "Count of active sale/rent listings"
                             : "Count of expected units from verified projects"}
                   </strong>
@@ -3896,7 +3885,7 @@ export function MapExperience() {
                   <strong>Data status</strong>
                   <p>{activeMetric.dataStatus}</p>
                 </div>
-                {selectedMetric === "transactionVolume" ? (
+                {effectiveSelectedMetric === "transactionVolume" ? (
                   <div className="transaction-types-note">
                     <strong>Transaction types to track</strong>
                     <p>
@@ -3919,28 +3908,28 @@ export function MapExperience() {
                 <div className="metric-info-status">
                   <strong>Map interpretation</strong>
                   <p>
-                    Current filters: {selectedMetric === "averageLandPricePerM2" ? (PROPERTY_SCOPES.find((item) => item.value === propertyScope)?.label ?? "Land") + " · static district/cell transaction-price snapshot" : (PROPERTY_SCOPES.find((item) => item.value === propertyScope)?.label ?? "All") + " · " + (ANALYSIS_PERIODS.find((item) => item.value === analysisPeriod)?.label ?? "1 year")}.
-                    {selectedMetric === "averageLandPricePerM2"
+                    Current filters: {effectiveSelectedMetric === "averageLandPricePerM2" ? (PROPERTY_SCOPES.find((item) => item.value === propertyScope)?.label ?? "Land") + " · static district/cell transaction-price snapshot" : (PROPERTY_SCOPES.find((item) => item.value === propertyScope)?.label ?? "All") + " · " + (ANALYSIS_PERIODS.find((item) => item.value === analysisPeriod)?.label ?? "1 year")}.
+                    {effectiveSelectedMetric === "averageLandPricePerM2"
                       ? " District polygons are shaded by the sourced land-price snapshot. Period filtering is not applied because the source observation date is not exposed; prices for sectors, cells, villages or individual plots are not inferred."
                       : " The map keeps administrative colors for this metric until verified market data can be joined to the polygons."}
                   </p>
                 </div>
-                {selectedMetric === "averageLandPricePerM2" ? (
+                {effectiveSelectedMetric === "averageLandPricePerM2" ? (
                   <div className="land-price-legend" aria-label="Land price heatmap legend">
                     <span>RWF/m²</span>
                     <div className="land-price-legend-scale" />
                     <div className="land-price-legend-labels"><span>Lower</span><span>Higher</span></div>
                   </div>
                 ) : null}
-                {selectedMetric === "averageLandPricePerM2" ? (
+                {effectiveSelectedMetric === "averageLandPricePerM2" ? (
                   <a className="metric-info-source" href={LAND_PRICE_PRICES_CROSSCHECK_SOURCE} target="_blank" rel="noreferrer">
                     Open Rwanda Land Dashboard ↗
                   </a>
-                ) : selectedMetric === "transactionVolume" ? (
+                ) : effectiveSelectedMetric === "transactionVolume" ? (
                   <a className="metric-info-source" href={TRANSACTION_DASHBOARD_SOURCE} target="_blank" rel="noreferrer">
                     Open official transaction dashboard ↗
                   </a>
-                ) : selectedMetric === "capitalAppreciation" ? (
+                ) : effectiveSelectedMetric === "capitalAppreciation" ? (
                   <a className="metric-info-source" href="https://data.gov.rw/datasets/3cee397e-8da0-418f-a382-b97feffba7ed" target="_blank" rel="noreferrer">
                     Review annual transaction dataset and access terms ↗
                   </a>
@@ -4002,48 +3991,42 @@ export function MapExperience() {
                     <span
                       className="parcel-market-status-inline parcel-market-status-inline-unverified"
                       title="Cadastral parcel geometry does not establish whether land is listed for sale."
-                      aria-label="For-sale status unverified; this parcel is not a verified listing"
+                      aria-label="Sale status not confirmed; this parcel is not a verified listing"
                     >
-                      Availability unverified
+                      Sale status not confirmed
                     </span>
                   )}
                 </div>
                 <div className="parcel-price-headline" aria-label={parcelPriceDisplayLabel}>
-                  <button
-                    aria-label={isCompactParcelPrice ? "Show full price amount" : "Show rounded price amount"}
-                    className="parcel-price-value-button"
-                    onClick={() => {
-                      if (!parcelPriceIdentity) return;
-                      setCompactParcelPriceKey(isCompactParcelPrice ? null : parcelPriceIdentity);
-                    }}
-                    title={isCompactParcelPrice ? "Click to show the full amount" : "Click to round the amount"}
-                    type="button"
-                  >
-                    <strong className="parcel-price-value parcel-price-value-animate" key={isCompactParcelPrice ? "compact" : "exact"}>
-                      {displayedParcelValue !== null
-                        ? "RWF " + (isCompactParcelPrice
+                  {displayedParcelValue !== null ? (
+                    <button
+                      aria-label={isCompactParcelPrice ? "Show full price amount" : "Show rounded price amount"}
+                      className="parcel-price-value-button"
+                      onClick={() => {
+                        if (!parcelPriceIdentity) return;
+                        setCompactParcelPriceKey(isCompactParcelPrice ? null : parcelPriceIdentity);
+                      }}
+                      title={isCompactParcelPrice ? "Click to show the full amount" : "Click to round the amount"}
+                      type="button"
+                    >
+                      <strong className="parcel-price-value parcel-price-value-animate" key={isCompactParcelPrice ? "compact" : "exact"}>
+                        RWF {isCompactParcelPrice
                           ? formatShortMoney(displayedParcelValue)
-                          : new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(displayedParcelValue))
-                        : "Not available"}
-                    </strong>
-                  </button>
+                          : new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(displayedParcelValue)}
+                      </strong>
+                    </button>
+                  ) : (
+                    <strong className="parcel-price-value parcel-price-value-missing">{linkedBuyerListing ? "See linked source listing below" : "No parcel-specific price evidence"}</strong>
+                  )}
                 </div>
               </section>
             ) : null}
             {selectedArea.level === "parcel" && hasSourcedParcelPrice && selectedArea.parcelPriceSource ? (
-              <p className="parcel-price-source">Source: {selectedArea.parcelPriceSource}</p>
-            ) : null}
-
-            {selectedArea.level === "parcel" ? (
-              <BuyerPropertyProfile
-                area={selectedArea}
-                linkedProject={selectedParcelProject}
-                priceEvidenceLabel={parcelPriceDisplayLabel}
-                priceEvidenceNote={buyerProfilePriceEvidenceNote}
-                transactionBenchmarkPerM2={parcelUnitPriceEstimate?.pricePerM2 ?? null}
-                linkedListing={selectedBuyerListing && selectedArea.upi && selectedBuyerListing.link.upi.trim().toLocaleUpperCase("en") === selectedArea.upi.trim().toLocaleUpperCase("en") ? selectedBuyerListing.listing : null}
-                listingParcelLink={selectedBuyerListing && selectedArea.upi && selectedBuyerListing.link.upi.trim().toLocaleUpperCase("en") === selectedArea.upi.trim().toLocaleUpperCase("en") ? selectedBuyerListing.link : null}
-              />
+              <p className="parcel-price-source">
+                Source: {selectedArea.parcelPriceSource}
+                {selectedArea.parcelPriceDate ? " · Observed " + selectedArea.parcelPriceDate : ""}
+                {selectedArea.parcelPriceNote ? " · " + selectedArea.parcelPriceNote : ""}
+              </p>
             ) : null}
 
             {selectedArea.level === "parcel" ? (
@@ -4060,181 +4043,227 @@ export function MapExperience() {
                       <span>Development on this parcel</span>
                       <strong>{selectedParcelProject.name}</strong>
                       <small>{selectedParcelProject.developer}</small>
+                      <small>Project directory match only · registration and approvals are not verified here.</small>
                     </div>
                   </div>
                 ) : null}
-                <div className="parcel-fact">
-                  <ParcelFactIcon name="identifier" />
-                  <div className="parcel-fact-copy">
-                    <span>Unique parcel identifier (UPI)</span>
-                    <strong>{selectedArea.upi ?? "Not published"}</strong>
+                <div className="parcel-overview-grid" aria-label="Parcel identity and size">
+                  <div className="parcel-fact parcel-fact-upi">
+                    <ParcelFactIcon name="identifier" />
+                    <div className="parcel-fact-copy">
+                      <span>Unique parcel identifier (UPI)</span>
+                      <strong>{selectedArea.upi ?? "Not published"}</strong>
+                    </div>
+                  </div>
+                  <div className="parcel-fact">
+                    <ParcelFactIcon name="number" />
+                    <div className="parcel-fact-copy">
+                      <span>Parcel number</span>
+                      <strong>{selectedArea.parcelNumber ?? "Not published"}</strong>
+                    </div>
+                  </div>
+                  <div className="parcel-fact parcel-fact-area">
+                    <ParcelFactIcon name="area" />
+                    <div className="parcel-fact-copy">
+                      <span>{selectedArea.parcelSizeSource === "geometry-estimate" ? "Approx. area from mapped boundary" : "Parcel area"}</span>
+                      <strong>
+                        {typeof selectedArea.parcelSizeM2 === "number"
+                          ? new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(selectedArea.parcelSizeM2) + " m²"
+                          : "Not published"}
+                      </strong>
+                    </div>
                   </div>
                 </div>
-                <div className="parcel-fact">
-                  <ParcelFactIcon name="number" />
-                  <div className="parcel-fact-copy">
-                    <span>Parcel number</span>
-                    <strong>{selectedArea.parcelNumber ?? "Not published"}</strong>
+                <section className="parcel-admin-section" aria-label="Administrative location">
+                  <div className="parcel-section-heading">
+                    <strong>Administrative location</strong>
+                    <span>Parcel hierarchy</span>
                   </div>
-                </div>
-                <div className="parcel-fact">
-                  <ParcelFactIcon name="area" />
-                  <div className="parcel-fact-copy">
-                    <span>{selectedArea.parcelSizeSource === "geometry-estimate" ? "Approx. area from mapped boundary" : "Parcel area"}</span>
-                    <strong>
-                      {typeof selectedArea.parcelSizeM2 === "number"
-                        ? new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(selectedArea.parcelSizeM2) + " m²"
-                        : "Not published"}
-                    </strong>
+                  <div className="parcel-admin-grid">
+                    <div className="parcel-fact">
+                      <ParcelFactIcon name="district" />
+                      <div className="parcel-fact-copy">
+                        <span>District</span>
+                        <strong>{selectedArea.district}{selectedArea.districtId ? " · ID " + selectedArea.districtId : ""}</strong>
+                      </div>
+                    </div>
+                    <div className="parcel-fact">
+                      <ParcelFactIcon name="sector" />
+                      <div className="parcel-fact-copy">
+                        <span>Sector</span>
+                        <strong>{selectedArea.sector ?? "Not published"}{selectedArea.sectorId ? " · ID " + selectedArea.sectorId : ""}</strong>
+                      </div>
+                    </div>
+                    <div className="parcel-fact">
+                      <ParcelFactIcon name="cell" />
+                      <div className="parcel-fact-copy">
+                        <span>Cell</span>
+                        <strong>{selectedArea.cell ?? "Not published"}{selectedArea.cellId ? " · ID " + selectedArea.cellId : ""}</strong>
+                      </div>
+                    </div>
+                    <div className="parcel-fact">
+                      <ParcelFactIcon name="village" />
+                      <div className="parcel-fact-copy">
+                        <span>Village</span>
+                        <strong>{selectedArea.village ?? "Not published"}{selectedArea.villageId ? " · ID " + selectedArea.villageId : ""}</strong>
+                      </div>
+                    </div>
                   </div>
-                </div>
-                <div className="parcel-fact">
-                  <ParcelFactIcon name="district" />
-                  <div className="parcel-fact-copy">
-                    <span>District / ID · Sector / ID</span>
-                    <strong>
-                      {selectedArea.district}
-                      {selectedArea.districtId ? " · ID " + selectedArea.districtId : ""}
-                      {selectedArea.sector ? " · " + selectedArea.sector : ""}
-                      {selectedArea.sectorId ? " · ID " + selectedArea.sectorId : ""}
-                    </strong>
-                  </div>
-                </div>
-                <div className="parcel-fact">
-                  <ParcelFactIcon name="cell" />
-                  <div className="parcel-fact-copy">
-                    <span>Cell / ID · Village / ID</span>
-                    <strong>
-                      {selectedArea.cell ?? "Not published"}
-                      {selectedArea.cellId ? " · ID " + selectedArea.cellId : ""}
-                      {selectedArea.village ? " · " + selectedArea.village : ""}
-                      {selectedArea.villageId ? " · ID " + selectedArea.villageId : ""}
-                    </strong>
-                  </div>
-                </div>
-                <div className="parcel-fact parcel-fact-zoning">
-                  <ParcelFactIcon name="zoning" />
-                  <div className="parcel-fact-copy">
-                    <span>Zoning / planning designation</span>
-                    {!selectedArea.upi ? (
-                      <strong>Zoning unavailable — parcel identifier is missing</strong>
-                    ) : selectedArea.zoningStatus === "loading" || !selectedArea.zoningStatus ? (
-                      <strong>Checking mapped zoning…</strong>
-                    ) : selectedArea.zoningStatus === "found" ? (
-                      selectedArea.zoning?.length ? (
-                        selectedArea.zoning.length === 1 ? (
-                          <strong>{zoningEntryLabel(selectedArea.zoning[0])}</strong>
-                        ) : (
-                          <div className="parcel-zoning-results">
-                            <strong>Multiple mapped designations</strong>
-                            <ul className="parcel-zoning-list">
-                              {selectedArea.zoning.map((zone, index) => (
-                                <li key={(zone.code ?? zone.name) + "-" + index}>
-                                  <span>{zoningEntryLabel(zone)}</span>
-                                </li>
-                              ))}
-                            </ul>
-                            <small className="parcel-zoning-note">
-                              {selectedArea.zoning.some((zone) => zone.sourceListsMultipleCodes)
-                                ? "The source lists several codes in one record. Confirm which designation applies with the planning authority."
-                                : "This parcel intersects multiple zoning areas. The map cannot determine which rule takes precedence."}
-                            </small>
-                          </div>
-                        )
-                      ) : (
-                        <strong>Mapped area found, but no zoning label was supplied</strong>
-                      )
-                    ) : selectedArea.zoningStatus === "not-covered" ? (
-                      <strong>No zoning designation mapped for this parcel</strong>
-                    ) : (
-                      <strong>Zoning data unavailable</strong>
-                    )}
-                  </div>
-                </div>
+                </section>
               </div>
-              <div className="parcel-extra-details">
-                {typeof selectedArea.wetlandAreaM2 === "number" && selectedArea.wetlandAreaM2 > 0 ? (
+              <section className="parcel-planning-panel" aria-label="Planning and restrictions">
+                <div className="parcel-section-heading">
                   <div>
-                    <span>Area intersecting wetlands</span>
-                    <strong>{new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(selectedArea.wetlandAreaM2)} m²</strong>
+                    <span>ZONING / PLANNING DESIGNATION</span>
+                    <strong>Planning & restrictions</strong>
                   </div>
-                ) : null}
-                <div>
-                  <span>Last updated in source</span>
-                  <strong>
+                  <span>{selectedArea.zoningStatus === "found" ? "Mapped record" : "Evidence status"}</span>
+                </div>
+                {!selectedArea.upi ? (
+                  <p className="parcel-panel-message">Zoning cannot be checked because this parcel has no UPI.</p>
+                ) : selectedArea.zoningStatus === "loading" || !selectedArea.zoningStatus ? (
+                  <p className="parcel-panel-message" role="status">Checking the published planning layers…</p>
+                ) : selectedArea.zoningStatus === "found" && selectedArea.zoning?.length ? (
+                  <div className="parcel-zone-list">
+                    {selectedArea.zoning.map((zone, index) => (
+                      <article className="parcel-zone-item" key={(zone.code ?? zone.name) + "-" + index}>
+                        <strong>{zoningEntryLabel(zone)}</strong>
+                        {zone.condition?.trim() ? <p><b>Conditions</b> {zone.condition}</p> : null}
+                        {zone.prohibited?.trim() ? <p><b>Prohibited</b> {zone.prohibited}</p> : null}
+                        {zone.buffer?.trim() ? <p><b>Buffer / setback</b> {zone.buffer}</p> : null}
+                        {!zone.condition?.trim() && !zone.prohibited?.trim() && !zone.buffer?.trim() ? (
+                          <p>Detailed conditions, prohibited uses and buffers were not supplied in this source record. Check the governing plan.</p>
+                        ) : null}
+                        {selectedArea.province?.toLowerCase().includes("kigali") && zone.code && KIGALI_ZONE_PLOT_RULES[zone.code] ? (
+                          <p><b>Kigali plot rule</b> {KIGALI_ZONE_PLOT_RULES[zone.code]}</p>
+                        ) : null}
+                      </article>
+                    ))}
+                    {selectedArea.zoning.some((zone) => zone.sourceListsMultipleCodes) ? (
+                      <p className="parcel-panel-message">Multiple mapped designations are recorded together in the source. Confirm which designation and conditions apply with the planning authority.</p>
+                    ) : selectedArea.zoning.length > 1 ? (
+                      <p className="parcel-panel-message">Multiple mapped planning areas intersect this parcel. This map cannot decide which rule takes precedence.</p>
+                    ) : null}
+                  </div>
+                ) : selectedArea.zoningStatus === "not-covered" ? (
+                  <p className="parcel-panel-message">No zoning designation mapped for this parcel. This does not mean the land has no planning restrictions.</p>
+                ) : (
+                  <p className="parcel-panel-message">Planning data could not be confirmed from the connected source.</p>
+                )}
+                <div className="parcel-constraint-row">
+                  <strong>Wetland overlay</strong>
+                  <span>{typeof selectedArea.wetlandAreaM2 === "number"
+                    ? selectedArea.wetlandAreaM2 > 0
+                      ? new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(selectedArea.wetlandAreaM2) + " m² mapped overlap"
+                      : "No overlap in the connected layer"
+                    : "No overlap data supplied"}</span>
+                </div>
+                <p className="parcel-risk-note">A zoning map is not a building permit. Zoning and wetland overlays are screening layers, not legal clearance. Verify title, encumbrances, easements, road reserves, servitudes, environmental constraints and buildability with the relevant authorities before paying.</p>
+                <a className="parcel-source-link" href="https://www.lands.rw/land-use-and-mapping" rel="noreferrer" target="_blank">National Land Authority: land-use changes and rezoning ↗</a>
+                {selectedArea.zoningSource || typeof selectedArea.lastUpdatedOn === "number" ? (
+                  <small className="parcel-source-line">
+                    {selectedArea.zoningSource ? "Planning source: " + selectedArea.zoningSource : "Planning source not supplied"}
                     {typeof selectedArea.lastUpdatedOn === "number"
-                      ? new Date(selectedArea.lastUpdatedOn).toLocaleDateString("en-RW")
-                      : "Date not supplied"}
-                  </strong>
-                </div>
-              </div>
-              <div className="parcel-valuation-comparison" aria-label="Transaction and reference price comparison">
-                <div>
-                  <span>Average transaction price</span>
-                  <strong>
-                    {parcelUnitPriceEstimate?.pricePerM2 !== null && parcelUnitPriceEstimate?.pricePerM2 !== undefined
-                      ? new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(parcelUnitPriceEstimate.pricePerM2) + " RWF/m²"
-                      : "Not available"}
-                  </strong>
-                  <small>{hasSourcedParcelPrice ? "Area-level benchmark for comparison; it is not the displayed parcel price." : "Asking price is calculated as parcel area × the available average transaction price per m². This is an estimate, not a verified listing price."}</small>
-                </div>
-                <div>
-                  <span>Average reference price · district benchmark</span>
-                  <strong>
-                    {selectedDistrictPriceBenchmark
-                      ? new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(selectedDistrictPriceBenchmark.averageReferencePricePerM2) + " RWF/m²"
-                      : "Not available"}
-                  </strong>
-                  <small>Separate official dashboard reference-price series.</small>
-                </div>
-                {estimatedReferenceBenchmark !== null ? (
-                  <div className="parcel-reference-total">
-                    <span>Reference-price benchmark for this area</span>
-                    <strong>RWF {new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(estimatedReferenceBenchmark)}</strong>
-                    <small>Parcel area × district average reference price. Comparison only; it does not determine the headline estimate.</small>
-                  </div>
+                      ? " · Last updated " + new Date(selectedArea.lastUpdatedOn).toLocaleDateString("en-RW")
+                      : " · Source update date not supplied"}
+                  </small>
                 ) : null}
-              </div>
-              <section className="parcel-access-panel" aria-label="Nearby road access">
-                <div className="parcel-access-heading">
-                  <strong>Location access</strong>
-                  <span>By road</span>
+              </section>
+              <section className="parcel-access-panel" aria-label="Nearby places and road access">
+                <div className="parcel-section-heading">
+                  <div>
+                    <span>LOCATION</span>
+                    <strong>Road access & nearby places</strong>
+                  </div>
+                  <span>Nearest mapped</span>
                 </div>
                 {nearbyAccess?.status === "loading" ? (
-                  <p className="parcel-access-message" role="status">Checking road, school, hospital, transport and landmark access…</p>
+                  <p className="parcel-access-message" role="status">Finding nearby roads, schools, universities, hospitals, bus stations, malls, town centres and airports…</p>
                 ) : nearbyAccess?.status === "error" ? (
-                  <p className="parcel-access-message" role="status">Nearby road and place information is unavailable right now.</p>
+                  <p className="parcel-access-message" role="status">Could not retrieve nearby access information. This does not mean the parcel has no road access.</p>
                 ) : nearbyAccess?.items.length ? (
                   <ul className="parcel-access-list">
                     {nearbyAccess.items.map((item) => (
                       <li key={item.id}>
                         {(() => {
                           const CategoryIcon = NEARBY_ACCESS_ICONS[item.category] ?? MapPin;
-                          return <span className="parcel-access-category"><CategoryIcon aria-hidden="true" size={14} /><span>{item.category}</span></span>;
+                          return <span className="parcel-access-category"><CategoryIcon aria-hidden="true" size={15} /><span>{item.category === "Road access" ? "Nearest mapped road" : item.category}</span></span>;
                         })()}
                         <strong>{item.name}</strong>
                         <small>
-                          {item.routeStatus === "routed" && item.distanceKm !== null && item.timeMinutes !== null
-                            ? `${item.distanceKm < 1 ? item.distanceKm.toFixed(2) : item.distanceKm.toFixed(1)} km by road · about ${Math.max(1, Math.round(item.timeMinutes))} min`
-                            : item.routeStatus === "straight-line" && item.distanceKm !== null
-                              ? item.category === "Main road"
-                                ? item.distanceKm < 1
-                                  ? `~${Math.round(item.distanceKm * 1000)} m straight-line to mapped road`
-                                  : `~${item.distanceKm.toFixed(1)} km straight-line to mapped road`
-                                : item.distanceKm < 1
-                                  ? `~${Math.round(item.distanceKm * 1000)} m straight-line · driving route unavailable`
-                                  : `~${item.distanceKm.toFixed(1)} km straight-line · driving route unavailable`
-                              : "Distance unavailable"}
+                          {item.category === "Road access" && item.distanceKm !== null
+                            ? item.distanceKm < 1
+                              ? "~" + Math.round(item.distanceKm * 1000) + " m from parcel centre · straight-line"
+                              : "~" + item.distanceKm.toFixed(1) + " km from parcel centre · straight-line"
+                            : item.routeStatus === "routed" && item.distanceKm !== null && item.timeMinutes !== null
+                              ? (item.distanceKm < 1 ? item.distanceKm.toFixed(2) : item.distanceKm.toFixed(1)) + " km by road · about " + Math.max(1, Math.round(item.timeMinutes)) + " min"
+                              : "Road route unavailable"}
                         </small>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="parcel-access-message" role="status">No mapped main roads, schools, hospitals, transport stops, landmarks or local offices found nearby.</p>
+                  <p className="parcel-access-message" role="status">No nearby places or roads were returned by the connected map source. Coverage may be incomplete; this does not prove that none exist.</p>
                 )}
                 <small className="parcel-access-note">
-                  {nearbyAccess?.note ?? "Road distances are estimates. OpenStreetMap coverage may be incomplete; routes do not include live traffic."}
+                  {nearbyAccess?.note ?? "Distances are estimates. Road proximity is not proof of a driveway or legal access. OpenStreetMap coverage may be incomplete and routes do not include live traffic."}
                 </small>
+              </section>
+              <section className="parcel-price-evidence" aria-label="Price evidence">
+                <div className="parcel-section-heading">
+                  <div>
+                    <span>MARKET EVIDENCE</span>
+                    <strong>What supports the price?</strong>
+                  </div>
+                  <span>{hasSourcedParcelPrice ? "Source supplied" : linkedBuyerListing ? "Listing linked" : "Not enough evidence"}</span>
+                </div>
+                <div className="parcel-price-evidence-grid">
+                  <div>
+                    <span>Area-level transaction price reference</span>
+                    <strong>{parcelUnitPriceEstimate?.pricePerM2 !== null && parcelUnitPriceEstimate?.pricePerM2 !== undefined
+                      ? new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(parcelUnitPriceEstimate.pricePerM2) + " RWF/m²"
+                      : "No area-level benchmark"}</strong>
+                    <small>{parcelUnitPriceEstimate?.explanation ?? "No unique cell-level transaction-price observation is available for this parcel location."}</small>
+                  </div>
+                  <div>
+                    <span>District reference benchmark</span>
+                    <strong>{selectedDistrictPriceBenchmark
+                      ? new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(selectedDistrictPriceBenchmark.averageReferencePricePerM2) + " RWF/m²"
+                      : "Not available"}</strong>
+                    <small>{selectedDistrictPriceBenchmark
+                      ? "Reviewed " + selectedDistrictPriceBenchmark.reviewedOn + ". Source observation date and weighting method are not disclosed."
+                      : "No district reference benchmark is connected for this area."}</small>
+                  </div>
+                </div>
+                <p className="parcel-price-evidence-warning">
+                  {hasSourcedParcelPrice
+                    ? "The displayed amount comes from the named source above. It is not independently validated as fair market value."
+                    : linkedBuyerListing
+                      ? "A source listing linked below reports " + linkedListingPriceKind + ". It is not a recorded transaction or an independent valuation."
+                      : "No parcel-specific asking price or valuation is connected. A cell or district average is context only; multiplying it by this parcel area would not prove what this land is worth."}
+                </p>
+                <p className="parcel-price-history-note">Dated comparable sales and this parcel transaction/listing history are not connected yet. Price growth cannot be calculated reliably from this snapshot.</p>
+                <a className="parcel-source-link" href={LAND_PRICE_BENCHMARK_SOURCE} target="_blank" rel="noreferrer">Open Rwanda Land Dashboard source ↗</a>
+              </section>
+              <BuyerListingEvidence
+                linkedListing={linkedBuyerListing}
+                listingParcelLink={linkedBuyerListingParcelLink}
+              />
+
+              <section className="parcel-risk-panel" aria-label="Important checks before buying">
+                <div className="parcel-section-heading">
+                  <div>
+                    <span>BUYER CHECKS</span>
+                    <strong>Risks to verify before purchase</strong>
+                  </div>
+                </div>
+                <ul>
+                  <li><strong>Title and encumbrances</strong><span>Not verified by this map. Request an official land-record check.</span></li>
+                  <li><strong>Boundary and area</strong><span>The mapped outline and calculated area are for screening. Verify them against the official cadastral record and a survey before purchase.</span></li>
+                  <li><strong>Legal road access</strong><span>Mapped road proximity does not prove a registered right of way or driveway.</span></li>
+                  <li><strong>Buildability</strong><span>Confirm zoning conditions, buffers, permits and applicable restrictions with the planning authority.</span></li>
+                  <li><strong>Utilities and site conditions</strong><span>Water, power, drainage and ground conditions are not confirmed by this parcel map.</span></li>
+                </ul>
               </section>
               </>
             ) : (
@@ -4889,7 +4918,7 @@ export function MapExperience() {
                           </tr>
                         </>
                       ) : null}
-                      {MARKET_METRICS.map((metric) => (
+                      {visibleMarketMetrics.map((metric) => (
                         <tr key={metric.id}>
                           <th scope="row">{metric.shortLabel}</th>
                           {comparedAreas.map((area) => {
