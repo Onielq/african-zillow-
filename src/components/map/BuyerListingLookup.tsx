@@ -5,6 +5,8 @@ import { ExternalLink, FileSearch, MapPin, X } from "lucide-react";
 import styles from "./buyer-listing-lookup.module.css";
 
 export type BuyerListingRecord = {
+  /** Internal listing record key for the attributed history endpoint. */
+  historyId: string;
   sourceListingId: string;
   sourceKey: string;
   sourceTitle: string | null;
