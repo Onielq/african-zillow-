@@ -68,14 +68,7 @@ export function BuyerListingEvidence({ linkedListing, listingParcelLink }: Props
   const advertisedPlotArea = Number(linkedListing.plotAreaSqm ?? "");
   const advertisedPropertyArea = Number(linkedListing.propertyAreaSqm ?? "");
 
-  const toggleHistory = async () => {
-    if (historyOpen) {
-      setHistoryOpen(false);
-      return;
-    }
-    setHistoryOpen(true);
-    if (historyStatus === "ready" || historyStatus === "loading") return;
-
+  const loadHistory = async () => {
     setHistoryStatus("loading");
     setHistoryError("");
     try {
@@ -93,6 +86,16 @@ export function BuyerListingEvidence({ linkedListing, listingParcelLink }: Props
       setHistoryError(error instanceof Error ? error.message : "Listing history could not be loaded.");
       setHistoryStatus("error");
     }
+  };
+
+  const toggleHistory = async () => {
+    if (historyOpen) {
+      setHistoryOpen(false);
+      return;
+    }
+    setHistoryOpen(true);
+    if (historyStatus === "ready" || historyStatus === "loading") return;
+    await loadHistory();
   };
 
   return (
@@ -153,8 +156,8 @@ export function BuyerListingEvidence({ linkedListing, listingParcelLink }: Props
               <strong>History unavailable</strong>
               <p>{historyError}</p>
               <button className={styles.historyRetry} onClick={() => {
-                setHistoryStatus("idle");
-                void toggleHistory();
+                setHistoryOpen(true);
+                void loadHistory();
               }} type="button">Try again</button>
             </div>
           ) : history?.historyBasis === "no_observations" || !history?.events?.length ? (
