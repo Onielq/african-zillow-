@@ -7388,3 +7388,11 @@ input {
     gap: 4px;
   }
 }
+
+
+.parcel-section-context {
+  color: var(--ink-secondary);
+  font-size: var(--text-compact);
+  font-weight: 620;
+  line-height: 1.35;
+}
