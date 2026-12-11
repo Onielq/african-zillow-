@@ -4114,8 +4114,8 @@ export function MapExperience() {
               <section className="parcel-planning-panel" aria-label="Planning and restrictions">
                 <div className="parcel-section-heading">
                   <div>
-                    <span>ZONING / PLANNING DESIGNATION</span>
-                    <strong>Planning & restrictions</strong>
+                    <span>BUILDABILITY</span>
+                    <strong>What can be built here?</strong>
                   </div>
                   <span>{selectedArea.zoningStatus === "found" ? "Mapped record" : "Evidence status"}</span>
                 </div>
@@ -4172,10 +4172,10 @@ export function MapExperience() {
               <section className="parcel-access-panel" aria-label="Nearby places and road access">
                 <div className="parcel-section-heading">
                   <div>
-                    <span>LOCATION</span>
-                    <strong>Road access & nearby places</strong>
+                    <span>LOCATION ACCESS</span>
+                    <strong>Road access & key destinations</strong>
                   </div>
-                  <span>Nearest mapped</span>
+                  <span>Closest mapped destinations</span>
                 </div>
                 {nearbyAccess?.status === "loading" ? (
                   <p className="parcel-access-message" role="status">Finding nearby roads, schools, universities, hospitals, bus stations, malls, town centres and airports…</p>
@@ -4193,8 +4193,8 @@ export function MapExperience() {
                         <small>
                           {item.category === "Road access" && item.distanceKm !== null
                             ? item.distanceKm < 1
-                              ? "~" + Math.round(item.distanceKm * 1000) + " m from parcel centre · straight-line"
-                              : "~" + item.distanceKm.toFixed(1) + " km from parcel centre · straight-line"
+                              ? "~" + Math.round(item.distanceKm * 1000) + " m to nearest mapped road · straight-line"
+                              : "~" + item.distanceKm.toFixed(1) + " km to nearest mapped road · straight-line"
                             : item.routeStatus === "routed" && item.distanceKm !== null && item.timeMinutes !== null
                               ? (item.distanceKm < 1 ? item.distanceKm.toFixed(2) : item.distanceKm.toFixed(1)) + " km by road · about " + Math.max(1, Math.round(item.timeMinutes)) + " min"
                               : "Road route unavailable"}
@@ -4205,8 +4205,12 @@ export function MapExperience() {
                 ) : (
                   <p className="parcel-access-message" role="status">No nearby places or roads were returned by the connected map source. Coverage may be incomplete; this does not prove that none exist.</p>
                 )}
+                <div className="parcel-access-legal-status">
+                  <strong>Legal road access</strong>
+                  <span>Not verified by mapped road proximity. Check the registered right of way, road reserve and physical entrance before purchase.</span>
+                </div>
                 <small className="parcel-access-note">
-                  {nearbyAccess?.note ?? "Distances are estimates. Road proximity is not proof of a driveway or legal access. OpenStreetMap coverage may be incomplete and routes do not include live traffic."}
+                  {nearbyAccess?.note ?? "Road distances and destination routes are estimates. Road proximity is not proof of a driveway or legal access. OpenStreetMap coverage may be incomplete and routes do not include live traffic."}
                 </small>
               </section>
               <section className="parcel-price-evidence" aria-label="Price evidence">
