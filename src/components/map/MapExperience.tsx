@@ -4114,8 +4114,9 @@ export function MapExperience() {
               <section className="parcel-planning-panel" aria-label="Planning and restrictions">
                 <div className="parcel-section-heading">
                   <div>
-                    <span>BUILDABILITY</span>
+                    <span>ZONING / PLANNING DESIGNATION</span>
                     <strong>What can be built here?</strong>
+                    <small className="parcel-section-context">Planning & restrictions</small>
                   </div>
                   <span>{selectedArea.zoningStatus === "found" ? "Mapped record" : "Evidence status"}</span>
                 </div>
@@ -4173,7 +4174,7 @@ export function MapExperience() {
                 <div className="parcel-section-heading">
                   <div>
                     <span>LOCATION ACCESS</span>
-                    <strong>Road access & key destinations</strong>
+                    <strong>Road access & nearby places</strong>
                   </div>
                   <span>Closest mapped destinations</span>
                 </div>
