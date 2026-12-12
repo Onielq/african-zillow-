@@ -1042,31 +1042,36 @@ type FilterPopoverPortalProps = {
 
 function ParcelTransactionDemo() {
   const events = [
-    { date: "18 Mar 2019", title: "Ownership transfer recorded", amount: "", kind: "owner" },
-    { date: "04 Aug 2021", title: "Added to market", amount: "RWF 48,000,000", kind: "listed" },
-    { date: "22 Sep 2021", title: "Asking price changed", amount: "RWF 52,000,000", kind: "up" },
-    { date: "11 Jan 2022", title: "Removed from market", amount: "", kind: "removed" },
-    { date: "16 Jun 2024", title: "Back on market", amount: "RWF 59,000,000", kind: "relisted" },
-    { date: "03 Feb 2025", title: "Asking price changed", amount: "RWF 56,000,000", kind: "down" }
+    { date: "18 March 2019", title: "Ownership transfer recorded", amount: "", kind: "status" },
+    { date: "04 August 2021", title: "Listed on market", amount: "", kind: "status" },
+    { date: "22 September 2021", title: "", amount: "RWF 52,000,000", kind: "up" },
+    { date: "11 January 2022", title: "Removed from market", amount: "", kind: "status" },
+    { date: "16 June 2024", title: "Back on market", amount: "", kind: "status" },
+    { date: "03 February 2025", title: "", amount: "RWF 56,000,000", kind: "down" }
   ];
   return (
     <div className="parcel-transaction-demo">
       <div className="parcel-transaction-demo-label">Illustrative example · not actual parcel data</div>
       <ol className="parcel-transaction-timeline">
         {events.map((event) => (
-          <li key={event.date + event.kind}>
-            <time>{event.date}</time>
-            <strong className={event.kind === "removed" ? "parcel-transaction-removed" : event.kind === "relisted" ? "parcel-transaction-relisted" : ""}>{event.title}</strong>
-            {event.amount ? (
-              <span className="parcel-transaction-amount">
-                {event.amount}
-                {event.kind === "up" ? <em className="parcel-price-change-up">↑ Price increased</em> : event.kind === "down" ? <em className="parcel-price-change-down">↓ Price decreased</em> : null}
-              </span>
-            ) : null}
+          <li className={event.kind === "status" ? "parcel-transaction-status-row" : "parcel-transaction-price-row"} key={event.date + event.kind}>
+            {event.kind === "status" ? (
+              <div className="parcel-transaction-status">
+                <strong>{event.title}</strong>
+                <time>{event.date}</time>
+              </div>
+            ) : (
+              <>
+                <time>{event.date}</time>
+                <span className="parcel-transaction-amount">
+                  {event.amount}
+                  <em aria-label={event.kind === "up" ? "Increase" : "Decrease"} className={event.kind === "up" ? "parcel-price-change-up" : "parcel-price-change-down"}>{event.kind === "up" ? "↑" : "↓"}</em>
+                </span>
+              </>
+            )}
           </li>
         ))}
       </ol>
-      <p className="parcel-transaction-caveat">Example layout only. Actual sale prices, registered transfers and ownership changes will appear only when verified records are connected.</p>
     </div>
   );
 }
@@ -2727,28 +2732,26 @@ export function MapExperience() {
                                 const isRemoved = event.listingStatus === "withdrawn" || event.listingStatus === "expired";
                                 const isRelisted = event.eventType === "relisted_by_source";
                                 const isSourceSold = event.listingStatus === "sold_or_leased";
+                                const isStatus = isRemoved || isRelisted || isSourceSold || event.eventType === "first_observed" || event.eventType === "status_changed";
+                                const eventTitle = isRemoved ? "Removed from market" : isRelisted ? "Back on market" : isSourceSold ? "Sold or leased" : event.eventType === "first_observed" ? "Listed on market" : event.description;
                                 return (
-                                  <li key={event.occurredAt + "-" + event.eventType + "-" + index}>
-                                    <time>{new Date(event.occurredAt).toLocaleDateString("en-RW", { dateStyle: "medium" })}</time>
-                                    {isRemoved ? (
-                                      <strong className="parcel-transaction-removed">Removed from market</strong>
-                                    ) : isRelisted ? (
-                                      <strong className="parcel-transaction-relisted">Back on market</strong>
-                                    ) : isSourceSold ? (
-                                      <strong>Source reported sold or leased</strong>
-                                    ) : event.eventType === "first_observed" ? (
-                                      <strong>First observed on market</strong>
+                                  <li className={isStatus ? "parcel-transaction-status-row" : "parcel-transaction-price-row"} key={event.occurredAt + "-" + event.eventType + "-" + index}>
+                                    {isStatus ? (
+                                      <div className="parcel-transaction-status">
+                                        <strong>{eventTitle}</strong>
+                                        <time>{new Date(event.occurredAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</time>
+                                      </div>
                                     ) : (
-                                      <strong>{event.description}</strong>
+                                      <>
+                                        <time>{new Date(event.occurredAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</time>
+                                        {Number.isFinite(currentAmount) ? (
+                                          <span className="parcel-transaction-amount">
+                                            {new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(currentAmount)} {event.currency}
+                                            {priceDirection !== "same" ? <em aria-label={priceDirection === "up" ? "Increase" : "Decrease"} className={priceDirection === "up" ? "parcel-price-change-up" : "parcel-price-change-down"}>{priceDirection === "up" ? "↑" : "↓"}</em> : null}
+                                          </span>
+                                        ) : null}
+                                      </>
                                     )}
-                                    {event.eventType === "asking_price_changed" && Number.isFinite(currentAmount) ? (
-                                      <span className="parcel-transaction-amount">
-                                        {new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(currentAmount)} {event.currency}
-                                        {priceDirection !== "same" ? <em className={priceDirection === "up" ? "parcel-price-change-up" : "parcel-price-change-down"}>{priceDirection === "up" ? "↑ Price increased" : "↓ Price decreased"}</em> : null}
-                                      </span>
-                                    ) : !isRemoved && !isSourceSold && event.eventType !== "status_changed" && Number.isFinite(currentAmount) ? (
-                                      <span className="parcel-transaction-amount">{new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(currentAmount)} {event.currency}</span>
-                                    ) : null}
                                   </li>
                                 );
                               })}
@@ -2760,7 +2763,6 @@ export function MapExperience() {
                       ) : (
                         <ParcelTransactionDemo />
                       )}
-                      <p className="parcel-transaction-caveat">These are source-reported listing observations, not proof of a completed sale, registered transfer or the price actually paid.</p>
                     </>
                   )}
                 </section>
@@ -4265,7 +4267,7 @@ export function MapExperience() {
                           setParcelHistoryYear(new Date().getFullYear());
                         }}
                       >
-                        <History aria-hidden="true" size={17} />
+                        <ReceiptText aria-hidden="true" size={17} />
                       </button>
                       <button
                         type="button"
@@ -4294,7 +4296,7 @@ export function MapExperience() {
                           }
                         }}
                       >
-                        <ReceiptText aria-hidden="true" size={17} />
+                        <History aria-hidden="true" size={17} />
                       </button>
                     </div>
                   </div>
