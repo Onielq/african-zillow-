@@ -7542,14 +7542,8 @@ input {
 }
 
 .parcel-transaction-demo-label {
-  width: fit-content;
-  padding: 5px 8px;
-  border: 1px dashed #B9A57B;
-  border-radius: 6px;
-  background: #FBF7EE;
-  color: #806A3E;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: .035em;
-  text-transform: uppercase;
+  color: var(--ink-secondary);
+  font-size: 10px;
+  font-weight: 550;
+  opacity: .62;
 }
