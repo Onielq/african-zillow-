@@ -4556,11 +4556,6 @@ export function MapView({
         onStatusChange("error");
         return;
       }
-      if (sourceId === "world-transportation" && mode === "hybrid") {
-        basemapTileErrorRef.current = true;
-        onStatusChange("error");
-        return;
-      }
       if (styleLoaded) {
         basemapTileErrorRef.current = true;
         onStatusChange("error");
