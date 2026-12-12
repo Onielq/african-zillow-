@@ -237,7 +237,11 @@ test("the map supports a satellite basemap without removing administrative overl
     mapView.indexOf("// Administrative detail advances")
   );
   assert.match(hybridStyle, /"world-imagery": \{[\s\S]*?maxzoom: 18/);
-  assert.match(hybridStyle, /"world-transportation": \{[\s\S]*?maxzoom: 18/);
+  assert.match(hybridStyle, /openmaptiles: \{/);
+  assert.doesNotMatch(hybridStyle, /world-transportation/);
+  assert.match(mapView, /id: "hybrid-road-lines"/);
+  assert.match(mapView, /id: "hybrid-road-labels"/);
+  assert.match(mapView, /"source-layer": "transportation_name"/);
   assert.doesNotMatch(satelliteStyle, /World_Transportation/);
 });
 
