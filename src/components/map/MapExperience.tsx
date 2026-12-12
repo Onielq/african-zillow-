@@ -1628,6 +1628,9 @@ export function MapExperience() {
       setGlobalSearchOpen(false);
       setSelectedProjectId(null);
       setSelectedBuyerListing(null);
+      setParcelActivityMode(null);
+      setParcelListingHistory(null);
+      setParcelListingHistoryStatus("idle");
       setSelectedArea(area);
     },
     []
