@@ -2671,7 +2671,7 @@ export function MapExperience() {
         <div className={compareOpen ? "map-floating-toolbar map-floating-toolbar-hidden" : "map-floating-toolbar"} ref={toolbarRef}>
           <div aria-label="Investment map actions" className="map-toolbar investment-toolbar">
             <div className="global-area-search">
-              {parcelActivityMode ? (
+              {parcelActivityMode && typeof document !== "undefined" ? createPortal((
                 <section className="parcel-activity-popover" aria-label={parcelActivityMode === "history" ? "Historical parcel records" : "Parcel transaction and listing history"}>
                   <div className="parcel-activity-header">
                     <div>
@@ -2765,7 +2765,7 @@ export function MapExperience() {
                     </>
                   )}
                 </section>
-              ) : null}
+              ), document.body) : null}
               <div className="global-area-search-field">
                 <Search aria-hidden="true" size={17} strokeWidth={1.8} />
                 <input
@@ -2862,7 +2862,7 @@ export function MapExperience() {
                       </>
                     ) : (
                       <p className="global-area-search-message">Search an address, district, sector, cell, village, parcel number or full UPI.</p>
-                    ) : null
+                    )
                   ) : globalSearchStatus === "loading" && globalSearchResults.length === 0 ? (
                     <p className="global-area-search-message" role="status">Searching Rwanda…</p>
                   ) : globalSearchStatus === "error" && globalSearchResults.length === 0 ? (
