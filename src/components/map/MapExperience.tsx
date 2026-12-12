@@ -2741,7 +2741,7 @@ export function MapExperience() {
                                         <time>{new Date(event.occurredAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</time>
                                         {Number.isFinite(currentAmount) ? (
                                           <span className="parcel-transaction-amount">
-                                            {new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(currentAmount)} {event.currency}
+                                            {event.currency} {new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(currentAmount)}
                                             {priceDirection !== "same" ? <em aria-label={priceDirection === "up" ? "Increase" : "Decrease"} className={priceDirection === "up" ? "parcel-price-change-up" : "parcel-price-change-down"}>{priceDirection === "up" ? "↑" : "↓"}</em> : null}
                                           </span>
                                         ) : null}
