@@ -7178,3 +7178,310 @@ input {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+
+/* Parcel-specific history and transaction controls live beside the UPI. */
+.parcel-fact-upi {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.parcel-identity-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+}
+
+.parcel-identity-action {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.parcel-identity-action:hover,
+.parcel-identity-action-active {
+  border-color: var(--brand);
+  background: var(--brand-tint);
+  color: var(--brand);
+}
+
+.parcel-identity-action:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.parcel-activity-popover {
+  position: absolute;
+  z-index: 100;
+  bottom: calc(100% + 10px);
+  left: 0;
+  display: grid;
+  gap: 12px;
+  width: min(430px, calc(100vw - 36px));
+  max-height: min(66vh, 560px);
+  overflow-y: auto;
+  padding: 15px;
+  border: 1px solid #D9E3DC;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 98%);
+  box-shadow: 0 18px 44px rgb(23 35 31 / 20%), 0 2px 8px rgb(23 35 31 / 6%);
+  color: var(--ink);
+  backdrop-filter: blur(16px);
+}
+
+.parcel-activity-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.parcel-activity-header > div {
+  display: grid;
+  gap: 4px;
+}
+
+.parcel-activity-header > div > span {
+  color: var(--ink-secondary);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+.parcel-activity-header > div > strong {
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.parcel-activity-header > button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink-secondary);
+  cursor: pointer;
+}
+
+.parcel-history-year {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.parcel-history-year > span {
+  color: var(--ink-secondary);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.parcel-history-year > strong {
+  color: var(--brand);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.parcel-history-range {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--brand);
+  cursor: pointer;
+}
+
+.parcel-history-range-labels {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-secondary);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.parcel-history-current {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: 7px 12px;
+  padding: 11px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-muted);
+}
+
+.parcel-history-current > strong {
+  color: var(--ink-secondary);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.parcel-history-current > span {
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.parcel-history-unavailable {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid #E8E1D2;
+  border-radius: 10px;
+  background: #FBF8F0;
+}
+
+.parcel-history-unavailable > strong {
+  color: #6E5730;
+  font-size: 11px;
+}
+
+.parcel-history-unavailable > p,
+.parcel-history-scope > p,
+.parcel-activity-message,
+.parcel-transaction-caveat {
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.parcel-history-scope {
+  display: grid;
+  gap: 5px;
+}
+
+.parcel-history-scope > span {
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 760;
+}
+
+.parcel-transaction-summary {
+  display: grid;
+  gap: 4px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-muted);
+}
+
+.parcel-transaction-summary > span,
+.parcel-transaction-summary > small {
+  color: var(--ink-secondary);
+  font-size: 10px;
+}
+
+.parcel-transaction-summary > strong {
+  font-size: 12px;
+}
+
+.parcel-transaction-timeline {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.parcel-transaction-timeline > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.parcel-transaction-timeline > li > time {
+  grid-column: 1 / -1;
+  color: var(--ink-secondary);
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.parcel-transaction-timeline > li > strong {
+  align-self: center;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.parcel-transaction-amount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 760;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.parcel-transaction-amount em {
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 800;
+}
+
+.parcel-price-change-up {
+  color: #16834B;
+}
+
+.parcel-price-change-down {
+  color: #C43D3D;
+}
+
+.parcel-transaction-removed {
+  grid-column: 1 / -1;
+  justify-self: center;
+  color: #9A4A42;
+  text-align: center;
+}
+
+.parcel-transaction-relisted {
+  color: #16834B;
+}
+
+.parcel-transaction-caveat {
+  padding-top: 9px;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 560px) {
+  .parcel-activity-popover {
+    width: min(430px, calc(100vw - 24px));
+    max-height: min(62vh, 500px);
+    padding: 12px;
+  }
+
+  .parcel-history-current {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .parcel-history-current > strong:not(:first-child) {
+    margin-top: 7px;
+  }
+
+  .parcel-transaction-timeline > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .parcel-transaction-amount {
+    justify-content: flex-start;
+    white-space: normal;
+  }
+}
