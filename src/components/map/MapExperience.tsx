@@ -1040,6 +1040,36 @@ type FilterPopoverPortalProps = {
   children: ReactNode;
 };
 
+function ParcelTransactionDemo() {
+  const events = [
+    { date: "18 Mar 2019", title: "Ownership transfer recorded", amount: "", kind: "owner" },
+    { date: "04 Aug 2021", title: "Added to market", amount: "RWF 48,000,000", kind: "listed" },
+    { date: "22 Sep 2021", title: "Asking price changed", amount: "RWF 52,000,000", kind: "up" },
+    { date: "11 Jan 2022", title: "Removed from market", amount: "", kind: "removed" },
+    { date: "16 Jun 2024", title: "Back on market", amount: "RWF 59,000,000", kind: "relisted" }
+  ];
+  return (
+    <div className="parcel-transaction-demo">
+      <div className="parcel-transaction-demo-label">Illustrative example · not actual parcel data</div>
+      <ol className="parcel-transaction-timeline">
+        {events.map((event) => (
+          <li key={event.date + event.kind}>
+            <time>{event.date}</time>
+            <strong className={event.kind === "removed" ? "parcel-transaction-removed" : event.kind === "relisted" ? "parcel-transaction-relisted" : ""}>{event.title}</strong>
+            {event.amount ? (
+              <span className="parcel-transaction-amount">
+                {event.amount}
+                {event.kind === "up" ? <em className="parcel-price-change-up">↑ Price increased</em> : null}
+              </span>
+            ) : null}
+          </li>
+        ))}
+      </ol>
+      <p className="parcel-transaction-caveat">Example layout only. Actual sale prices, registered transfers and ownership changes will appear only when verified records are connected.</p>
+    </div>
+  );
+}
+
 function FilterPopoverPortal({
   anchorRef,
   popoverRef,
@@ -1436,6 +1466,8 @@ export function MapExperience() {
   const [directorySearch, setDirectorySearch] = useState("");
   const [debouncedDirectorySearch, setDebouncedDirectorySearch] = useState("");
   const [globalSearch, setGlobalSearch] = useState("");
+  const [recentMapSearches, setRecentMapSearches] = useState<string[]>([]);
+  const [recentMapSearchesReady, setRecentMapSearchesReady] = useState(false);
   const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
   const [globalSearchResults, setGlobalSearchResults] = useState<GlobalSearchResult[]>([]);
   const [globalSearchStatus, setGlobalSearchStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
@@ -1684,6 +1716,8 @@ export function MapExperience() {
   };
 
   const selectGlobalSearchResult = async (result: GlobalSearchResult) => {
+    const recentLabel = "kind" in result && result.kind === "address" ? result.name : (result as AreaSearchResult).upi ?? result.name;
+    setRecentMapSearches((current) => [recentLabel, ...current.filter((item) => item.toLocaleLowerCase("en") !== recentLabel.toLocaleLowerCase("en"))].slice(0, 6));
     setSelectedBuyerListing(null);
     setWorkspaceMode("areas");
     setGlobalSearchOpen(false);
@@ -2119,6 +2153,28 @@ export function MapExperience() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem("rli.recent-map-searches");
+      if (stored) {
+        const parsed: unknown = JSON.parse(stored);
+        if (Array.isArray(parsed)) setRecentMapSearches(parsed.filter((item): item is string => typeof item === "string").slice(0, 6));
+      }
+    } catch {
+      // Recent searches are optional; map search remains usable without storage.
+    }
+    setRecentMapSearchesReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!recentMapSearchesReady) return;
+    try {
+      window.localStorage.setItem("rli.recent-map-searches", JSON.stringify(recentMapSearches.slice(0, 6)));
+    } catch {
+      // Storage can be disabled or full; do not block map search.
+    }
+  }, [recentMapSearches, recentMapSearchesReady]);
 
   useEffect(() => {
     const requestId = ++globalSearchSequenceRef.current;
@@ -2642,22 +2698,12 @@ export function MapExperience() {
                       />
                       <div className="parcel-history-range-labels"><span>2008</span><span>{new Date().getFullYear()}</span></div>
                       <div className="parcel-history-current">
-                        <strong>Selected UPI</strong>
+                        <strong>UPI</strong>
                         <span>{selectedArea?.level === "parcel" ? selectedArea.upi ?? "Not published" : "No parcel selected"}</span>
-                        <strong>UPI first recorded / generated</strong>
-                        <span>Not supplied by the connected cadastral record.</span>
-                        <strong>Current source update</strong>
-                        <span>{selectedArea?.level === "parcel" && typeof selectedArea.lastUpdatedOn === "number"
-                          ? new Date(selectedArea.lastUpdatedOn).toLocaleDateString("en-RW", { dateStyle: "medium" })
-                          : "Not supplied"}</span>
                       </div>
                       <div className="parcel-history-unavailable">
-                        <strong>No historical parcel snapshot connected for {parcelHistoryYear}</strong>
-                        <p>The current source does not yet provide dated parcel boundaries, UPI changes or historical planning records for this year. The map remains on the current parcel record until a verified historical record is available.</p>
-                      </div>
-                      <div className="parcel-history-scope">
-                        <span>Records to appear on this timeline</span>
-                        <p>Parcel boundaries and UPI changes · subdivisions and mergers · partial parcel changes · boundary corrections · master-plan and zoning designations.</p>
+                        <strong>No verified land record for {parcelHistoryYear}</strong>
+                        <p>The historical parcel boundaries and planning designation for this year are not connected yet. The map is still showing the current record.</p>
                       </div>
                     </>
                   ) : (
@@ -2709,14 +2755,11 @@ export function MapExperience() {
                               })}
                             </ol>
                           ) : (
-                            <p className="parcel-activity-message">{parcelListingHistory?.note ?? "No dated listing observations are recorded for this source listing."}</p>
+                            <ParcelTransactionDemo />
                           )}
                         </>
                       ) : (
-                        <div className="parcel-history-unavailable">
-                          <strong>No linked listing history for this parcel</strong>
-                          <p>There is no verified source listing linked to this UPI in the current data. Completed sale prices and legal transfer events are not connected to this parcel yet.</p>
-                        </div>
+                        <ParcelTransactionDemo />
                       )}
                       <p className="parcel-transaction-caveat">These are source-reported listing observations, not proof of a completed sale, registered transfer or the price actually paid.</p>
                     </>
@@ -2791,7 +2834,35 @@ export function MapExperience() {
               {globalSearchOpen ? (
                 <div aria-label="Search results" className="global-area-search-results" id="global-area-search-results" role="listbox">
                   {globalSearch.trim().length < 2 ? (
-                    <p className="global-area-search-message">Search an address, district, sector, cell, village, parcel number or full UPI.</p>
+                    recentMapSearches.length ? (
+                      <>
+                        <div className="global-area-search-recent-heading">
+                          <span>Recent searches</span>
+                          <button type="button" onClick={() => setRecentMapSearches([])}>Clear</button>
+                        </div>
+                        {recentMapSearches.map((query) => (
+                          <button
+                            className="global-area-search-result"
+                            key={query}
+                            type="button"
+                            role="option"
+                            aria-selected={false}
+                            onClick={() => {
+                              setGlobalSearch(query);
+                              setGlobalSearchOpen(true);
+                              setGlobalSearchResults([]);
+                              setGlobalSearchStatus("loading");
+                            }}
+                          >
+                            <span className="global-area-search-symbol" aria-hidden="true"><History size={17} /></span>
+                            <span className="global-area-search-copy"><strong>{query}</strong><small>Recent search · tap to search again</small></span>
+                            <span className="global-area-search-type">Recent</span>
+                          </button>
+                        ))}
+                      </>
+                    ) : (
+                      <p className="global-area-search-message">Search an address, district, sector, cell, village, parcel number or full UPI.</p>
+                    ) : null
                   ) : globalSearchStatus === "loading" && globalSearchResults.length === 0 ? (
                     <p className="global-area-search-message" role="status">Searching Rwanda…</p>
                   ) : globalSearchStatus === "error" && globalSearchResults.length === 0 ? (
