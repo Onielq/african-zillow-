@@ -15,6 +15,8 @@ import {
   FileText,
   GitCompareArrows,
   Grid,
+  History,
+  ReceiptText,
   Hash,
   House,
   Info,
@@ -1471,6 +1473,22 @@ export function MapExperience() {
   const [boundaryStatus, setBoundaryStatus] =
     useState<BoundaryStatus>("loading");
   const [selectedArea, setSelectedArea] = useState<SelectedArea | null>(null);
+  const [parcelActivityMode, setParcelActivityMode] = useState<"history" | "transactions" | null>(null);
+  const [parcelHistoryYear, setParcelHistoryYear] = useState(new Date().getFullYear());
+  const [parcelListingHistory, setParcelListingHistory] = useState<{
+    events: Array<{
+      eventType: string;
+      occurredAt: string;
+      description: string;
+      askingAmount: string;
+      currency: string;
+      previousAskingAmount: string | null;
+      listingStatus: string;
+    }>;
+    historyBasis: "source_observations" | "no_observations";
+    note: string;
+  } | null>(null);
+  const [parcelListingHistoryStatus, setParcelListingHistoryStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [compactParcelPriceKey, setCompactParcelPriceKey] = useState<string | null>(null);
   const parcelPriceIdentity = selectedArea?.level === "parcel" ? (selectedArea.upi ?? selectedArea.name) : null;
   const isCompactParcelPrice = parcelPriceIdentity !== null && compactParcelPriceKey === parcelPriceIdentity;
@@ -2594,6 +2612,114 @@ export function MapExperience() {
         <div className={compareOpen ? "map-floating-toolbar map-floating-toolbar-hidden" : "map-floating-toolbar"} ref={toolbarRef}>
           <div aria-label="Investment map actions" className="map-toolbar investment-toolbar">
             <div className="global-area-search">
+              {parcelActivityMode ? (
+                <section className="parcel-activity-popover" aria-label={parcelActivityMode === "history" ? "Historical parcel records" : "Parcel transaction and listing history"}>
+                  <div className="parcel-activity-header">
+                    <div>
+                      <span>{parcelActivityMode === "history" ? "PARCEL RECORDS" : "MARKET ACTIVITY"}</span>
+                      <strong>{parcelActivityMode === "history" ? "Historical parcel timeline" : "Transactions & listing activity"}</strong>
+                    </div>
+                    <button type="button" aria-label="Close parcel activity" onClick={() => setParcelActivityMode(null)}><X size={16} /></button>
+                  </div>
+                  {parcelActivityMode === "history" ? (
+                    <>
+                      <div className="parcel-history-year">
+                        <span>Selected year</span>
+                        <strong>{parcelHistoryYear}</strong>
+                      </div>
+                      <input
+                        className="parcel-history-range"
+                        type="range"
+                        min={2008}
+                        max={new Date().getFullYear()}
+                        step={1}
+                        value={parcelHistoryYear}
+                        onChange={(event) => setParcelHistoryYear(Number(event.target.value))}
+                        aria-label="Choose historical parcel year"
+                      />
+                      <div className="parcel-history-range-labels"><span>2008</span><span>{new Date().getFullYear()}</span></div>
+                      <div className="parcel-history-current">
+                        <strong>Selected UPI</strong>
+                        <span>{selectedArea?.level === "parcel" ? selectedArea.upi ?? "Not published" : "No parcel selected"}</span>
+                        <strong>UPI first recorded / generated</strong>
+                        <span>Not supplied by the connected cadastral record.</span>
+                        <strong>Current source update</strong>
+                        <span>{selectedArea?.level === "parcel" && typeof selectedArea.lastUpdatedOn === "number"
+                          ? new Date(selectedArea.lastUpdatedOn).toLocaleDateString("en-RW", { dateStyle: "medium" })
+                          : "Not supplied"}</span>
+                      </div>
+                      <div className="parcel-history-unavailable">
+                        <strong>No historical parcel snapshot connected for {parcelHistoryYear}</strong>
+                        <p>The current source does not yet provide dated parcel boundaries, UPI changes or historical planning records for this year. The map remains on the current parcel record until a verified historical record is available.</p>
+                      </div>
+                      <div className="parcel-history-scope">
+                        <span>Records to appear on this timeline</span>
+                        <p>Parcel boundaries and UPI changes · subdivisions and mergers · partial parcel changes · boundary corrections · master-plan and zoning designations.</p>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      {linkedBuyerListing ? (
+                        <>
+                          <div className="parcel-transaction-summary">
+                            <span>Linked source listing</span>
+                            <strong>{linkedBuyerListing.sourcePublisher ?? linkedBuyerListing.sourceTitle ?? linkedBuyerListing.sourceKey}</strong>
+                            <small>Asking price: {new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(Number(linkedBuyerListing.askingAmount) || 0)} {linkedBuyerListing.currency}</small>
+                          </div>
+                          {parcelListingHistoryStatus === "loading" ? (
+                            <p className="parcel-activity-message">Loading dated source observations…</p>
+                          ) : parcelListingHistoryStatus === "error" ? (
+                            <p className="parcel-activity-message">The source listing history could not be loaded.</p>
+                          ) : parcelListingHistory?.events.length ? (
+                            <ol className="parcel-transaction-timeline">
+                              {parcelListingHistory.events.map((event, index) => {
+                                const currentAmount = Number(event.askingAmount);
+                                const previousAmount = event.previousAskingAmount === null ? null : Number(event.previousAskingAmount);
+                                const priceDirection = previousAmount !== null && Number.isFinite(previousAmount) && Number.isFinite(currentAmount)
+                                  ? currentAmount > previousAmount ? "up" : currentAmount < previousAmount ? "down" : "same"
+                                  : "same";
+                                const isRemoved = event.listingStatus === "withdrawn" || event.listingStatus === "expired";
+                                const isRelisted = event.eventType === "relisted_by_source";
+                                const isSourceSold = event.listingStatus === "sold_or_leased";
+                                return (
+                                  <li key={event.occurredAt + "-" + event.eventType + "-" + index}>
+                                    <time>{new Date(event.occurredAt).toLocaleDateString("en-RW", { dateStyle: "medium" })}</time>
+                                    {isRemoved ? (
+                                      <strong className="parcel-transaction-removed">Removed from market</strong>
+                                    ) : isRelisted ? (
+                                      <strong className="parcel-transaction-relisted">Back on market</strong>
+                                    ) : isSourceSold ? (
+                                      <strong>Source reported sold or leased</strong>
+                                    ) : (
+                                      <strong>{event.description}</strong>
+                                    )}
+                                    {event.eventType === "asking_price_changed" && Number.isFinite(currentAmount) ? (
+                                      <span className="parcel-transaction-amount">
+                                        {new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(currentAmount)} {event.currency}
+                                        {priceDirection !== "same" ? <em className={priceDirection === "up" ? "parcel-price-change-up" : "parcel-price-change-down"}>{priceDirection === "up" ? "↑ Price increased" : "↓ Price decreased"}</em> : null}
+                                      </span>
+                                    ) : !isRemoved && !isSourceSold && event.eventType !== "status_changed" && Number.isFinite(currentAmount) ? (
+                                      <span className="parcel-transaction-amount">{new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(currentAmount)} {event.currency}</span>
+                                    ) : null}
+                                  </li>
+                                );
+                              })}
+                            </ol>
+                          ) : (
+                            <p className="parcel-activity-message">{parcelListingHistory?.note ?? "No dated listing observations are recorded for this source listing."}</p>
+                          )}
+                        </>
+                      ) : (
+                        <div className="parcel-history-unavailable">
+                          <strong>No linked listing history for this parcel</strong>
+                          <p>There is no verified source listing linked to this UPI in the current data. Completed sale prices and legal transfer events are not connected to this parcel yet.</p>
+                        </div>
+                      )}
+                      <p className="parcel-transaction-caveat">These are source-reported listing observations, not proof of a completed sale, registered transfer or the price actually paid.</p>
+                    </>
+                  )}
+                </section>
+              ) : null}
               <div className="global-area-search-field">
                 <Search aria-hidden="true" size={17} strokeWidth={1.8} />
                 <input
@@ -4053,6 +4179,50 @@ export function MapExperience() {
                     <div className="parcel-fact-copy">
                       <span>Unique parcel identifier (UPI)</span>
                       <strong>{selectedArea.upi ?? "Not published"}</strong>
+                    </div>
+                    <div className="parcel-identity-actions" aria-label="Parcel history and transactions">
+                      <button
+                        type="button"
+                        className={parcelActivityMode === "history" ? "parcel-identity-action parcel-identity-action-active" : "parcel-identity-action"}
+                        aria-label="Open parcel history"
+                        aria-pressed={parcelActivityMode === "history"}
+                        title="Parcel history"
+                        onClick={() => {
+                          setParcelActivityMode((current) => current === "history" ? null : "history");
+                          setParcelHistoryYear(new Date().getFullYear());
+                        }}
+                      >
+                        <History aria-hidden="true" size={17} />
+                      </button>
+                      <button
+                        type="button"
+                        className={parcelActivityMode === "transactions" ? "parcel-identity-action parcel-identity-action-active" : "parcel-identity-action"}
+                        aria-label="Open parcel transactions and listing activity"
+                        aria-pressed={parcelActivityMode === "transactions"}
+                        title="Transactions and listing activity"
+                        onClick={() => {
+                          const nextMode = parcelActivityMode === "transactions" ? null : "transactions";
+                          setParcelActivityMode(nextMode);
+                          if (nextMode === "transactions" && linkedBuyerListing?.historyId) {
+                            setParcelListingHistoryStatus("loading");
+                            setParcelListingHistory(null);
+                            fetch("/api/market/listings/" + encodeURIComponent(linkedBuyerListing.historyId) + "/history", { cache: "no-store" })
+                              .then(async (response) => {
+                                const payload = await response.json();
+                                if (!response.ok || !payload.ok) throw new Error(payload.message ?? "Listing history unavailable.");
+                                setParcelListingHistory({
+                                  events: payload.events ?? [],
+                                  historyBasis: payload.historyBasis ?? "no_observations",
+                                  note: payload.note ?? "No dated listing observations are available."
+                                });
+                                setParcelListingHistoryStatus("ready");
+                              })
+                              .catch(() => setParcelListingHistoryStatus("error"));
+                          }
+                        }}
+                      >
+                        <ReceiptText aria-hidden="true" size={17} />
+                      </button>
                     </div>
                   </div>
                   <div className="parcel-fact">
