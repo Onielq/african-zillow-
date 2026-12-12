@@ -1471,6 +1471,7 @@ export function MapExperience() {
   const [boundaryStatus, setBoundaryStatus] =
     useState<BoundaryStatus>("loading");
   const [selectedArea, setSelectedArea] = useState<SelectedArea | null>(null);
+  const [parcelHistoryOpen, setParcelHistoryOpen] = useState(false);
   const [compactParcelPriceKey, setCompactParcelPriceKey] = useState<string | null>(null);
   const parcelPriceIdentity = selectedArea?.level === "parcel" ? (selectedArea.upi ?? selectedArea.name) : null;
   const isCompactParcelPrice = parcelPriceIdentity !== null && compactParcelPriceKey === parcelPriceIdentity;
@@ -2569,7 +2570,71 @@ export function MapExperience() {
             <Layers aria-hidden="true" size={16} strokeWidth={1.8} />
             Hybrid
           </button>
+          <button
+            aria-expanded={parcelHistoryOpen}
+            aria-controls="parcel-history-panel"
+            className={parcelHistoryOpen ? "basemap-button parcel-history-toggle basemap-button-active" : "basemap-button parcel-history-toggle"}
+            onClick={() => setParcelHistoryOpen((open) => !open)}
+            type="button"
+          >
+            <CalendarDays aria-hidden="true" size={16} strokeWidth={1.8} />
+            History
+          </button>
         </div>
+
+        {parcelHistoryOpen ? (
+          <section id="parcel-history-panel" className="parcel-history-panel" aria-label="Parcel history and historical map availability">
+            <div className="parcel-history-header">
+              <div>
+                <span>LAND RECORD HISTORY</span>
+                <strong>{selectedArea?.level === "parcel" ? "Parcel timeline" : "Historical parcel records"}</strong>
+              </div>
+              <button type="button" aria-label="Close parcel history" onClick={() => setParcelHistoryOpen(false)}>×</button>
+            </div>
+            {selectedArea?.level === "parcel" ? (
+              <>
+                <div className="parcel-history-identity">
+                  <span>Selected UPI</span>
+                  <strong>{selectedArea.upi ?? "UPI not supplied"}</strong>
+                  <small>{selectedArea.district} · {selectedArea.sector ?? "Sector not supplied"} · {selectedArea.cell ?? "Cell not supplied"}</small>
+                </div>
+                <div className="parcel-history-facts">
+                  <div>
+                    <span>UPI creation / registration date</span>
+                    <strong>Not supplied by the connected source</strong>
+                    <small>The parcel&apos;s last-updated date is not its UPI creation date.</small>
+                  </div>
+                  <div>
+                    <span>Current source record</span>
+                    <strong>{typeof selectedArea.lastUpdatedOn === "number"
+                      ? new Date(selectedArea.lastUpdatedOn).toLocaleDateString("en-RW", { dateStyle: "medium" })
+                      : "Date not supplied"}</strong>
+                    <small>{selectedArea.sourceLabel ?? "Connected cadastral parcel layer"}</small>
+                  </div>
+                </div>
+                <div className="parcel-history-track" aria-label="Historical record coverage">
+                  <div className="parcel-history-track-labels"><span>2008</span><span>Today</span></div>
+                  <div className="parcel-history-track-line"><span /></div>
+                  <p>Only the current parcel geometry is connected for this UPI. No dated historical parcel boundaries are available to select yet.</p>
+                </div>
+                <div className="parcel-history-empty">
+                  <strong>Historical map snapshots are not connected yet</strong>
+                  <p>The 2008–2009 aerial imagery is not the same as an archived cadastral parcel map. We will only enable a past date when we have a dated parcel boundary and its UPI from a reliable record.</p>
+                </div>
+                <div className="parcel-history-events">
+                  <strong>Parcel changes</strong>
+                  <p>No verified subdivision, further subdivision, merger, partial acquisition or boundary-correction events are supplied by the current source.</p>
+                </div>
+              </>
+            ) : (
+              <div className="parcel-history-empty">
+                <strong>Select a parcel to inspect its record coverage</strong>
+                <p>Open a parcel on the map to see its UPI, source update date and whether historical records are available.</p>
+              </div>
+            )}
+            <p className="parcel-history-disclaimer">Ownership names and legal title documents are not displayed in this public parcel view.</p>
+          </section>
+        ) : null}
 
         <div className="map-status-card" aria-label="Map connection status">
           <span
@@ -4115,7 +4180,8 @@ export function MapExperience() {
                 <div className="parcel-section-heading">
                   <div>
                     <span>ZONING / PLANNING DESIGNATION</span>
-                    <strong>Planning & restrictions</strong>
+                    <strong>What can be built here?</strong>
+                    <small className="parcel-section-context">Planning & restrictions</small>
                   </div>
                   <span>{selectedArea.zoningStatus === "found" ? "Mapped record" : "Evidence status"}</span>
                 </div>
@@ -4172,10 +4238,10 @@ export function MapExperience() {
               <section className="parcel-access-panel" aria-label="Nearby places and road access">
                 <div className="parcel-section-heading">
                   <div>
-                    <span>LOCATION</span>
+                    <span>LOCATION ACCESS</span>
                     <strong>Road access & nearby places</strong>
                   </div>
-                  <span>Nearest mapped</span>
+                  <span>Closest mapped destinations</span>
                 </div>
                 {nearbyAccess?.status === "loading" ? (
                   <p className="parcel-access-message" role="status">Finding nearby roads, schools, universities, hospitals, bus stations, malls, town centres and airports…</p>
@@ -4193,8 +4259,8 @@ export function MapExperience() {
                         <small>
                           {item.category === "Road access" && item.distanceKm !== null
                             ? item.distanceKm < 1
-                              ? "~" + Math.round(item.distanceKm * 1000) + " m from parcel centre · straight-line"
-                              : "~" + item.distanceKm.toFixed(1) + " km from parcel centre · straight-line"
+                              ? "~" + Math.round(item.distanceKm * 1000) + " m to nearest mapped road · straight-line"
+                              : "~" + item.distanceKm.toFixed(1) + " km to nearest mapped road · straight-line"
                             : item.routeStatus === "routed" && item.distanceKm !== null && item.timeMinutes !== null
                               ? (item.distanceKm < 1 ? item.distanceKm.toFixed(2) : item.distanceKm.toFixed(1)) + " km by road · about " + Math.max(1, Math.round(item.timeMinutes)) + " min"
                               : "Road route unavailable"}
@@ -4205,8 +4271,12 @@ export function MapExperience() {
                 ) : (
                   <p className="parcel-access-message" role="status">No nearby places or roads were returned by the connected map source. Coverage may be incomplete; this does not prove that none exist.</p>
                 )}
+                <div className="parcel-access-legal-status">
+                  <strong>Legal road access</strong>
+                  <span>Not verified by mapped road proximity. Check the registered right of way, road reserve and physical entrance before purchase.</span>
+                </div>
                 <small className="parcel-access-note">
-                  {nearbyAccess?.note ?? "Distances are estimates. Road proximity is not proof of a driveway or legal access. OpenStreetMap coverage may be incomplete and routes do not include live traffic."}
+                  {nearbyAccess?.note ?? "Road distances and destination routes are estimates. Road proximity is not proof of a driveway or legal access. OpenStreetMap coverage may be incomplete and routes do not include live traffic."}
                 </small>
               </section>
               <section className="parcel-price-evidence" aria-label="Price evidence">
@@ -4242,7 +4312,7 @@ export function MapExperience() {
                       ? "A source listing linked below reports " + linkedListingPriceKind + ". It is not a recorded transaction or an independent valuation."
                       : "No parcel-specific asking price or valuation is connected. A cell or district average is context only; multiplying it by this parcel area would not prove what this land is worth."}
                 </p>
-                <p className="parcel-price-history-note">Dated comparable sales and this parcel transaction/listing history are not connected yet. Price growth cannot be calculated reliably from this snapshot.</p>
+                <p className="parcel-price-history-note">Registered parcel sales and dated comparable sales are not connected yet. A linked listing&apos;s source-observed changes can be reviewed below, but they are not proof of a sale or ownership transfer.</p>
                 <a className="parcel-source-link" href={LAND_PRICE_BENCHMARK_SOURCE} target="_blank" rel="noreferrer">Open Rwanda Land Dashboard source ↗</a>
               </section>
               <BuyerListingEvidence

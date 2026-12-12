@@ -145,9 +145,14 @@ export async function GET(request: NextRequest) {
         p.upi ASC
     `;
 
-    const publicListing = Object.fromEntries(
-      Object.entries(listing).filter(([key]) => key !== "recordId")
-    );
+    const publicListing = {
+      ...Object.fromEntries(
+        Object.entries(listing).filter(([key]) => key !== "recordId")
+      ),
+      // Opaque internal record key used only to request this source listing's
+      // attributed observation history. It is not a source listing ID or UPI.
+      historyId: String(listing.recordId)
+    };
 
     return NextResponse.json(
       {

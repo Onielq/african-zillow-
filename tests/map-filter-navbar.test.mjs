@@ -413,6 +413,28 @@ test("parcel location access uses distinct Lucide icons for buyer-relevant nearb
     assert.ok(source.includes(icon), "missing Lucide icon " + icon);
   }
   assert.match(source, /NEARBY_ACCESS_ICONS\[item\.category\]/);
-  assert.match(source, /<CategoryIcon aria-hidden="true" size=\\{15\\}/);
-  assert.match(styles, /\\.parcel-access-category svg/);
+  assert.match(source, /<CategoryIcon aria-hidden="true" size=\{15\}/);
+  assert.match(styles, /\.parcel-access-category svg/);
+});
+
+
+test("hybrid basemap overlays readable road lines and street names on satellite imagery", async () => {
+  const mapView = await read("../src/components/map/MapView.tsx");
+  assert.match(mapView, /id: "hybrid-road-casing"/);
+  assert.match(mapView, /id: "hybrid-road-lines"/);
+  assert.match(mapView, /id: "hybrid-road-labels"/);
+  assert.match(mapView, /"source-layer": "transportation_name"/);
+  assert.match(mapView, /"symbol-placement": "line"/);
+  assert.match(mapView, /activeBasemapModeRef.current === "hybrid"/);
+  assert.doesNotMatch(mapView, /world-transportation/);
+});
+
+
+test("cadastral GIS API functions execute in the nearest configured Vercel region", async () => {
+  const config = JSON.parse(await read("../vercel.json"));
+  assert.equal(config.functions["src/app/api/geography/areas/route.ts"].regions[0], "cpt1");
+  assert.equal(config.functions["src/app/api/geography/areas/search/route.ts"].regions[0], "cpt1");
+  assert.equal(config.functions["src/app/api/geography/zoning/route.ts"].regions[0], "cpt1");
+  assert.equal(config.functions["src/app/api/geography/parcel-zoning/route.ts"].regions[0], "cpt1");
+  assert.equal(config.regions, undefined);
 });

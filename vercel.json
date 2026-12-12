@@ -1,0 +1,25 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "src/app/api/geography/areas/route.ts": {
+      "regions": [
+        "cpt1"
+      ]
+    },
+    "src/app/api/geography/areas/search/route.ts": {
+      "regions": [
+        "cpt1"
+      ]
+    },
+    "src/app/api/geography/zoning/route.ts": {
+      "regions": [
+        "cpt1"
+      ]
+    },
+    "src/app/api/geography/parcel-zoning/route.ts": {
+      "regions": [
+        "cpt1"
+      ]
+    }
+  }
+}
