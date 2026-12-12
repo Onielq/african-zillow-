@@ -428,3 +428,13 @@ test("hybrid basemap overlays readable road lines and street names on satellite 
   assert.match(mapView, /activeBasemapModeRef.current === "hybrid"/);
   assert.doesNotMatch(mapView, /world-transportation/);
 });
+
+
+test("cadastral GIS API functions execute in the nearest configured Vercel region", async () => {
+  const config = JSON.parse(await read("../vercel.json"));
+  assert.equal(config.functions["src/app/api/geography/areas/route.ts"].regions[0], "cpt1");
+  assert.equal(config.functions["src/app/api/geography/areas/search/route.ts"].regions[0], "cpt1");
+  assert.equal(config.functions["src/app/api/geography/zoning/route.ts"].regions[0], "cpt1");
+  assert.equal(config.functions["src/app/api/geography/parcel-zoning/route.ts"].regions[0], "cpt1");
+  assert.equal(config.regions, undefined);
+});
