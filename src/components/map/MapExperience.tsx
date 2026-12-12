@@ -2712,11 +2712,6 @@ export function MapExperience() {
                     <>
                       {linkedBuyerListing ? (
                         <>
-                          <div className="parcel-transaction-summary">
-                            <span>Linked source listing</span>
-                            <strong>{linkedBuyerListing.sourcePublisher ?? linkedBuyerListing.sourceTitle ?? linkedBuyerListing.sourceKey}</strong>
-                            <small>Asking price: {new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(Number(linkedBuyerListing.askingAmount) || 0)} {linkedBuyerListing.currency}</small>
-                          </div>
                           {parcelListingHistoryStatus === "loading" ? (
                             <p className="parcel-activity-message">Loading dated source observations…</p>
                           ) : parcelListingHistoryStatus === "error" ? (
