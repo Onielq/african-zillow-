@@ -4262,7 +4262,7 @@ export function MapExperience() {
                           setParcelHistoryYear(new Date().getFullYear());
                         }}
                       >
-                        <ReceiptText aria-hidden="true" size={17} />
+                        <History aria-hidden="true" size={17} />
                       </button>
                       <button
                         type="button"
