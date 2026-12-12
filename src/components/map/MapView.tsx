@@ -796,12 +796,6 @@ const HYBRID_STYLE: StyleSpecification = {
       tileSize: 256, minzoom: 0, maxzoom: 18,
       attribution: "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community"
     },
-    "world-transportation": {
-      type: "raster",
-      tiles: ["https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}"],
-      tileSize: 256, minzoom: 0, maxzoom: 18,
-      attribution: "Transportation © Esri, HERE, Garmin, and OpenStreetMap contributors"
-    },
     openmaptiles: {
       type: "vector",
       url: "https://tiles.openfreemap.org/planet",
@@ -809,10 +803,10 @@ const HYBRID_STYLE: StyleSpecification = {
     }
   },
   layers: [
-    // Keep hybrid imagery and road references visible through parcel zoom by
-    // overzooming the last reliable rural tiles beyond source z18.
-    { id: "world-imagery", type: "raster", source: "world-imagery", minzoom: 0, maxzoom: 24 },
-    { id: "world-transportation", type: "raster", source: "world-transportation", minzoom: 0, maxzoom: 24 }
+    // Hybrid roads and labels are drawn from the vector source after style.load.
+    // This avoids depending on a separate raster reference service whose tiles
+    // can be blank or visually indistinguishable from satellite imagery.
+    { id: "world-imagery", type: "raster", source: "world-imagery", minzoom: 0, maxzoom: 24 }
   ]
 };
 
@@ -2841,6 +2835,59 @@ export function MapView({
           "line-color": "#3E8198",
           "line-width": ["interpolate", ["linear"], ["zoom"], 7.5, 0.9, 12, 1.6, 16, 2.5],
           "line-opacity": 0.88
+        }
+      });
+      const hybridRoadVisibility = activeBasemapModeRef.current === "hybrid" ? "visible" : "none";
+      addLayer({
+        id: "hybrid-road-casing",
+        type: "line",
+        source: "openmaptiles",
+        "source-layer": "transportation",
+        minzoom: 7.5,
+        filter: ["all", ["==", ["geometry-type"], "LineString"], ["in", ["get", "class"], ["literal", ["motorway", "trunk", "primary", "secondary", "tertiary", "minor"]]]],
+        layout: { visibility: hybridRoadVisibility },
+        paint: {
+          "line-color": "#FFFFFF",
+          "line-width": ["interpolate", ["linear"], ["zoom"], 7.5, 2.8, 12, 4.6, 16, 6.4],
+          "line-opacity": 0.96
+        }
+      });
+      addLayer({
+        id: "hybrid-road-lines",
+        type: "line",
+        source: "openmaptiles",
+        "source-layer": "transportation",
+        minzoom: 7.5,
+        filter: ["all", ["==", ["geometry-type"], "LineString"], ["in", ["get", "class"], ["literal", ["motorway", "trunk", "primary", "secondary", "tertiary", "minor"]]]],
+        layout: { visibility: hybridRoadVisibility },
+        paint: {
+          "line-color": "#E7B95D",
+          "line-width": ["interpolate", ["linear"], ["zoom"], 7.5, 1.15, 12, 2.0, 16, 3.0],
+          "line-opacity": 0.98
+        }
+      });
+      addLayer({
+        id: "hybrid-road-labels",
+        type: "symbol",
+        source: "openmaptiles",
+        "source-layer": "transportation_name",
+        minzoom: 11.5,
+        filter: ["all", ["has", "name"], ["in", ["get", "class"], ["literal", ["motorway", "trunk", "primary", "secondary", "tertiary", "minor"]]]],
+        layout: {
+          visibility: hybridRoadVisibility,
+          "symbol-placement": "line",
+          "text-field": ["coalesce", ["get", "name_en"], ["get", "name"]],
+          "text-font": ["Noto Sans Medium", "Arial Unicode MS Regular"],
+          "text-size": ["interpolate", ["linear"], ["zoom"], 11.5, 9, 16, 12],
+          "text-max-angle": 30,
+          "text-keep-upright": true,
+          "text-allow-overlap": false
+        },
+        paint: {
+          "text-color": "#263238",
+          "text-halo-color": "#FFFFFF",
+          "text-halo-width": 2,
+          "text-halo-blur": 0.3
         }
       });
       addLayer({
