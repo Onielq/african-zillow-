@@ -7396,3 +7396,188 @@ input {
   font-weight: 620;
   line-height: 1.35;
 }
+
+
+/* Optional parcel history control: current data remains the default map view. */
+.parcel-history-toggle {
+  border-left: 1px solid #E4EAE5;
+  margin-left: 2px;
+  padding-left: 12px;
+}
+
+.parcel-history-panel {
+  position: absolute;
+  z-index: 8;
+  top: 112px;
+  right: 18px;
+  width: min(370px, calc(100vw - 36px));
+  max-height: min(72vh, 620px);
+  overflow-y: auto;
+  padding: 16px;
+  border: 1px solid rgb(220 228 222 / 96%);
+  border-radius: 15px;
+  background: rgb(255 255 255 / 98%);
+  box-shadow: 0 18px 48px rgb(22 39 29 / 18%);
+  color: var(--ink);
+  backdrop-filter: blur(16px);
+}
+
+.parcel-history-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.parcel-history-header > div,
+.parcel-history-facts > div {
+  display: grid;
+  gap: 5px;
+}
+
+.parcel-history-header span,
+.parcel-history-identity > span,
+.parcel-history-facts span {
+  color: var(--ink-muted);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+
+.parcel-history-header strong {
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.parcel-history-header > button {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink-secondary);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.parcel-history-identity {
+  display: grid;
+  gap: 5px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.parcel-history-identity > strong {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+.parcel-history-identity > small,
+.parcel-history-facts small {
+  color: var(--ink-secondary);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.parcel-history-facts {
+  display: grid;
+  gap: 0;
+}
+
+.parcel-history-facts > div {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.parcel-history-facts strong {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.parcel-history-track {
+  padding: 14px 0 12px;
+}
+
+.parcel-history-track-labels {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-secondary);
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.parcel-history-track-line {
+  position: relative;
+  height: 5px;
+  margin: 9px 2px 10px;
+  border-radius: 99px;
+  background: #E8ECE8;
+}
+
+.parcel-history-track-line > span {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #267A55;
+  box-shadow: 0 0 0 1px #267A55;
+  transform: translate(0, -50%);
+}
+
+.parcel-history-track > p,
+.parcel-history-empty p,
+.parcel-history-events p,
+.parcel-history-disclaimer {
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.parcel-history-empty {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid #E7E3D8;
+  border-radius: 10px;
+  background: #FAF8F2;
+}
+
+.parcel-history-empty > strong,
+.parcel-history-events > strong {
+  font-size: 12px;
+}
+
+.parcel-history-events {
+  display: grid;
+  gap: 6px;
+  padding: 13px 0 10px;
+}
+
+.parcel-history-disclaimer {
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 10px;
+}
+
+@media (max-width: 720px) {
+  .parcel-history-toggle {
+    margin-left: 0;
+    padding-left: 7px;
+  }
+
+  .parcel-history-panel {
+    top: 54px;
+    right: 12px;
+    width: min(370px, calc(100vw - 24px));
+    max-height: min(70vh, 560px);
+    padding: 13px;
+  }
+}
