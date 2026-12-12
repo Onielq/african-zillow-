@@ -7418,7 +7418,7 @@ input {
 .parcel-transaction-price-row > time {
   min-width: 0;
   color: var(--ink);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -7431,7 +7431,7 @@ input {
   justify-content: flex-end;
   gap: 8px;
   color: var(--ink);
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -7498,11 +7498,11 @@ input {
   }
 
   .parcel-transaction-price-row > time {
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .parcel-transaction-amount {
-    font-size: 15px;
+    font-size: 16px;
   }
 
   .parcel-transaction-status > strong {
