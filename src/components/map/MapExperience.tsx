@@ -2602,7 +2602,7 @@ export function MapExperience() {
                   <div>
                     <span>UPI creation / registration date</span>
                     <strong>Not supplied by the connected source</strong>
-                    <small>The parcel's last-updated date is not its UPI creation date.</small>
+                    <small>The parcel&apos;s last-updated date is not its UPI creation date.</small>
                   </div>
                   <div>
                     <span>Current source record</span>
