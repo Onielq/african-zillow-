@@ -416,3 +416,15 @@ test("parcel location access uses distinct Lucide icons for buyer-relevant nearb
   assert.match(source, /<CategoryIcon aria-hidden="true" size=\{15\}/);
   assert.match(styles, /\.parcel-access-category svg/);
 });
+
+
+test("hybrid basemap overlays readable road lines and street names on satellite imagery", async () => {
+  const mapView = await read("../src/components/map/MapView.tsx");
+  assert.match(mapView, /id: "hybrid-road-casing"/);
+  assert.match(mapView, /id: "hybrid-road-lines"/);
+  assert.match(mapView, /id: "hybrid-road-labels"/);
+  assert.match(mapView, /"source-layer": "transportation_name"/);
+  assert.match(mapView, /"symbol-placement": "line"/);
+  assert.match(mapView, /activeBasemapModeRef.current === "hybrid"/);
+  assert.doesNotMatch(mapView, /world-transportation/);
+});
