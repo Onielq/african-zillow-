@@ -1046,7 +1046,8 @@ function ParcelTransactionDemo() {
     { date: "04 Aug 2021", title: "Added to market", amount: "RWF 48,000,000", kind: "listed" },
     { date: "22 Sep 2021", title: "Asking price changed", amount: "RWF 52,000,000", kind: "up" },
     { date: "11 Jan 2022", title: "Removed from market", amount: "", kind: "removed" },
-    { date: "16 Jun 2024", title: "Back on market", amount: "RWF 59,000,000", kind: "relisted" }
+    { date: "16 Jun 2024", title: "Back on market", amount: "RWF 59,000,000", kind: "relisted" },
+    { date: "03 Feb 2025", title: "Asking price changed", amount: "RWF 56,000,000", kind: "down" }
   ];
   return (
     <div className="parcel-transaction-demo">
@@ -1059,7 +1060,7 @@ function ParcelTransactionDemo() {
             {event.amount ? (
               <span className="parcel-transaction-amount">
                 {event.amount}
-                {event.kind === "up" ? <em className="parcel-price-change-up">↑ Price increased</em> : null}
+                {event.kind === "up" ? <em className="parcel-price-change-up">↑ Price increased</em> : event.kind === "down" ? <em className="parcel-price-change-down">↓ Price decreased</em> : null}
               </span>
             ) : null}
           </li>
@@ -2676,7 +2677,7 @@ export function MapExperience() {
                   <div className="parcel-activity-header">
                     <div>
                       <span>{parcelActivityMode === "history" ? "PARCEL RECORDS" : "MARKET ACTIVITY"}</span>
-                      <strong>{parcelActivityMode === "history" ? "Historical parcel timeline" : "Transactions & listing activity"}</strong>
+                      <strong>{parcelActivityMode === "history" ? "Historical land view" : "Transactions & listing activity"}</strong>
                     </div>
                     <button type="button" aria-label="Close parcel activity" onClick={() => setParcelActivityMode(null)}><X size={16} /></button>
                   </div>
@@ -2697,10 +2698,6 @@ export function MapExperience() {
                         aria-label="Choose historical parcel year"
                       />
                       <div className="parcel-history-range-labels"><span>2008</span><span>{new Date().getFullYear()}</span></div>
-                      <div className="parcel-history-current">
-                        <strong>UPI</strong>
-                        <span>{selectedArea?.level === "parcel" ? selectedArea.upi ?? "Not published" : "No parcel selected"}</span>
-                      </div>
                       <div className="parcel-history-unavailable">
                         <strong>No verified land record for {parcelHistoryYear}</strong>
                         <p>The historical parcel boundaries and planning designation for this year are not connected yet. The map is still showing the current record.</p>
@@ -2739,6 +2736,8 @@ export function MapExperience() {
                                       <strong className="parcel-transaction-relisted">Back on market</strong>
                                     ) : isSourceSold ? (
                                       <strong>Source reported sold or leased</strong>
+                                    ) : event.eventType === "first_observed" ? (
+                                      <strong>First observed on market</strong>
                                     ) : (
                                       <strong>{event.description}</strong>
                                     )}
