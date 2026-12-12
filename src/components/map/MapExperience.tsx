@@ -1471,6 +1471,7 @@ export function MapExperience() {
   const [boundaryStatus, setBoundaryStatus] =
     useState<BoundaryStatus>("loading");
   const [selectedArea, setSelectedArea] = useState<SelectedArea | null>(null);
+  const [parcelHistoryOpen, setParcelHistoryOpen] = useState(false);
   const [compactParcelPriceKey, setCompactParcelPriceKey] = useState<string | null>(null);
   const parcelPriceIdentity = selectedArea?.level === "parcel" ? (selectedArea.upi ?? selectedArea.name) : null;
   const isCompactParcelPrice = parcelPriceIdentity !== null && compactParcelPriceKey === parcelPriceIdentity;
@@ -2569,7 +2570,71 @@ export function MapExperience() {
             <Layers aria-hidden="true" size={16} strokeWidth={1.8} />
             Hybrid
           </button>
+          <button
+            aria-expanded={parcelHistoryOpen}
+            aria-controls="parcel-history-panel"
+            className={parcelHistoryOpen ? "basemap-button parcel-history-toggle basemap-button-active" : "basemap-button parcel-history-toggle"}
+            onClick={() => setParcelHistoryOpen((open) => !open)}
+            type="button"
+          >
+            <CalendarDays aria-hidden="true" size={16} strokeWidth={1.8} />
+            History
+          </button>
         </div>
+
+        {parcelHistoryOpen ? (
+          <section id="parcel-history-panel" className="parcel-history-panel" aria-label="Parcel history and historical map availability">
+            <div className="parcel-history-header">
+              <div>
+                <span>LAND RECORD HISTORY</span>
+                <strong>{selectedArea?.level === "parcel" ? "Parcel timeline" : "Historical parcel records"}</strong>
+              </div>
+              <button type="button" aria-label="Close parcel history" onClick={() => setParcelHistoryOpen(false)}>×</button>
+            </div>
+            {selectedArea?.level === "parcel" ? (
+              <>
+                <div className="parcel-history-identity">
+                  <span>Selected UPI</span>
+                  <strong>{selectedArea.upi ?? "UPI not supplied"}</strong>
+                  <small>{selectedArea.district} · {selectedArea.sector ?? "Sector not supplied"} · {selectedArea.cell ?? "Cell not supplied"}</small>
+                </div>
+                <div className="parcel-history-facts">
+                  <div>
+                    <span>UPI creation / registration date</span>
+                    <strong>Not supplied by the connected source</strong>
+                    <small>The parcel's last-updated date is not its UPI creation date.</small>
+                  </div>
+                  <div>
+                    <span>Current source record</span>
+                    <strong>{typeof selectedArea.lastUpdatedOn === "number"
+                      ? new Date(selectedArea.lastUpdatedOn).toLocaleDateString("en-RW", { dateStyle: "medium" })
+                      : "Date not supplied"}</strong>
+                    <small>{selectedArea.sourceLabel ?? "Connected cadastral parcel layer"}</small>
+                  </div>
+                </div>
+                <div className="parcel-history-track" aria-label="Historical record coverage">
+                  <div className="parcel-history-track-labels"><span>2008</span><span>Today</span></div>
+                  <div className="parcel-history-track-line"><span /></div>
+                  <p>Only the current parcel geometry is connected for this UPI. No dated historical parcel boundaries are available to select yet.</p>
+                </div>
+                <div className="parcel-history-empty">
+                  <strong>Historical map snapshots are not connected yet</strong>
+                  <p>The 2008–2009 aerial imagery is not the same as an archived cadastral parcel map. We will only enable a past date when we have a dated parcel boundary and its UPI from a reliable record.</p>
+                </div>
+                <div className="parcel-history-events">
+                  <strong>Parcel changes</strong>
+                  <p>No verified subdivision, further subdivision, merger, partial acquisition or boundary-correction events are supplied by the current source.</p>
+                </div>
+              </>
+            ) : (
+              <div className="parcel-history-empty">
+                <strong>Select a parcel to inspect its record coverage</strong>
+                <p>Open a parcel on the map to see its UPI, source update date and whether historical records are available.</p>
+              </div>
+            )}
+            <p className="parcel-history-disclaimer">Ownership names and legal title documents are not displayed in this public parcel view.</p>
+          </section>
+        ) : null}
 
         <div className="map-status-card" aria-label="Map connection status">
           <span
