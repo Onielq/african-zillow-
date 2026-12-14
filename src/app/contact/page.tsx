@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import posthog from "posthog-js";
 import Link from "next/link";
 import styles from "./contact.module.css";
 
@@ -20,9 +21,18 @@ export default function ContactPage() {
     setSending(true);
     setStatus(null);
     try {
+      const analyticsHeaders: Record<string, string> = {};
+      try {
+        const distinctId = posthog.get_distinct_id();
+        const sessionId = posthog.get_session_id();
+        if (distinctId) analyticsHeaders["X-POSTHOG-DISTINCT-ID"] = distinctId;
+        if (sessionId) analyticsHeaders["X-POSTHOG-SESSION-ID"] = sessionId;
+      } catch {
+        // Analytics must never prevent a contact enquiry from being sent.
+      }
       const response = await fetch("/api/contact", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...analyticsHeaders },
         body: JSON.stringify({
           name: fields.get("name"),
           email: fields.get("email"),
