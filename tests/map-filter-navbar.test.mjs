@@ -413,6 +413,6 @@ test("parcel location access uses distinct Lucide icons for buyer-relevant nearb
     assert.ok(source.includes(icon), "missing Lucide icon " + icon);
   }
   assert.match(source, /NEARBY_ACCESS_ICONS\[item\.category\]/);
-  assert.match(source, /<CategoryIcon aria-hidden="true" size=\\{15\\}/);
-  assert.match(styles, /\\.parcel-access-category svg/);
+  assert.match(source, /<CategoryIcon aria-hidden="true" size=\{15\}/);
+  assert.match(styles, /\.parcel-access-category svg/);
 });
