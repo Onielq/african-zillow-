@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getPostHogClient } from "@/lib/posthog-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,6 +21,31 @@ function text(value: unknown, maxLength: number): string {
 
 function validEmail(value: string): boolean {
   return value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+function validAnalyticsId(value: string | null): value is string {
+  return Boolean(value && value.length <= 128 && /^[A-Za-z0-9._:-]+$/.test(value));
+}
+
+async function captureContactSubmission(request: NextRequest, preference: ContactPreference) {
+  try {
+    const distinctId = request.headers.get("x-posthog-distinct-id");
+    if (!validAnalyticsId(distinctId)) return;
+    const sessionId = request.headers.get("x-posthog-session-id");
+    const posthog = getPostHogClient();
+    if (!posthog) return;
+    posthog.capture({
+      distinctId,
+      event: "contact_enquiry_submitted",
+      properties: {
+        reply_preference: preference,
+        ...(validAnalyticsId(sessionId) ? { $session_id: sessionId } : {})
+      }
+    });
+    await posthog.flush().catch(() => {});
+  } catch {
+    // Analytics transport failures must never fail a successfully sent enquiry.
+  }
 }
 
 export async function POST(request: NextRequest) {
@@ -113,6 +139,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    await captureContactSubmission(request, preference);
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json(
