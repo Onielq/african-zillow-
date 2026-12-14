@@ -1040,41 +1040,6 @@ type FilterPopoverPortalProps = {
   children: ReactNode;
 };
 
-function ParcelTransactionDemo() {
-  const events = [
-    { date: "18 March 2019", title: "Ownership transfer recorded", amount: "", kind: "status" },
-    { date: "04 August 2021", title: "Listed on market", amount: "", kind: "status" },
-    { date: "22 September 2021", title: "", amount: "RWF 52,000,000", kind: "up" },
-    { date: "11 January 2022", title: "Removed from market", amount: "", kind: "status" },
-    { date: "16 June 2024", title: "Back on market", amount: "", kind: "status" },
-    { date: "03 February 2025", title: "", amount: "RWF 56,000,000", kind: "down" }
-  ];
-  return (
-    <div className="parcel-transaction-demo">
-      <div className="parcel-transaction-demo-label">Illustrative example · not actual parcel data</div>
-      <ol className="parcel-transaction-timeline">
-        {events.map((event) => (
-          <li className={event.kind === "status" ? "parcel-transaction-status-row" : "parcel-transaction-price-row"} key={event.date + event.kind}>
-            {event.kind === "status" ? (
-              <div className="parcel-transaction-status">
-                <strong>{event.title}</strong>
-                <time>{event.date}</time>
-              </div>
-            ) : (
-              <>
-                <time>{event.date}</time>
-                <span className="parcel-transaction-amount">
-                  {event.amount}
-                  <em aria-label={event.kind === "up" ? "Increase" : "Decrease"} className={event.kind === "up" ? "parcel-price-change-up" : "parcel-price-change-down"}>{event.kind === "up" ? "↑" : "↓"}</em>
-                </span>
-              </>
-            )}
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
 
 function FilterPopoverPortal({
   anchorRef,
@@ -2681,8 +2646,8 @@ export function MapExperience() {
                 <section className="parcel-activity-popover" aria-label={parcelActivityMode === "history" ? "Historical parcel records" : "Parcel transaction and listing history"}>
                   <div className="parcel-activity-header">
                     <div>
-                      <span>{parcelActivityMode === "history" ? "PARCEL RECORDS" : "MARKET ACTIVITY"}</span>
-                      <strong>{parcelActivityMode === "history" ? "Historical land view" : "Transactions & listing activity"}</strong>
+                      <span>{parcelActivityMode === "history" ? "PARCEL RECORDS" : "LISTING HISTORY"}</span>
+                      <strong>{parcelActivityMode === "history" ? "Historical land view" : "Listing & price history"}</strong>
                     </div>
                     <button type="button" aria-label="Close parcel activity" onClick={() => setParcelActivityMode(null)}><X size={16} /></button>
                   </div>
@@ -2718,27 +2683,40 @@ export function MapExperience() {
                             <p className="parcel-activity-message">The source listing history could not be loaded.</p>
                           ) : parcelListingHistory?.events.length ? (
                             <ol className="parcel-transaction-timeline">
-                              {parcelListingHistory.events.map((event, index) => {
+                              {parcelListingHistory.events.slice(-20).reverse().map((event, index) => {
                                 const currentAmount = Number(event.askingAmount);
                                 const previousAmount = event.previousAskingAmount === null ? null : Number(event.previousAskingAmount);
-                                const priceDirection = previousAmount !== null && Number.isFinite(previousAmount) && Number.isFinite(currentAmount)
+                                const priceDirection = event.eventType === "asking_price_changed" && previousAmount !== null && Number.isFinite(previousAmount) && Number.isFinite(currentAmount)
                                   ? currentAmount > previousAmount ? "up" : currentAmount < previousAmount ? "down" : "same"
                                   : "same";
-                                const isRemoved = event.listingStatus === "withdrawn" || event.listingStatus === "expired";
-                                const isRelisted = event.eventType === "relisted_by_source";
-                                const isSourceSold = event.listingStatus === "sold_or_leased";
-                                const isStatus = isRemoved || isRelisted || isSourceSold || event.eventType === "first_observed" || event.eventType === "status_changed";
-                                const eventTitle = isRemoved ? "Removed from market" : isRelisted ? "Back on market" : isSourceSold ? "Sold or leased" : event.eventType === "first_observed" ? "Listed on market" : event.description;
+                                const isStatus = event.eventType === "first_observed" || event.eventType === "status_changed" || event.eventType === "relisted_by_source";
+                                const eventTitle = event.eventType === "first_observed"
+                                  ? "First observed by source"
+                                  : event.eventType === "relisted_by_source"
+                                    ? "Listing active again at source"
+                                    : event.listingStatus === "withdrawn"
+                                      ? "No longer active at source"
+                                      : event.listingStatus === "expired"
+                                        ? "Listing expired at source"
+                                        : event.listingStatus === "sold_or_leased"
+                                          ? "Marked sold or leased by source"
+                                          : event.description;
+                                const eventDate = new Intl.DateTimeFormat("en-GB", {
+                                  day: "2-digit",
+                                  month: "2-digit",
+                                  year: "numeric",
+                                  timeZone: "UTC"
+                                }).format(new Date(event.occurredAt));
                                 return (
                                   <li className={isStatus ? "parcel-transaction-status-row" : "parcel-transaction-price-row"} key={event.occurredAt + "-" + event.eventType + "-" + index}>
                                     {isStatus ? (
                                       <div className="parcel-transaction-status">
                                         <strong>{eventTitle}</strong>
-                                        <time>{new Date(event.occurredAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</time>
+                                        <time>{eventDate}</time>
                                       </div>
                                     ) : (
                                       <>
-                                        <time>{new Date(event.occurredAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</time>
+                                        <time>{eventDate}</time>
                                         {Number.isFinite(currentAmount) ? (
                                           <span className="parcel-transaction-amount">
                                             {event.currency} {new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(currentAmount)}
@@ -2752,11 +2730,11 @@ export function MapExperience() {
                               })}
                             </ol>
                           ) : (
-                            <ParcelTransactionDemo />
+                            <p className="parcel-activity-message">No dated listing history available.</p>
                           )}
                         </>
                       ) : (
-                        <ParcelTransactionDemo />
+                        <p className="parcel-activity-message">No dated listing history available.</p>
                       )}
                     </>
                   )}
@@ -4291,7 +4269,7 @@ export function MapExperience() {
                           }
                         }}
                       >
-                        <History aria-hidden="true" size={17} />
+                        <ReceiptText aria-hidden="true" size={17} />
                       </button>
                     </div>
                   </div>
