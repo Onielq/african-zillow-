@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import posthog from "posthog-js";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import {
@@ -1161,6 +1162,14 @@ export function MapExperience() {
     bedroomsExact: false,
     bathroomsExact: false
   });
+  const previousMapFiltersRef = useRef(mapFilters);
+  useEffect(() => {
+    const previous = previousMapFiltersRef.current;
+    const changed = (Object.keys(mapFilters) as Array<keyof ParcelMapFilters>)
+      .filter((key) => JSON.stringify(previous[key]) !== JSON.stringify(mapFilters[key]));
+    previousMapFiltersRef.current = mapFilters;
+    for (const key of changed) posthog.capture("map_filter_changed", { filter_name: key });
+  }, [mapFilters]);
   const [parcelFilterResults, setParcelFilterResults] = useState<ParcelFilterResults | null>(null);
   const [financeTerms, setFinanceTerms] = useState({ downPayment: "", annualRate: "", loanMonths: "" });
   const [marketInventoryState, setMarketInventoryState] = useState<{ scopeKey: string; data: MarketInventoryResponse } | null>(null);
@@ -1554,6 +1563,7 @@ export function MapExperience() {
   );
 
   const focusProjectOnMap = async (project: RwandaProjectRecord) => {
+    posthog.capture("project_profile_opened", { project_id: project.id, selection_method: "directory" });
     setSelectedArea(null);
     setSelectedProjectId(project.id);
     setWorkspaceMode("projects");
@@ -1617,6 +1627,7 @@ export function MapExperience() {
   };
 
   const handleProjectMarkerSelected = useCallback((project: RwandaProjectRecord) => {
+    posthog.capture("project_profile_opened", { project_id: project.id, selection_method: "map_marker" });
     setSelectedArea(null);
     setSelectedProjectId(project.id);
     setWorkspaceMode("projects");
@@ -1634,6 +1645,7 @@ export function MapExperience() {
       setParcelActivityMode(null);
       setParcelListingHistory(null);
       setParcelListingHistoryStatus("idle");
+      if (area) posthog.capture(area.level === "parcel" ? "parcel_profile_opened" : "map_area_selected", { area_level: area.level, selection_method: "map" });
       setSelectedArea(area);
     },
     []
@@ -1687,7 +1699,11 @@ export function MapExperience() {
   };
 
   const selectGlobalSearchResult = async (result: GlobalSearchResult) => {
-    const recentLabel = "kind" in result && result.kind === "address" ? result.name : (result as AreaSearchResult).upi ?? result.name;
+    const isAddressResult = "kind" in result && result.kind === "address";
+    const resultLevel = isAddressResult ? null : (result as AreaSearchResult).level;
+    posthog.capture("map_search_result_selected", { result_type: isAddressResult ? "address" : resultLevel === "parcel" ? "parcel" : "administrative_area", ...(resultLevel ? { area_level: resultLevel } : {}) });
+    if (resultLevel === "parcel") posthog.capture("parcel_profile_opened", { selection_method: "global_search" });
+    const recentLabel = isAddressResult ? result.name : (result as AreaSearchResult).upi ?? result.name;
     setRecentMapSearches((current) => [recentLabel, ...current.filter((item) => item.toLocaleLowerCase("en") !== recentLabel.toLocaleLowerCase("en"))].slice(0, 6));
     setSelectedBuyerListing(null);
     setWorkspaceMode("areas");
@@ -2291,6 +2307,16 @@ export function MapExperience() {
     const handle = window.setTimeout(() => setDebouncedProjectSearch(projectSearch), 180);
     return () => window.clearTimeout(handle);
   }, [projectSearch]);
+
+  useEffect(() => {
+    const query = debouncedProjectSearch.trim();
+    if (!projectsOpen || query.length < 2) return;
+    posthog.capture("project_search_used", {
+      directory_tab: projectDirectoryTab,
+      query_length: Math.min(query.length, 100),
+      result_count: projectDirectoryTab === "projects" ? filteredProjects.length : filteredProjectDevelopers.length
+    });
+  }, [debouncedProjectSearch, filteredProjectDevelopers.length, filteredProjects.length, projectDirectoryTab, projectsOpen]);
 
   useEffect(() => {
     const handle = window.setTimeout(() => setDebouncedDirectorySearch(directorySearch), 180);
