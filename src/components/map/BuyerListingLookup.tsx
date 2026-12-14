@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import posthog from "posthog-js";
 import { ExternalLink, FileSearch, MapPin, X } from "lucide-react";
 import styles from "./buyer-listing-lookup.module.css";
 
@@ -120,11 +121,13 @@ export function BuyerListingLookup({ onParcelSelected }: Props) {
       }
       setResult(payload);
       setStatus("ready");
+      posthog.capture("listing_lookup_completed", { listing_type: payload.listing.listingType, parcel_link_count: payload.parcelLinks.length, link_status: payload.linkStatus });
 
       if (payload.parcelLinks.length === 1) {
         await selectParcel(payload.parcelLinks[0], payload.listing);
       }
     } catch (error) {
+      posthog.capture("listing_lookup_failed", { failure_category: "lookup_unavailable" });
       setStatus("error");
       setErrorMessage(error instanceof Error
         ? error.message
@@ -141,6 +144,7 @@ export function BuyerListingLookup({ onParcelSelected }: Props) {
     try {
       const opened = await onParcelSelected(link.upi, listing, link);
       if (opened) {
+        posthog.capture("verified_listing_parcel_opened", { relationship_role: link.relationshipRole });
         setIsOpen(false);
         setStatus("idle");
         setResult(null);
