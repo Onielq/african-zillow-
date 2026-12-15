@@ -2379,7 +2379,7 @@ export function MapView({
               ["boolean", ["feature-state", "hover"], false], "#2CAFC1",
               ["all", ["==", ["get", "filter_active"], true], ["==", ["get", "filter_match"], true]], "#149DB0",
               level === "parcel"
-                ? "#FFFFFF"
+                ? "#58AEBB"
                 : level === "village"
                   ? "#A68A56"
                   : "#668878"
@@ -3162,7 +3162,8 @@ export function MapView({
 
       const queryBounds = requestBoundsForArea(viewBounds, level);
       const bbox = queryBounds.join(",");
-      const requestUrl = `/api/geography/areas?level=${level}&source=${adminSource}&bbox=${encodeURIComponent(bbox)}`;
+      const parcelPageSize = 1200;
+      const requestUrl = `/api/geography/areas?level=${level}&source=${adminSource}&bbox=${encodeURIComponent(bbox)}${level === "parcel" ? "&offset=0&limit=" + parcelPageSize : ""}`;
       // GIS publishers can briefly return 5xx, network errors or empty
       // feature sets during the first viewport request. Retry every geography
       // level so a transient response cannot leave the map blank until a pan.
@@ -3212,7 +3213,40 @@ export function MapView({
             throw new Error(`Administrative boundary request failed (${response.status})`);
           }
 
-          const data = (await response.json()) as MapFeatureCollection;
+          let data = (await response.json()) as MapFeatureCollection;
+          if (level === "parcel") {
+            const allParcelFeatures = [...(data.features ?? [])];
+            let nextOffset = Number(response.headers.get("x-parcel-next-offset") ?? "0");
+            let hasMorePages = response.headers.get("x-parcel-has-more") === "true";
+            let pageNumber = 1;
+            while (hasMorePages) {
+              if (signal.aborted) throw new Error("Parcel boundary pagination was cancelled.");
+              const pageUrl = `/api/geography/areas?level=parcel&source=${adminSource}&bbox=${encodeURIComponent(bbox)}&offset=${nextOffset}&limit=${parcelPageSize}`;
+              const pageResponse = await fetch(pageUrl, { signal });
+              if (!pageResponse.ok) throw new Error(`Parcel boundary page failed (${pageResponse.status})`);
+              const pageData = (await pageResponse.json()) as MapFeatureCollection;
+              allParcelFeatures.push(...(pageData.features ?? []));
+              const pageNextOffset = Number(pageResponse.headers.get("x-parcel-next-offset") ?? "0");
+              hasMorePages = pageResponse.headers.get("x-parcel-has-more") === "true";
+              recordE2ETrace("parcel-api-page", {
+                adminSource,
+                pageNumber,
+                offset: nextOffset,
+                returnedFeatures: pageData.features?.length ?? 0,
+                hasMore: hasMorePages
+              });
+              if (!Number.isSafeInteger(pageNextOffset) || pageNextOffset <= nextOffset) break;
+              nextOffset = pageNextOffset;
+              pageNumber += 1;
+            }
+            const uniqueParcelFeatures = new Map<string, typeof allParcelFeatures[number]>();
+            allParcelFeatures.forEach((feature, index) => {
+              const upi = String(feature.properties?.upi ?? "").trim();
+              const key = upi || String(feature.id ?? "parcel-" + index);
+              if (!uniqueParcelFeatures.has(key)) uniqueParcelFeatures.set(key, feature);
+            });
+            data = { ...data, features: Array.from(uniqueParcelFeatures.values()) };
+          }
           const featureCount = data.features?.length ?? 0;
           recordE2ETrace("area-api-response", {
             level,
