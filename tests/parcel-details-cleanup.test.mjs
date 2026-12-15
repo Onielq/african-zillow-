@@ -37,7 +37,7 @@ test("nearby access includes main roads, fuel stations and only precise project 
   assert.match(route, /NEARBY_ARCGIS\.health/);
   assert.match(route, /NEARBY_ARCGIS\.fuel/);
   assert.match(route, /essentialCategories/);
-  assert.match(route, /\.slice\\(0, 6\\)/);
+  assert.match(route, /\.slice\(0, 6\)/);
   assert.match(route, /routeStatus: "straight-line"/);
 });
 
