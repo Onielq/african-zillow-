@@ -4441,9 +4441,9 @@ export function MapExperience() {
                               ? "~" + Math.round(item.distanceKm * 1000) + " m from parcel centre · straight-line"
                               : "~" + item.distanceKm.toFixed(1) + " km from parcel centre · straight-line"
                             : item.routeStatus === "routed" && item.distanceKm !== null && item.timeMinutes !== null
-                              ? (item.distanceKm < 1 ? item.distanceKm.toFixed(2) : item.distanceKm.toFixed(1)) + " km by road · about " + Math.max(1, Math.round(item.timeMinutes)) + " min"
+                              ? (item.distanceKm < 1 ? Math.round(item.distanceKm * 1000) + " m" : item.distanceKm.toFixed(1) + " km") + " by road · about " + Math.max(1, Math.round(item.timeMinutes)) + " min"
                               : item.routeStatus === "straight-line" && item.distanceKm !== null
-                                ? (item.distanceKm < 1 ? item.distanceKm.toFixed(2) : item.distanceKm.toFixed(1)) + " km straight-line"
+                                ? (item.distanceKm < 1 ? Math.round(item.distanceKm * 1000) + " m" : item.distanceKm.toFixed(1) + " km") + " straight-line"
                                 : "Distance unavailable"}
                         </small>
                       </li>
@@ -4453,7 +4453,7 @@ export function MapExperience() {
                   <p className="parcel-access-message" role="status">No nearby places or roads were returned by the connected map source. Coverage may be incomplete; this does not prove that none exist.</p>
                 )}
                 <small className="parcel-access-note">
-                  {nearbyAccess?.note ?? "Distances are estimates. Mapped road proximity does not confirm legal access."}
+                  Road distance does not confirm legal access.
                 </small>
               </section>
               <section className="parcel-price-evidence" aria-label="Estimated land value">
