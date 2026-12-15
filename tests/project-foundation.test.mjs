@@ -688,7 +688,7 @@ test("parcel location access prioritizes roads and useful nearby destinations", 
   assert.match(route, /project\.locationPrecision/);
   assert.match(route, /parcel-upi.*address-coordinate/);
   assert.match(route, /mainRoadClasses = new Set\(\["trunk", "primary", "secondary", "tertiary"\]\)/);
-  assert.match(route, /slice\(0, 5\)/);
+  assert.match(route, /slice\\(0, 6\\)/);
   assert.match(route, /type NearbyAmenityCategory = Exclude<NearbyCategory, "Road access">/);
   assert.match(route, /function buildContextQuery/);
   assert.match(route, /place.*city.*town/);
@@ -699,7 +699,7 @@ test("parcel location access prioritizes roads and useful nearby destinations", 
   assert.match(route, /routeStatus: "straight-line"/);
   assert.match(route, /Road access is the straight-line distance/);
   assert.match(route, /slice\(0, 2\)/);
-  assert.match(route, /nearest mapped main road and up to five nearby destinations/);
+  assert.match(route, /nearest mapped main road and up to six nearby destinations/);
   assert.match(experience, /fuel stations, schools, major developments/);
   assert.match(experience, /straight-line/);
   assert.match(experience, /Distance unavailable/);
