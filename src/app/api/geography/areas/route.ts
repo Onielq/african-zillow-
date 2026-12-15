@@ -870,6 +870,7 @@ async function queryParcelFeaturesByIds(
   }
 
   const results: UpstreamFeature[][] = new Array(batches.length);
+  let failedBatchCount = 0;
   let nextBatch = 0;
   const workerCount = Math.min(4, batches.length);
   const workers = Array.from({ length: workerCount }, async () => {
@@ -890,6 +891,7 @@ async function queryParcelFeaturesByIds(
           batch.join(",")
         );
       } catch (error) {
+        failedBatchCount += 1;
         console.warn("Parcel object-ID batch failed for " + provider.id + ".", error);
         results[index] = [];
       }
@@ -900,7 +902,7 @@ async function queryParcelFeaturesByIds(
   const uniqueFeatures = uniqueUpiFeatures(results.flat());
   const boundedFeatures = uniqueFeatures.slice(0, budget.remaining);
   budget.remaining = Math.max(0, budget.remaining - boundedFeatures.length);
-  return { features: boundedFeatures, failed: boundedFeatures.length === 0 };
+  return { features: boundedFeatures, failed: failedBatchCount > 0 };
 }
 
 async function queryParcelChildren(
@@ -1042,7 +1044,9 @@ async function fetchVercelParcelFallback(
   bounds: Bounds,
   sourceFilter: "kigali" | "bugesera" | undefined,
   unavailableProviders: string[],
-  allowFallback: boolean
+  allowFallback: boolean,
+  pageOffset = 0,
+  pageSize = 1200
 ): Promise<ParcelFallbackOutcome> {
   // Cloudflare's Worker runtime can fail to reach the public ArcGIS endpoints
   // even when the same query succeeds in Vercel's runtime. Use Vercel only as
@@ -1064,6 +1068,8 @@ async function fetchVercelParcelFallback(
   url.searchParams.set("level", "parcel");
   if (sourceFilter) url.searchParams.set("source", sourceFilter);
   url.searchParams.set("bbox", bounds.join(","));
+  url.searchParams.set("offset", String(pageOffset));
+  url.searchParams.set("limit", String(pageSize));
 
   const controller = new AbortController();
   let timeoutHandle: ReturnType<typeof setTimeout> | null = null;
@@ -1076,7 +1082,7 @@ async function fetchVercelParcelFallback(
     if (!response.ok) {
       throw new Error("Vercel parcel fallback returned HTTP " + response.status);
     }
-    return await response.json() as unknown;
+    return { payload: await response.json() as unknown, headers: response.headers };
   })();
   const timeoutPromise = new Promise<never>((_resolve, reject) => {
     timeoutHandle = setTimeout(() => {
@@ -1086,8 +1092,10 @@ async function fetchVercelParcelFallback(
   });
 
   let payload: unknown;
+  let fallbackResult: { payload: unknown; headers: Headers } | null = null;
   try {
-    payload = await Promise.race([fallbackPromise, timeoutPromise]);
+    fallbackResult = await Promise.race([fallbackPromise, timeoutPromise]);
+    payload = fallbackResult.payload;
   } catch (error) {
     console.error("Vercel parcel fallback failed.", error);
     const message = error instanceof Error ? error.message : String(error);
@@ -1140,6 +1148,9 @@ async function fetchVercelParcelFallback(
     response: NextResponse.json(collection, {
       headers: {
         "Cache-Control": "public, max-age=0, s-maxage=180, stale-while-revalidate=900",
+        "X-Parcel-Total-Features": fallbackResult?.headers.get("x-parcel-total-features") ?? "",
+        "X-Parcel-Next-Offset": fallbackResult?.headers.get("x-parcel-next-offset") ?? "",
+        "X-Parcel-Has-More": fallbackResult?.headers.get("x-parcel-has-more") ?? "false",
         "X-Data-Source": "City of Kigali Master Plan parcels; National Land Authority LAIS Bugesera_Parcels",
         "X-Parcel-Coverage": "Cadastral parcel polygons queried for this viewport by the Vercel parcel API",
         "X-Parcel-Fallback-Source": "Vercel production parcel API",
@@ -1156,7 +1167,9 @@ async function fetchVercelParcelFallback(
 async function getParcels(
   bounds: Bounds,
   sourceFilter: "kigali" | "bugesera" | undefined,
-  allowVercelFallback: boolean
+  allowVercelFallback: boolean,
+  pageOffset: number,
+  pageSize: number
 ): Promise<NextResponse> {
   // These providers publish individual parcel polygons. Do not replace a
   // missing cadastral polygon with a road edge, image trace, or zoning polygon.
@@ -1190,32 +1203,57 @@ async function getParcels(
   // Start the server-to-server fallback in parallel with the cadastral source.
   // Waiting for the Vercel fallback and then starting GIS queries serially added
   // two separate timeout windows and left Bugesera with no outlines at close zoom.
+  // Return a bounded page of full parcel geometries. The map client follows
+  // the next-offset header so dense viewports are not silently truncated.
   const fastFallbackPromise = allowVercelFallback
-    ? fetchVercelParcelFallback(bounds, sourceFilter, [], true)
+    ? fetchVercelParcelFallback(bounds, sourceFilter, [], true, pageOffset, pageSize)
     : Promise.resolve<ParcelFallbackOutcome | null>(null);
 
-  const parcelBudget = { remaining: 1600 };
-  const results = [];
+  const parcelBudget = { remaining: pageSize };
+  const results: Array<{ provider: ParcelProvider; upstreamFeatures: UpstreamFeature[]; failed: boolean }> = [];
+  const failedProviders: string[] = [];
+  let totalFeatureCount = 0;
+  let offsetWithinProviders = pageOffset;
+  let nextOffset = pageOffset;
+
   for (const provider of providers) {
+    try {
+      const objectIds = await queryParcelObjectIds(provider, bounds);
+      totalFeatureCount += objectIds.length;
+      if (offsetWithinProviders >= objectIds.length) {
+        offsetWithinProviders -= objectIds.length;
+        continue;
+      }
+      const pageIds = objectIds.slice(offsetWithinProviders, offsetWithinProviders + parcelBudget.remaining);
+      offsetWithinProviders = 0;
+      if (pageIds.length === 0) continue;
+      const result = await queryParcelFeaturesByIds(provider, bounds, pageIds, parcelBudget);
+      results.push({ provider, upstreamFeatures: result.features, failed: result.failed });
+      nextOffset += pageIds.length;
+      if (result.failed) failedProviders.push(provider.id);
+    } catch (error) {
+      console.warn("Parcel object-ID page failed for " + provider.id + ".", error);
+      failedProviders.push(provider.id);
+      if (pageOffset === 0 && providers.length === 1) {
+        const fallbackBudget = { remaining: pageSize };
+        const fallbackPage = await queryParcelBounds(provider, bounds, 0, fallbackBudget);
+        results.push({ provider, upstreamFeatures: fallbackPage.features, failed: fallbackPage.failed });
+        totalFeatureCount = fallbackPage.features.length;
+        nextOffset = pageOffset + fallbackPage.features.length;
+      }
+    }
     if (parcelBudget.remaining <= 0) break;
-    const result = await queryParcelBounds(provider, bounds, 0, parcelBudget);
-    results.push({ provider, upstreamFeatures: result.features, failed: result.failed });
   }
 
-  if (results.every((result) => result.failed)) {
-    const unavailableProviders = results.map((result) => result.provider.id);
+  if (failedProviders.length > 0) {
     const fallback = await fastFallbackPromise ?? await fetchVercelParcelFallback(
-      bounds,
-      sourceFilter,
-      unavailableProviders,
-      allowVercelFallback
+      bounds, sourceFilter, failedProviders, allowVercelFallback, pageOffset, pageSize
     );
     if (fallback.response) return fallback.response;
-
     return NextResponse.json(
       {
-        error: "The cadastral parcel boundary sources are temporarily unavailable.",
-        unavailableProviders,
+        error: "The cadastral parcel boundary page could not be completed.",
+        unavailableProviders: failedProviders,
         fallbackStatus: fallback.status,
         fallbackReason: fallback.reason ?? null
       },
@@ -1223,7 +1261,7 @@ async function getParcels(
         status: 502,
         headers: {
           "Cache-Control": "no-store",
-          "X-Parcel-Provider-Warning": "Unavailable provider(s): " + unavailableProviders.join(", "),
+          "X-Parcel-Provider-Warning": "Unavailable provider(s): " + failedProviders.join(", "),
           "X-Parcel-Fallback-Status": fallback.status,
           "X-Parcel-Fallback-Reason": fallback.reason ?? "none"
         }
@@ -1318,11 +1356,7 @@ async function getParcels(
     }).filter((feature): feature is NonNullable<typeof feature> => feature !== null)
   );
 
-  const failedProviders = results.filter((result) => result.failed).map((result) => result.provider.id);
-  if (features.length === 0 && fastFallbackPromise) {
-    const fallback = await fastFallbackPromise;
-    if (fallback?.response) return fallback.response;
-  }
+  const hasMore = nextOffset < totalFeatureCount;
   return NextResponse.json(
     { type: "FeatureCollection", features },
     {
@@ -1334,9 +1368,13 @@ async function getParcels(
           ? `Some parcel source(s) unavailable: ${failedProviders.join(", ")}`
           : "Bugesera source reuse terms, completeness, and current survey accuracy still need confirmation",
         "X-Parcel-Record-Fields": "UPI, parcel number, area, wetland overlap, last update, and administrative names where exposed",
-        "X-Parcel-Request-Budget": "1600 full-geometry parcel records maximum per viewport request",
-        "X-Parcel-Request-Budget-Reached": parcelBudget.remaining <= 0 ? "true" : "false",
-        "X-Parcel-ObjectId-Pagination": "deep viewport tiles fetched in concurrent batches of 100"
+        "X-Parcel-Request-Budget": String(pageSize) + " full-geometry parcel records per page",
+        "X-Parcel-Request-Budget-Reached": "false",
+        "X-Parcel-ObjectId-Pagination": "viewport object IDs paged in concurrent batches of 100",
+        "X-Parcel-Returned-Features": String(features.length),
+        "X-Parcel-Total-Features": String(totalFeatureCount),
+        "X-Parcel-Next-Offset": String(nextOffset),
+        "X-Parcel-Has-More": String(hasMore)
       }
     }
   );
@@ -1387,7 +1425,13 @@ export async function GET(request: NextRequest) {
     requestHost.endsWith(".workers.dev");
 
   if (level === "parcel") {
-    return getParcels(bounds, sourceFilter ?? undefined, allowVercelParcelFallback);
+    const rawOffset = Number(request.nextUrl.searchParams.get("offset") ?? "0");
+    const rawLimit = Number(request.nextUrl.searchParams.get("limit") ?? "1200");
+    if (!Number.isSafeInteger(rawOffset) || rawOffset < 0 || rawOffset > 1_000_000 ||
+        !Number.isSafeInteger(rawLimit) || rawLimit < 100 || rawLimit > 1500) {
+      return NextResponse.json({ error: "Parcel offset must be non-negative and limit must be between 100 and 1500." }, { status: 400 });
+    }
+    return getParcels(bounds, sourceFilter ?? undefined, allowVercelParcelFallback, rawOffset, rawLimit);
   }
   return getAdministrativeAreas(level, bounds, sourceFilter ?? undefined);
 }
