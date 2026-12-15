@@ -86,6 +86,7 @@ export type ParcelZoningEntry = {
   condition: string | null;
   prohibited: string | null;
   buffer: string | null;
+  wetlandName?: string | null;
   /** True when a single published source record explicitly lists multiple zone codes together. */
   sourceListsMultipleCodes?: boolean;
 };
