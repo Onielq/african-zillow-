@@ -19,7 +19,8 @@ test("parcel details keep wetland zoning in planning restrictions without a dupl
   assert.match(experience, /parcel-buyer-checks/);
   assert.match(experience, /buyer-check-available/);
   assert.match(experience, /buyer-check-unverified/);
-  assert.doesNotMatch(experience, /Wetland overlay|Weather overlay/);
+  assert.match(experience, /Wetland overlay/);
+  assert.doesNotMatch(experience, /Weather overlay/);
   assert.match(route, /KIGALI_WETLAND_LAYER/);
   assert.match(route, /MapServer\/106/);
   assert.match(route, /wet_name/);
