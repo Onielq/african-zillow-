@@ -64,7 +64,7 @@ test("parcel market panel shows a clearly labelled indicative estimate when loca
   assert.match(experience, /getUnitPriceEstimate\(landPriceRows, selectedArea, true\)/);
   assert.match(experience, /Estimated land value/);
   assert.match(experience, /estimatedParcelValue/);
-  assert.match(experience, /RWF\\/m²/);
+  assert.match(experience, /RWF\/m²/);
   assert.doesNotMatch(experience, /calculateParcelAskingPrice/);
   assert.doesNotMatch(mapView, /calculateParcelAskingPrice/);
   await assert.rejects(readProjectFile("src/lib/parcel-pricing.ts"), { code: "ENOENT" });
