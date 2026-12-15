@@ -90,9 +90,9 @@ function buildQuery(south: number, west: number, north: number, east: number): s
     'nwr["amenity"~"school|university|college|kindergarten|hospital|clinic|doctors|pharmacy|bus_station|bus_stop|fuel"](' + box + ");",
     'nwr["shop"="mall"](' + box + ");",
     'nwr["healthcare"~"hospital|clinic|doctor|pharmacy"](' + box + ");",
-    'nwr["landuse"="construction"](' + box + ");',
-    'nwr["building"="construction"](' + box + ");',
-    'nwr["construction"](' + box + ");',
+    'nwr["landuse"="construction"](' + box + ");",
+    'nwr["building"="construction"](' + box + ");",
+    'nwr["construction"](' + box + ");",
     'node["highway"="bus_stop"](' + box + ");",
     ");", "out center tags;"
   ].join("\n");
