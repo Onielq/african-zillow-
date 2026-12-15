@@ -13,12 +13,17 @@ test("GIS null sentinels are discarded instead of rendered as zoning conditions"
   assert.match(route, /if \(.*\) continue/);
 });
 
-test("parcel details use a compact buyer checklist and no wetland overlay row", async () => {
+test("parcel details keep wetland zoning in planning restrictions without a duplicate overlay row", async () => {
   const experience = await read("src/components/map/MapExperience.tsx");
+  const route = await read("src/app/api/geography/parcel-zoning/route.ts");
   assert.match(experience, /parcel-buyer-checks/);
   assert.match(experience, /buyer-check-available/);
   assert.match(experience, /buyer-check-unverified/);
   assert.doesNotMatch(experience, /Wetland overlay|Weather overlay/);
+  assert.match(route, /KIGALI_WETLAND_LAYER/);
+  assert.match(route, /MapServer\/106/);
+  assert.match(route, /wet_name/);
+  assert.match(route, /planningPayloads\.flatMap/);
   assert.match(experience, /Estimated land value/);
 });
 
