@@ -136,7 +136,10 @@ function normaliseZones(features: ArcGisFeature[]): ParcelZoning[] {
       : [{ code, name: label, condition, prohibited, buffer, wetlandName }];
 
     for (const next of candidates) {
-      const key = normaliseValue(next.code ?? next.name);
+      const baseKey = normaliseValue(next.code ?? next.name);
+      const key = next.wetlandName
+        ? baseKey + "|" + normaliseValue(next.wetlandName)
+        : baseKey;
       const previous = zones.get(key);
       if (!previous) {
         zones.set(key, next);
