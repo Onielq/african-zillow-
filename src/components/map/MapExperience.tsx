@@ -4381,6 +4381,7 @@ export function MapExperience() {
                     {selectedArea.zoning.map((zone, index) => (
                       <article className="parcel-zone-item" key={(zone.code ?? zone.name) + "-" + index}>
                         <strong>{zoningEntryLabel(zone)}</strong>
+                        {zone.wetlandName ? <p><b>Wetland overlay</b> {zone.wetlandName}</p> : null}
                         {zone.condition?.trim() ? <p><b>Conditions</b> {zone.condition}</p> : null}
                         {zone.prohibited?.trim() ? <p><b>Prohibited</b> {zone.prohibited}</p> : null}
                         {zone.buffer?.trim() ? <p><b>Buffer / setback</b> {zone.buffer}</p> : null}
