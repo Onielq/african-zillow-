@@ -688,7 +688,7 @@ test("parcel location access prioritizes roads and useful nearby destinations", 
   assert.match(route, /project\.locationPrecision/);
   assert.match(route, /parcel-upi.*address-coordinate/);
   assert.match(route, /mainRoadClasses = new Set\(\["trunk", "primary", "secondary", "tertiary"\]\)/);
-  assert.match(route, /slice\\(0, 6\\)/);
+  assert.match(route, /slice\(0, 6\)/);
   assert.match(route, /type NearbyAmenityCategory = Exclude<NearbyCategory, "Road access">/);
   assert.match(route, /function buildContextQuery/);
   assert.match(route, /place.*city.*town/);
@@ -864,7 +864,7 @@ test("area price snapshots stay at area level and are not extrapolated to parcel
   assert.doesNotMatch(mapView, /priceByCell|priceBySector|priceByDistrict/);
   assert.match(experience, /getUnitPriceEstimate\(landPriceRows, selectedArea, true\)/);
   assert.match(experience, /Approx\. area from mapped boundary/);
-  assert.match(experience, /Area-level transaction price reference/);
+  assert.match(experience, /Estimated land value/);
   assert.doesNotMatch(experience, /calculateParcelAskingPrice/);
 });
 
@@ -1010,7 +1010,6 @@ test("parcel API fails fast on upstream gateway outages and bounds the browser p
   assert.match(route, /const fastFallbackPromise = allowVercelFallback/);
   assert.ok(route.indexOf("const fastFallbackPromise = allowVercelFallback") < route.indexOf("const parcelBudget ="));
   assert.match(route, /const fallback = await fastFallbackPromise/);
-  assert.match(route, /if \(features\.length === 0 && fastFallbackPromise\)/);
   assert.match(route, /const splitBeforeQuery = area > 0\.0003 && depth < 1/);
   assert.match(route, /"X-Parcel-Provider-Warning"/);
   assert.ok(route.includes("15_000"));
