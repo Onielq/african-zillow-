@@ -7,6 +7,8 @@ import Link from "next/link";
 import {
   CalendarDays,
   BarChart3,
+  Check,
+  CircleHelp,
   Plane,
   ShoppingBag,
   Building,
@@ -38,6 +40,8 @@ import {
   GraduationCap,
   Stethoscope,
   Bus,
+  Fuel,
+  HardHat,
   X,
   type LucideIcon
 } from "lucide-react";
@@ -71,7 +75,6 @@ import {
 } from "@/data/project-directory";
 import {
   DISTRICT_LAND_PRICE_BENCHMARKS,
-  getDistrictLandPriceBenchmark,
   LAND_PRICE_BENCHMARK_SOURCE,
   LAND_PRICE_PRICES_CROSSCHECK_SOURCE
 } from "@/data/land-price-benchmarks";
@@ -577,7 +580,7 @@ type AreaSearchResponse = {
   hasMore?: boolean;
 };
 type ComparisonZoningResponse = { status?: "found" | "not-covered"; zones?: Array<{ code: string | null; name: string }>; error?: string };
-type NearbyAccessCategory = "Road access" | "School" | "University / college" | "Clinic / hospital" | "Bus station / stop" | "Mall" | "Town centre" | "Airport";
+type NearbyAccessCategory = "Road access" | "School" | "University / college" | "Clinic / hospital" | "Fuel station" | "Major development" | "Construction site" | "Bus station / stop" | "Mall" | "Town centre" | "Airport";
 type NearbyAccessItem = {
   id: string;
   category: NearbyAccessCategory;
@@ -600,6 +603,9 @@ const NEARBY_ACCESS_ICONS: Record<NearbyAccessCategory, LucideIcon> = {
   "School": GraduationCap,
   "University / college": GraduationCap,
   "Clinic / hospital": Stethoscope,
+  "Fuel station": Fuel,
+  "Major development": Building2,
+  "Construction site": HardHat,
   "Bus station / stop": Bus,
   "Mall": ShoppingBag,
   "Town centre": Building2,
@@ -2053,12 +2059,18 @@ export function MapExperience() {
   const linkedBuyerListingParcelLink = linkedBuyerListing && selectedBuyerListing
     ? selectedBuyerListing.link
     : null;
-  const linkedListingPriceKind = linkedBuyerListing?.listingType === "rent" ? "asking rent" : "asking price";
   // For a parcel, show only a price that comes from a named source record.
   // Cell/district benchmarks remain context and are never multiplied into a parcel valuation.
   const parcelUnitPriceEstimate = selectedArea?.level === "parcel"
-    ? getUnitPriceEstimate(landPriceRows, selectedArea, false)
+    ? getUnitPriceEstimate(landPriceRows, selectedArea, true)
     : null;
+  const estimatedParcelValue = selectedArea?.level === "parcel" &&
+    parcelUnitPriceEstimate?.pricePerM2 !== null &&
+    parcelUnitPriceEstimate?.pricePerM2 !== undefined &&
+    typeof selectedArea.parcelSizeM2 === "number" &&
+    selectedArea.parcelSizeM2 > 0
+      ? Math.round((parcelUnitPriceEstimate.pricePerM2 * selectedArea.parcelSizeM2) / 10_000) * 10_000
+      : null;
   const hasSourcedParcelPrice = selectedArea?.level === "parcel" &&
     isParcelPriceType(selectedArea.parcelPriceType) &&
     typeof selectedArea.parcelPriceValue === "number" &&
@@ -2078,9 +2090,6 @@ export function MapExperience() {
     : linkedBuyerListing
       ? "Source listing linked"
       : "Parcel-specific price evidence";
-  const selectedDistrictPriceBenchmark = selectedArea
-    ? getDistrictLandPriceBenchmark(selectedArea.district)
-    : null;
 
   useEffect(() => {
     if (
@@ -4394,15 +4403,7 @@ export function MapExperience() {
                 ) : (
                   <p className="parcel-panel-message">Planning data could not be confirmed from the connected source.</p>
                 )}
-                <div className="parcel-constraint-row">
-                  <strong>Wetland overlay</strong>
-                  <span>{typeof selectedArea.wetlandAreaM2 === "number"
-                    ? selectedArea.wetlandAreaM2 > 0
-                      ? new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(selectedArea.wetlandAreaM2) + " m² mapped overlap"
-                      : "No overlap in the connected layer"
-                    : "No overlap data supplied"}</span>
-                </div>
-                <p className="parcel-risk-note">A zoning map is not a building permit. Zoning and wetland overlays are screening layers, not legal clearance. Verify title, encumbrances, easements, road reserves, servitudes, environmental constraints and buildability with the relevant authorities before paying.</p>
+                <p className="parcel-risk-note">A zoning map is not a building permit. Confirm title, encumbrances, easements, road reserves and buildability with the relevant authorities before paying.</p>
                 <a className="parcel-source-link" href="https://www.lands.rw/land-use-and-mapping" rel="noreferrer" target="_blank">National Land Authority: land-use changes and rezoning ↗</a>
                 {selectedArea.zoningSource || typeof selectedArea.lastUpdatedOn === "number" ? (
                   <small className="parcel-source-line">
@@ -4422,7 +4423,7 @@ export function MapExperience() {
                   <span>Nearest mapped</span>
                 </div>
                 {nearbyAccess?.status === "loading" ? (
-                  <p className="parcel-access-message" role="status">Finding nearby roads, schools, universities, hospitals, bus stations, malls, town centres and airports…</p>
+                  <p className="parcel-access-message" role="status">Finding the nearest main road, hospitals, fuel stations, schools, major developments and other nearby places…</p>
                 ) : nearbyAccess?.status === "error" ? (
                   <p className="parcel-access-message" role="status">Could not retrieve nearby access information. This does not mean the parcel has no road access.</p>
                 ) : nearbyAccess?.items.length ? (
@@ -4431,7 +4432,7 @@ export function MapExperience() {
                       <li key={item.id}>
                         {(() => {
                           const CategoryIcon = NEARBY_ACCESS_ICONS[item.category] ?? MapPin;
-                          return <span className="parcel-access-category"><CategoryIcon aria-hidden="true" size={15} /><span>{item.category === "Road access" ? "Nearest mapped road" : item.category}</span></span>;
+                          return <span className="parcel-access-category"><CategoryIcon aria-hidden="true" size={15} /><span>{item.category === "Road access" ? "Nearest main road" : item.category}</span></span>;
                         })()}
                         <strong>{item.name}</strong>
                         <small>
@@ -4440,8 +4441,10 @@ export function MapExperience() {
                               ? "~" + Math.round(item.distanceKm * 1000) + " m from parcel centre · straight-line"
                               : "~" + item.distanceKm.toFixed(1) + " km from parcel centre · straight-line"
                             : item.routeStatus === "routed" && item.distanceKm !== null && item.timeMinutes !== null
-                              ? (item.distanceKm < 1 ? item.distanceKm.toFixed(2) : item.distanceKm.toFixed(1)) + " km by road · about " + Math.max(1, Math.round(item.timeMinutes)) + " min"
-                              : "Road route unavailable"}
+                              ? (item.distanceKm < 1 ? Math.round(item.distanceKm * 1000) + " m" : item.distanceKm.toFixed(1) + " km") + " by road · about " + Math.max(1, Math.round(item.timeMinutes)) + " min"
+                              : item.routeStatus === "straight-line" && item.distanceKm !== null
+                                ? (item.distanceKm < 1 ? Math.round(item.distanceKm * 1000) + " m" : item.distanceKm.toFixed(1) + " km") + " straight-line"
+                                : "Distance unavailable"}
                         </small>
                       </li>
                     ))}
@@ -4450,63 +4453,43 @@ export function MapExperience() {
                   <p className="parcel-access-message" role="status">No nearby places or roads were returned by the connected map source. Coverage may be incomplete; this does not prove that none exist.</p>
                 )}
                 <small className="parcel-access-note">
-                  {nearbyAccess?.note ?? "Distances are estimates. Road proximity is not proof of a driveway or legal access. OpenStreetMap coverage may be incomplete and routes do not include live traffic."}
+                  Road distance does not confirm legal access.
                 </small>
               </section>
-              <section className="parcel-price-evidence" aria-label="Price evidence">
+              <section className="parcel-price-evidence" aria-label="Estimated land value">
                 <div className="parcel-section-heading">
-                  <div>
-                    <span>MARKET EVIDENCE</span>
-                    <strong>What supports the price?</strong>
-                  </div>
-                  <span>{hasSourcedParcelPrice ? "Source supplied" : linkedBuyerListing ? "Listing linked" : "Not enough evidence"}</span>
+                  <strong>Estimated land value</strong>
                 </div>
-                <div className="parcel-price-evidence-grid">
-                  <div>
-                    <span>Area-level transaction price reference</span>
-                    <strong>{parcelUnitPriceEstimate?.pricePerM2 !== null && parcelUnitPriceEstimate?.pricePerM2 !== undefined
-                      ? new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(parcelUnitPriceEstimate.pricePerM2) + " RWF/m²"
-                      : "No area-level benchmark"}</strong>
-                    <small>{parcelUnitPriceEstimate?.explanation ?? "No unique cell-level transaction-price observation is available for this parcel location."}</small>
-                  </div>
-                  <div>
-                    <span>District reference benchmark</span>
-                    <strong>{selectedDistrictPriceBenchmark
-                      ? new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(selectedDistrictPriceBenchmark.averageReferencePricePerM2) + " RWF/m²"
-                      : "Not available"}</strong>
-                    <small>{selectedDistrictPriceBenchmark
-                      ? "Reviewed " + selectedDistrictPriceBenchmark.reviewedOn + ". Source observation date and weighting method are not disclosed."
-                      : "No district reference benchmark is connected for this area."}</small>
-                  </div>
+                <div className="parcel-estimated-value">
+                  <strong>{estimatedParcelValue !== null
+                    ? "~" + new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(estimatedParcelValue) + " RWF"
+                    : "Not enough local data"}</strong>
+                  {estimatedParcelValue !== null && parcelUnitPriceEstimate?.pricePerM2 !== null && parcelUnitPriceEstimate?.pricePerM2 !== undefined && selectedArea.parcelSizeM2 ? (
+                    <small>
+                      {new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(parcelUnitPriceEstimate.pricePerM2)} RWF/m² × {new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(selectedArea.parcelSizeM2)} m²
+                    </small>
+                  ) : (
+                    <small>A local transaction-price reference and mapped parcel area are required.</small>
+                  )}
                 </div>
-                <p className="parcel-price-evidence-warning">
-                  {hasSourcedParcelPrice
-                    ? "The displayed amount comes from the named source above. It is not independently validated as fair market value."
-                    : linkedBuyerListing
-                      ? "A source listing linked below reports " + linkedListingPriceKind + ". It is not a recorded transaction or an independent valuation."
-                      : "No parcel-specific asking price or valuation is connected. A cell or district average is context only; multiplying it by this parcel area would not prove what this land is worth."}
-                </p>
-                <p className="parcel-price-history-note">Dated comparable sales and this parcel transaction/listing history are not connected yet. Price growth cannot be calculated reliably from this snapshot.</p>
-                <a className="parcel-source-link" href={LAND_PRICE_BENCHMARK_SOURCE} target="_blank" rel="noreferrer">Open Rwanda Land Dashboard source ↗</a>
+                <a className="parcel-source-link" href={LAND_PRICE_BENCHMARK_SOURCE} target="_blank" rel="noreferrer">Price data source ↗</a>
               </section>
-              <BuyerListingEvidence
+<BuyerListingEvidence
                 linkedListing={linkedBuyerListing}
                 listingParcelLink={linkedBuyerListingParcelLink}
               />
 
-              <section className="parcel-risk-panel" aria-label="Important checks before buying">
+              <section className="parcel-risk-panel" aria-label="Buyer checks">
                 <div className="parcel-section-heading">
-                  <div>
-                    <span>BUYER CHECKS</span>
-                    <strong>Risks to verify before purchase</strong>
-                  </div>
+                  <strong>Buyer checks</strong>
                 </div>
-                <ul>
-                  <li><strong>Title and encumbrances</strong><span>Not verified by this map. Request an official land-record check.</span></li>
-                  <li><strong>Boundary and area</strong><span>The mapped outline and calculated area are for screening. Verify them against the official cadastral record and a survey before purchase.</span></li>
-                  <li><strong>Legal road access</strong><span>Mapped road proximity does not prove a registered right of way or driveway.</span></li>
-                  <li><strong>Buildability</strong><span>Confirm zoning conditions, buffers, permits and applicable restrictions with the planning authority.</span></li>
-                  <li><strong>Utilities and site conditions</strong><span>Water, power, drainage and ground conditions are not confirmed by this parcel map.</span></li>
+                <ul className="parcel-buyer-checks">
+                  <li>{selectedArea.sourceType === "cadastral-parcel" && Boolean(selectedArea.bounds) ? <Check className="buyer-check-available" aria-label="Mapped" size={16} /> : <CircleHelp className="buyer-check-unverified" aria-label="Not verified" size={16} />}<span>Parcel boundary</span></li>
+                  <li>{selectedArea.zoningStatus === "found" && Boolean(selectedArea.zoning?.length) ? <Check className="buyer-check-available" aria-label="Mapped" size={16} /> : <CircleHelp className="buyer-check-unverified" aria-label="Not verified" size={16} />}<span>Zoning</span></li>
+                  <li>{nearbyAccess?.status === "ready" && nearbyAccess.items.some((item) => item.category === "Road access") ? <Check className="buyer-check-available" aria-label="Mapped" size={16} /> : <CircleHelp className="buyer-check-unverified" aria-label="Not verified" size={16} />}<span>Nearby road</span></li>
+                  <li>{nearbyAccess?.status === "ready" && nearbyAccess.items.some((item) => item.category !== "Road access") ? <Check className="buyer-check-available" aria-label="Mapped" size={16} /> : <CircleHelp className="buyer-check-unverified" aria-label="Not verified" size={16} />}<span>Nearby services</span></li>
+                  <li><CircleHelp className="buyer-check-unverified" aria-label="Not verified" size={16} /><span>Title &amp; encumbrances</span></li>
+                  <li><CircleHelp className="buyer-check-unverified" aria-label="Not verified" size={16} /><span>Water &amp; power</span></li>
                 </ul>
               </section>
               </>

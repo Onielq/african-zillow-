@@ -36,8 +36,11 @@ test("parcel panel is organized around buyer decisions, not internal intelligenc
   assert.match(experience, /selectedMetric=\{effectiveSelectedMetric\}/);
   assert.match(experience, /aria-pressed=\{effectiveSelectedMetric === metric\.id\}/);
   assert.equal((experience.match(/visibleMarketMetrics\.map/g) || []).length, 2);
-  assert.match(experience, /Boundary and area/);
-  assert.match(experience, /Utilities and site conditions/);
+  assert.match(experience, /parcel-buyer-checks/);
+  assert.match(experience, /buyer-check-available/);
+  assert.match(experience, /buyer-check-unverified/);
+  assert.match(experience, /Title &amp; encumbrances/);
+  assert.match(experience, /Water &amp; power/);
   assert.match(experience, /not rental income or cash flow/);
   assert.match(experience, /No verified land lease or rental feed is connected/);
   assert.match(experience, /Active residential units or properties available to buy or rent/);
@@ -54,19 +57,18 @@ test("a project directory match is not presented as proof of regulatory approval
   assert.match(experience, /Project directory match only · registration and approvals are not verified here/);
 });
 
-test("parcel price evidence never turns an area benchmark into a parcel valuation", async () => {
+test("parcel market panel shows a clearly labelled indicative estimate when local price data exists", async () => {
   const experience = await readProjectFile("src/components/map/MapExperience.tsx");
   const mapView = await readProjectFile("src/components/map/MapView.tsx");
 
-  assert.match(experience, /getUnitPriceEstimate\(landPriceRows, selectedArea, false\)/);
+  assert.match(experience, /getUnitPriceEstimate\(landPriceRows, selectedArea, true\)/);
+  assert.match(experience, /Estimated land value/);
+  assert.match(experience, /estimatedParcelValue/);
+  assert.match(experience, /RWF\\/m²/);
   assert.doesNotMatch(experience, /calculateParcelAskingPrice/);
   assert.doesNotMatch(mapView, /calculateParcelAskingPrice/);
   await assert.rejects(readProjectFile("src/lib/parcel-pricing.ts"), { code: "ENOENT" });
-  assert.match(experience, /No parcel-specific price evidence/);
-  assert.match(experience, /Area-level transaction price reference/);
-  assert.match(experience, /District reference benchmark/);
-  assert.match(experience, /Source observation date and weighting method are not disclosed/);
-  assert.match(experience, /multiplying it by this parcel area would not prove/);
+  assert.match(experience, /Not enough local data/);
   assert.match(mapView, /This map metric is an area-level RWF\/m² reference/);
   assert.match(mapView, /Price filters include only source-confirmed asking prices on parcels marked available/);
 });

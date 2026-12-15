@@ -50,7 +50,11 @@ function readText(attributes: Record<string, unknown> | undefined, candidates: s
   const wanted = new Set(candidates.map(normaliseFieldName));
   for (const [key, value] of Object.entries(attributes)) {
     if (!wanted.has(normaliseFieldName(key))) continue;
-    if (typeof value === "string" && value.trim()) return value.trim();
+    if (typeof value === "string" && value.trim()) {
+      const text = value.trim();
+      if (/^(?:null|undefined|<null>|n\/a)$/i.test(text)) continue;
+      return text;
+    }
     if (typeof value === "number" && Number.isFinite(value)) return String(value);
   }
   return null;
