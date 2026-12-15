@@ -9,6 +9,8 @@ const BUGESERA_PARCEL_FEATURE_LAYER =
   "https://services7.arcgis.com/htgaiKX6RV2DDGgK/arcgis/rest/services/Bugesera_Parcels/FeatureServer/0";
 const KIGALI_ZONING_LAYER =
   "https://masterplan.kigalicity.gov.rw/server/rest/services/Masterplan2020/Masterplan2020_22Apr2026/MapServer/117";
+const KIGALI_WETLAND_LAYER =
+  "https://masterplan.kigalicity.gov.rw/server/rest/services/Masterplan2020/Masterplan2020_22Apr2026/MapServer/106";
 const BUGESERA_ZONING_LAYER =
   "https://geodata.rw/server/rest/services/masterplan/Bugesera_DLUP/FeatureServer/0";
 
@@ -34,6 +36,7 @@ type ParcelZoning = {
   condition: string | null;
   prohibited: string | null;
   buffer: string | null;
+  wetlandName?: string | null;
   sourceListsMultipleCodes?: boolean;
 };
 
@@ -115,6 +118,7 @@ function normaliseZones(features: ArcGisFeature[]): ParcelZoning[] {
     const condition = readText(attributes, ["conditiona", "conditional", "condition", "conditions"]);
     const prohibited = readText(attributes, ["prohibited", "prohibited_uses", "prohibitions"]);
     const buffer = readText(attributes, ["buffer_zon", "buff_detai", "buffer_zone", "buffer_detail"]);
+    const wetlandName = readText(attributes, ["wet_name", "wetland_name"]);
     const label = name ?? code ?? "Classification not supplied by source";
     const nameParts = splitSimpleZoneCodes(name);
     const codeParts = splitSimpleZoneCodes(code);
@@ -126,9 +130,10 @@ function normaliseZones(features: ArcGisFeature[]): ParcelZoning[] {
           condition,
           prohibited,
           buffer,
+          wetlandName,
           sourceListsMultipleCodes: true
         }))
-      : [{ code, name: label, condition, prohibited, buffer }];
+      : [{ code, name: label, condition, prohibited, buffer, wetlandName }];
 
     for (const next of candidates) {
       const key = normaliseValue(next.code ?? next.name);
@@ -142,6 +147,7 @@ function normaliseZones(features: ArcGisFeature[]): ParcelZoning[] {
           condition: previous.condition ?? next.condition,
           prohibited: previous.prohibited ?? next.prohibited,
           buffer: previous.buffer ?? next.buffer,
+          wetlandName: previous.wetlandName ?? next.wetlandName,
           sourceListsMultipleCodes: previous.sourceListsMultipleCodes || next.sourceListsMultipleCodes
         });
       }
@@ -170,7 +176,7 @@ export async function GET(request: NextRequest) {
   const zoningLayer = isBugesera ? BUGESERA_ZONING_LAYER : KIGALI_ZONING_LAYER;
   const source = isBugesera
     ? "National Land Authority / Geodata Rwanda · Bugesera District Land Use Plan zoning layer"
-    : "City of Kigali · Master Plan Proposed Zoning Plan (MapServer layer 117, 22 April 2026 service)";
+    : "City of Kigali · Master Plan Proposed Zoning Plan (layer 117) and Wetlands Master Plan (layer 106)";
 
   try {
     // Resolve the original cadastral geometry by UPI. Do not approximate the
@@ -209,8 +215,14 @@ export async function GET(request: NextRequest) {
       resultRecordCount: "2000",
       f: "json"
     });
-    const zoningPayload = await queryArcGis(zoningLayer, zoningParams, "POST");
-    const zones = normaliseZones(zoningPayload.features ?? []);
+    const zoningRequests = [queryArcGis(zoningLayer, zoningParams, "POST")];
+    if (!isBugesera) {
+      // Wetlands are a separate official planning layer. Query it independently
+      // so wetland designations are not lost when the general zoning layer differs.
+      zoningRequests.push(queryArcGis(KIGALI_WETLAND_LAYER, zoningParams, "POST"));
+    }
+    const planningPayloads = await Promise.all(zoningRequests);
+    const zones = normaliseZones(planningPayloads.flatMap((payload) => payload.features ?? []));
 
     return NextResponse.json({
       status: zones.length > 0 ? "found" : "not-covered",
