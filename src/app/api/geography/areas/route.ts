@@ -901,7 +901,7 @@ async function queryParcelFeaturesByIds(
 
   const uniqueFeatures = uniqueUpiFeatures(results.flat());
   const boundedFeatures = uniqueFeatures.slice(0, budget.remaining);
-  budget.remaining = Math.max(0, budget.remaining - boundedFeatures.length);
+  budget.remaining = Math.max(0, budget.remaining - selectedIds.length);
   return { features: boundedFeatures, failed: failedBatchCount > 0 };
 }
 
