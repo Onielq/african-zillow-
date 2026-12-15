@@ -30,9 +30,24 @@ type ValhallaLocateResponse = Array<{
     edge?: { classification?: { classification?: string } };
   }>;
 }>;
+type ArcGisPointResponse = {
+  features?: Array<{ attributes?: Record<string, unknown>; geometry?: { x?: number; y?: number } }>;
+  error?: { message?: string };
+};
+type ArcGisRoadResponse = {
+  features?: Array<{ attributes?: Record<string, unknown>; geometry?: { paths?: Array<Array<[number, number]>> } }>;
+  error?: { message?: string };
+};
 
 const RWANDA = { west: 28.7, east: 31.05, south: -2.95, north: -1.0 };
 const OVERPASS_ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+const NEARBY_ARCGIS = {
+  roads: "https://services2.arcgis.com/y20RuA5nmE8htWdM/ArcGIS/rest/services/Major_Roads/FeatureServer/0",
+  pois: "https://services2.arcgis.com/y20RuA5nmE8htWdM/ArcGIS/rest/services/POIs/FeatureServer/0",
+  fuel: "https://services2.arcgis.com/y20RuA5nmE8htWdM/ArcGIS/rest/services/Petrol_Stations/FeatureServer/0",
+  bus: "https://services2.arcgis.com/y20RuA5nmE8htWdM/ArcGIS/rest/services/Bus_Stations__Stops/FeatureServer/0",
+  health: "https://services2.arcgis.com/y20RuA5nmE8htWdM/ArcGIS/rest/services/Health_Facilities_VlgJoin/FeatureServer/3"
+};
 const VALHALLA_BASE_RAW = process.env.VALHALLA_ROUTING_URL?.trim() || "https://valhalla1.openstreetmap.de";
 const VALHALLA_BASE = VALHALLA_BASE_RAW.endsWith("/") ? VALHALLA_BASE_RAW.slice(0, -1) : VALHALLA_BASE_RAW;
 const CACHE_MS = 5 * 60 * 1000;
@@ -83,21 +98,6 @@ function categoryName(category: NearbyAmenityCategory): string {
   }
 }
 
-function buildQuery(south: number, west: number, north: number, east: number): string {
-  const box = [south, west, north, east].map((value) => value.toFixed(6)).join(",");
-  return [
-    "[out:json][timeout:8];", "(",
-    'nwr["amenity"~"school|university|college|kindergarten|hospital|clinic|doctors|pharmacy|bus_station|bus_stop|fuel"](' + box + ");",
-    'nwr["shop"="mall"](' + box + ");",
-    'nwr["healthcare"~"hospital|clinic|doctor|pharmacy"](' + box + ");",
-    'nwr["landuse"="construction"](' + box + ");",
-    'nwr["building"="construction"](' + box + ");",
-    'nwr["construction"](' + box + ");",
-    'node["highway"="bus_stop"](' + box + ");",
-    ");", "out center tags;"
-  ].join("\n");
-}
-
 function buildContextQuery(south: number, west: number, north: number, east: number): string {
   const box = [south, west, north, east].map((value) => value.toFixed(6)).join(",");
   return [
@@ -121,7 +121,7 @@ async function getOsmElements(query: string): Promise<OsmElement[]> {
           "User-Agent": "Rwanda Land Intelligence nearby-access"
         },
         body: new URLSearchParams({ data: query }).toString(),
-        signal: AbortSignal.timeout(8500)
+        signal: AbortSignal.timeout(2500)
       });
       if (!response.ok) throw new Error("Overpass returned HTTP " + response.status);
       const payload = await response.json() as OsmResponse;
@@ -164,7 +164,7 @@ async function getRoadRoute(origin: { lat: number; lon: number }, destination: C
       routeStatus: "routed"
     };
   } catch {
-    // Do not substitute straight-line proximity for a failed road route.
+    // Label straight-line distance clearly when a road route is unavailable.
     return {
       id: destination.id,
       category: destination.category,
@@ -173,6 +173,110 @@ async function getRoadRoute(origin: { lat: number; lon: number }, destination: C
       timeMinutes: null,
       routeStatus: "straight-line"
     };
+  }
+}
+
+async function getArcGisPointCandidates(
+  serviceUrl: string,
+  source: string,
+  lat: number,
+  lon: number,
+  radiusDegrees: number,
+  where: string,
+  outFields: string,
+  categoryFor: (attributes: Record<string, unknown>) => NearbyAmenityCategory | null,
+  nameFor: (attributes: Record<string, unknown>) => string
+): Promise<Candidate[]> {
+  const south = Math.max(RWANDA.south, lat - radiusDegrees);
+  const west = Math.max(RWANDA.west, lon - radiusDegrees);
+  const north = Math.min(RWANDA.north, lat + radiusDegrees);
+  const east = Math.min(RWANDA.east, lon + radiusDegrees);
+  const params = new URLSearchParams({
+    where, geometry: [west, south, east, north].join(","),
+    geometryType: "esriGeometryEnvelope", inSR: "4326",
+    spatialRel: "esriSpatialRelIntersects", outFields,
+    returnGeometry: "true", outSR: "4326", resultRecordCount: "2000", f: "json"
+  });
+  const response = await fetch(serviceUrl + "/query?" + params.toString(), {
+    headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(9000)
+  });
+  if (!response.ok) throw new Error(source + " returned HTTP " + response.status);
+  const payload = await response.json() as ArcGisPointResponse;
+  if (payload.error) throw new Error(payload.error.message ?? source + " query failed");
+  return (payload.features ?? []).flatMap((feature, index) => {
+    const attributes = feature.attributes ?? {};
+    const pointLat = feature.geometry?.y, pointLon = feature.geometry?.x;
+    if (typeof pointLat !== "number" || !Number.isFinite(pointLat) ||
+        typeof pointLon !== "number" || !Number.isFinite(pointLon)) return [];
+    const category = categoryFor(attributes);
+    if (!category) return [];
+    const straightKm = haversineKm(lat, lon, pointLat, pointLon);
+    if (straightKm > 15) return [];
+    const name = nameFor(attributes).trim() || categoryName(category);
+    const objectId = attributes.OBJECTID ?? attributes.objectid ?? attributes.FID ?? index;
+    return [{ id: source + "-" + String(objectId), name, category, lat: pointLat, lon: pointLon, straightKm }];
+  });
+}
+
+function classifyRwandaPoi(attributes: Record<string, unknown>): NearbyAmenityCategory | null {
+  const featureClass = String(attributes.fclass ?? "").toLowerCase();
+  if (["hospital", "clinic"].includes(featureClass)) return "Clinic / hospital";
+  if (featureClass === "school") return "School";
+  if (["university", "college"].includes(featureClass)) return "University / college";
+  if (["mall", "marketplace"].includes(featureClass)) return "Mall";
+  if (featureClass === "airport") return "Airport";
+  return null;
+}
+
+function distanceToRoadPolylineKm(lat: number, lon: number, paths: Array<Array<[number, number]>> | undefined): number {
+  if (!paths?.length) return Number.POSITIVE_INFINITY;
+  const xScale = 111.32 * Math.cos(lat * Math.PI / 180), yScale = 111.32;
+  let nearest = Number.POSITIVE_INFINITY;
+  for (const path of paths) for (let index = 1; index < path.length; index += 1) {
+    const [aLon, aLat] = path[index - 1], [bLon, bLat] = path[index];
+    const ax = (aLon - lon) * xScale, ay = (aLat - lat) * yScale;
+    const bx = (bLon - lon) * xScale, by = (bLat - lat) * yScale;
+    const dx = bx - ax, dy = by - ay, denominator = dx * dx + dy * dy;
+    const t = denominator > 0 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / denominator)) : 0;
+    nearest = Math.min(nearest, Math.hypot(ax + t * dx, ay + t * dy));
+  }
+  return nearest;
+}
+
+async function getNearestArcGisMainRoad(lat: number, lon: number): Promise<RouteResult | null> {
+  try {
+    const params = new URLSearchParams({
+      where: "fclass IN ('trunk','primary','secondary','tertiary')",
+      geometry: lon + "," + lat, geometryType: "esriGeometryPoint", inSR: "4326",
+      distance: "5000", units: "esriSRUnit_Meter", spatialRel: "esriSpatialRelIntersects",
+      outFields: "OBJECTID,name,ref,fclass,Type", returnGeometry: "true",
+      outSR: "4326", resultRecordCount: "200", f: "json"
+    });
+    const response = await fetch(NEARBY_ARCGIS.roads + "/query?" + params.toString(), {
+      headers: { Accept: "application/json" }, signal: AbortSignal.timeout(9000)
+    });
+    if (!response.ok) throw new Error("Rwanda GIS major roads returned HTTP " + response.status);
+    const payload = await response.json() as ArcGisRoadResponse;
+    if (payload.error) throw new Error(payload.error.message ?? "Major roads query failed");
+    const nearest = (payload.features ?? []).map((feature) => {
+      const attributes = feature.attributes ?? {};
+      const distanceKm = distanceToRoadPolylineKm(lat, lon, feature.geometry?.paths);
+      const name = String(attributes.name ?? "").trim() || String(attributes.ref ?? "").trim() ||
+        String(attributes.Type ?? attributes.fclass ?? "Main").trim() + " road";
+      return { attributes, distanceKm, name };
+    }).filter((road) => Number.isFinite(road.distanceKm) && road.distanceKm <= 5)
+      .sort((a, b) => a.distanceKm - b.distanceKm)[0];
+    if (!nearest) return null;
+    return {
+      id: "rwanda-gis-road-" + String(nearest.attributes.OBJECTID ?? nearest.name),
+      category: "Road access", name: nearest.name,
+      distanceKm: Math.round(nearest.distanceKm * 1000) / 1000,
+      timeMinutes: null, routeStatus: "straight-line"
+    };
+  } catch (error) {
+    console.warn("Rwanda GIS main-road lookup unavailable.", error);
+    return null;
   }
 }
 
