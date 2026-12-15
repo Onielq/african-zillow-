@@ -316,13 +316,6 @@ async function getNearestMainRoad(lat: number, lon: number): Promise<RouteResult
 }
 
 async function calculateNearbyRoutes(lat: number, lon: number): Promise<{ items: RouteResult[]; note: string }> {
-  const radius = 0.05;
-  const query = buildQuery(
-    Math.max(RWANDA.south, lat - radius),
-    Math.max(RWANDA.west, lon - radius),
-    Math.min(RWANDA.north, lat + radius),
-    Math.min(RWANDA.east, lon + radius)
-  );
   const contextRadius = 0.25;
   const contextQuery = buildContextQuery(
     Math.max(RWANDA.south, lat - contextRadius),
@@ -330,17 +323,45 @@ async function calculateNearbyRoutes(lat: number, lon: number): Promise<{ items:
     Math.min(RWANDA.north, lat + contextRadius),
     Math.min(RWANDA.east, lon + contextRadius)
   );
-  const [elements, contextElements, nearestRoad] = await Promise.all([
-    getOsmElements(query).catch((error) => {
-      console.warn("Nearby facility lookup unavailable; using precise project records and road graph.", error);
-      return [] as OsmElement[];
-    }),
+  const nearbyRadius = 0.12;
+  const [contextElements, valhallaRoad, arcGisRoad, poiCandidates, fuelCandidates, busCandidates, healthCandidates] = await Promise.all([
     getOsmElements(contextQuery).catch((error) => {
       console.warn("Town and airport context unavailable for nearby-access lookup.", error);
       return [] as OsmElement[];
     }),
-    getNearestMainRoad(lat, lon)
+    getNearestMainRoad(lat, lon),
+    getNearestArcGisMainRoad(lat, lon),
+    getArcGisPointCandidates(
+      NEARBY_ARCGIS.pois, "rwanda-poi", lat, lon, nearbyRadius,
+      "fclass IN ('mall','marketplace','school','university','college','hospital','clinic','airport')",
+      "OBJECTID,name,fclass", classifyRwandaPoi,
+      (attributes) => String(attributes.name ?? "")
+    ).catch((error) => { console.warn("Rwanda GIS POI lookup unavailable.", error); return [] as Candidate[]; }),
+    getArcGisPointCandidates(
+      NEARBY_ARCGIS.fuel, "rwanda-fuel", lat, lon, nearbyRadius,
+      "fclass = 'fuel'", "OBJECTID,name,fclass",
+      () => "Fuel station", (attributes) => String(attributes.name ?? "")
+    ).catch((error) => { console.warn("Rwanda GIS fuel lookup unavailable.", error); return [] as Candidate[]; }),
+    getArcGisPointCandidates(
+      NEARBY_ARCGIS.bus, "rwanda-bus", lat, lon, nearbyRadius,
+      "fclass IN ('bus_station','bus_stop')", "OBJECTID,name,fclass",
+      () => "Bus station / stop", (attributes) => String(attributes.name ?? "")
+    ).catch((error) => { console.warn("Rwanda GIS bus lookup unavailable.", error); return [] as Candidate[]; }),
+    getArcGisPointCandidates(
+      NEARBY_ARCGIS.health, "rwanda-health", lat, lon, nearbyRadius,
+      "1=1", "OBJECTID,Facility_Name,Type,District_name,sector,cell",
+      () => "Clinic / hospital",
+      (attributes) => {
+        const facility = String(attributes.Facility_Name ?? "").trim();
+        const type = String(attributes.Type ?? "").trim();
+        return facility && type ? facility + " · " + type : facility;
+      }
+    ).catch((error) => { console.warn("Rwanda GIS health lookup unavailable.", error); return [] as Candidate[]; })
   ]);
+  const arcGisCandidates = [...poiCandidates, ...fuelCandidates, ...busCandidates, ...healthCandidates];
+  const nearestRoad = [valhallaRoad, arcGisRoad]
+    .filter((road): road is RouteResult => Boolean(road))
+    .sort((a, b) => (a.distanceKm ?? Number.POSITIVE_INFINITY) - (b.distanceKm ?? Number.POSITIVE_INFINITY))[0] ?? null;
 
   const unique = new Map<string, Candidate>();
   for (const project of RWANDA_PROJECT_RECORDS) {
@@ -363,7 +384,7 @@ async function calculateNearbyRoutes(lat: number, lon: number): Promise<{ items:
     });
   }
 
-  for (const element of [...elements, ...contextElements]) {
+  for (const element of contextElements) {
     const tags = element.tags ?? {};
     const category = classify(tags);
     if (!category) continue;
@@ -378,6 +399,15 @@ async function calculateNearbyRoutes(lat: number, lon: number): Promise<{ items:
       id, name: tags.name?.trim() || tags["name:en"]?.trim() || categoryName(category),
       category, lat: pointLat, lon: pointLon, straightKm
     });
+  }
+
+  for (const candidate of arcGisCandidates) {
+    const duplicate = Array.from(unique.values()).some((existing) =>
+      existing.category === candidate.category &&
+      existing.name.trim().toLowerCase() === candidate.name.trim().toLowerCase() &&
+      haversineKm(existing.lat, existing.lon, candidate.lat, candidate.lon) < 0.08
+    );
+    if (!duplicate) unique.set(candidate.id, candidate);
   }
 
   // Fetch road-route estimates for the nearest mapped facility in each category.
@@ -401,16 +431,23 @@ async function calculateNearbyRoutes(lat: number, lon: number): Promise<{ items:
       .sort((a, b) => (a.route.distanceKm ?? Number.POSITIVE_INFINITY) - (b.route.distanceKm ?? Number.POSITIVE_INFINITY));
     return routed[0]?.route ?? routes[0]?.route ?? null;
   }));
-  const routedItems = nearestByRoad
-    .filter((item): item is RouteResult => Boolean(item))
-    .sort((a, b) => (a.distanceKm ?? Number.POSITIVE_INFINITY) - (b.distanceKm ?? Number.POSITIVE_INFINITY))
-    .slice(0, 5);
+  const routedCandidates = nearestByRoad.filter((item): item is RouteResult => Boolean(item));
+  const essentialCategories: NearbyCategory[] = ["Clinic / hospital", "Fuel station", "Major development"];
+  const essentialItems = essentialCategories
+    .map((category) => routedCandidates.find((item) => item.category === category))
+    .filter((item): item is RouteResult => Boolean(item));
+  const remainingItems = routedCandidates
+    .filter((item) => !essentialCategories.includes(item.category))
+    .sort((a, b) => (a.distanceKm ?? Number.POSITIVE_INFINITY) - (b.distanceKm ?? Number.POSITIVE_INFINITY));
+  const routedItems = [...essentialItems, ...remainingItems]
+    .slice(0, 6)
+    .sort((a, b) => (a.distanceKm ?? Number.POSITIVE_INFINITY) - (b.distanceKm ?? Number.POSITIVE_INFINITY));
   const items: RouteResult[] = [
     ...(nearestRoad ? [nearestRoad] : []),
     ...routedItems
   ];
   const noteParts = [
-    "Shows the nearest mapped main road and up to five nearby destinations. Road routes are estimates and do not include live traffic.",
+    "Shows the nearest mapped main road and up to six nearby destinations. Distances use road routes where available; otherwise they are straight-line. No live traffic.",
     "Road access is the straight-line distance from the parcel centre to the nearest mapped main road. It does not prove a driveway, public right-of-way or legal access.",
     "Fuel stations and nearby developments are included only where mapped or where the project register has precise coordinates. OpenStreetMap coverage may be incomplete or outdated."
   ];
