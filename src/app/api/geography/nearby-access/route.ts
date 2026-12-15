@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { RWANDA_PROJECT_RECORDS } from "@/data/project-directory";
 
 export const runtime = "nodejs";
 export const revalidate = 60;
@@ -13,7 +14,7 @@ type OsmElement = {
   tags?: Record<string, string | undefined>;
 };
 type OsmResponse = { elements?: OsmElement[]; remark?: string };
-type NearbyCategory = "Road access" | "School" | "University / college" | "Clinic / hospital" | "Bus station / stop" | "Mall" | "Town centre" | "Airport";
+type NearbyCategory = "Road access" | "School" | "University / college" | "Clinic / hospital" | "Fuel station" | "Major development" | "Construction site" | "Bus station / stop" | "Mall" | "Town centre" | "Airport";
 type NearbyAmenityCategory = Exclude<NearbyCategory, "Road access">;
 type Candidate = { id: string; name: string; category: NearbyAmenityCategory; lat: number; lon: number; straightKm: number };
 type RouteResult = { id: string; category: NearbyCategory; name: string; distanceKm: number | null; timeMinutes: number | null; routeStatus: "routed" | "straight-line" | "unavailable" };
@@ -22,6 +23,13 @@ type ValhallaResponse = {
   error?: string;
   error_code?: number;
 };
+type ValhallaLocateResponse = Array<{
+  edges?: Array<{
+    distance?: number;
+    edge_info?: { way_id?: number; names?: string[] };
+    edge?: { classification?: { classification?: string } };
+  }>;
+}>;
 
 const RWANDA = { west: 28.7, east: 31.05, south: -2.95, north: -1.0 };
 const OVERPASS_ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
@@ -47,6 +55,8 @@ function classify(tags: Record<string, string | undefined>): NearbyAmenityCatego
   const aeroway = (tags.aeroway ?? "").toLowerCase();
   const shop = (tags.shop ?? "").toLowerCase();
 
+  if (tags.landuse === "construction" || tags.building === "construction" || tags.construction) return "Construction site";
+  if (amenity === "fuel") return "Fuel station";
   if (["school", "kindergarten"].includes(amenity)) return "School";
   if (["university", "college"].includes(amenity)) return "University / college";
   if (["hospital", "clinic", "doctors", "pharmacy"].includes(amenity) ||
@@ -63,6 +73,9 @@ function categoryName(category: NearbyAmenityCategory): string {
     case "School": return "Unnamed school";
     case "University / college": return "Unnamed university or college";
     case "Clinic / hospital": return "Unnamed medical facility";
+    case "Fuel station": return "Unnamed fuel station";
+    case "Major development": return "Major development";
+    case "Construction site": return "Construction site";
     case "Bus station / stop": return "Unnamed bus station or stop";
     case "Mall": return "Unnamed shopping mall";
     case "Town centre": return "Unnamed town centre";
@@ -74,9 +87,12 @@ function buildQuery(south: number, west: number, north: number, east: number): s
   const box = [south, west, north, east].map((value) => value.toFixed(6)).join(",");
   return [
     "[out:json][timeout:8];", "(",
-    'nwr["amenity"~"school|university|college|kindergarten|hospital|clinic|doctors|pharmacy|bus_station|bus_stop"](' + box + ");",
+    'nwr["amenity"~"school|university|college|kindergarten|hospital|clinic|doctors|pharmacy|bus_station|bus_stop|fuel"](' + box + ");",
     'nwr["shop"="mall"](' + box + ");",
     'nwr["healthcare"~"hospital|clinic|doctor|pharmacy"](' + box + ");",
+    'nwr["landuse"="construction"](' + box + ");',
+    'nwr["building"="construction"](' + box + ");',
+    'nwr["construction"](' + box + ");',
     'node["highway"="bus_stop"](' + box + ");",
     ");", "out center tags;"
   ].join("\n");
@@ -91,38 +107,6 @@ function buildContextQuery(south: number, west: number, north: number, east: num
     'nwr["shop"="mall"](' + box + ");",
     ");", "out center tags;"
   ].join("\n");
-}
-
-function buildRoadQuery(south: number, west: number, north: number, east: number): string {
-  const box = [south, west, north, east].map((value) => value.toFixed(6)).join(",");
-  return [
-    "[out:json][timeout:8];",
-    'way["highway"~"^(trunk|primary|secondary|tertiary|unclassified|residential|living_street|service)$"](' + box + ");",
-    "out geom tags;"
-  ].join("\n");
-}
-
-function distanceToRoadSegmentKm(
-  origin: { lat: number; lon: number },
-  a: { lat: number; lon: number },
-  b: { lat: number; lon: number }
-): number {
-  // A local equirectangular projection is accurate enough over this short
-  // distance, and avoids confusing straight-line proximity with a road route.
-  const radians = origin.lat * Math.PI / 180;
-  const metersPerDegreeLatitude = 111_320;
-  const metersPerDegreeLongitude = 111_320 * Math.cos(radians);
-  const ax = (a.lon - origin.lon) * metersPerDegreeLongitude;
-  const ay = (a.lat - origin.lat) * metersPerDegreeLatitude;
-  const bx = (b.lon - origin.lon) * metersPerDegreeLongitude;
-  const by = (b.lat - origin.lat) * metersPerDegreeLatitude;
-  const dx = bx - ax;
-  const dy = by - ay;
-  const lengthSquared = dx * dx + dy * dy;
-  const t = lengthSquared === 0 ? 0 : Math.max(0, Math.min(1, -(ax * dx + ay * dy) / lengthSquared));
-  const nearestX = ax + t * dx;
-  const nearestY = ay + t * dy;
-  return Math.sqrt(nearestX * nearestX + nearestY * nearestY) / 1000;
 }
 
 async function getOsmElements(query: string): Promise<OsmElement[]> {
@@ -185,10 +169,45 @@ async function getRoadRoute(origin: { lat: number; lon: number }, destination: C
       id: destination.id,
       category: destination.category,
       name: destination.name,
-      distanceKm: null,
+      distanceKm: Math.round(destination.straightKm * 100) / 100,
       timeMinutes: null,
-      routeStatus: "unavailable"
+      routeStatus: "straight-line"
     };
+  }
+}
+
+async function getNearestMainRoad(lat: number, lon: number): Promise<RouteResult | null> {
+  try {
+    const response = await fetch(VALHALLA_BASE + "/locate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ locations: [{ lat, lon }], verbose: true }),
+      signal: AbortSignal.timeout(6500)
+    });
+    if (!response.ok) throw new Error("Valhalla locate returned HTTP " + response.status);
+    const payload = await response.json() as ValhallaLocateResponse;
+    const mainRoadClasses = new Set(["trunk", "primary", "secondary", "tertiary"]);
+    const nearest = (payload[0]?.edges ?? [])
+      .filter((edge) =>
+        typeof edge.distance === "number" &&
+        Number.isFinite(edge.distance) &&
+        mainRoadClasses.has(edge.edge?.classification?.classification ?? "")
+      )
+      .sort((a, b) => (a.distance ?? Number.POSITIVE_INFINITY) - (b.distance ?? Number.POSITIVE_INFINITY))[0];
+    if (!nearest || typeof nearest.distance !== "number") return null;
+    const roadClass = nearest.edge?.classification?.classification ?? "main";
+    const roadName = nearest.edge_info?.names?.filter(Boolean).join(" / ");
+    return {
+      id: "valhalla-road-" + String(nearest.edge_info?.way_id ?? roadName ?? roadClass),
+      category: "Road access",
+      name: roadName || roadClass.charAt(0).toUpperCase() + roadClass.slice(1) + " road",
+      distanceKm: Math.round(nearest.distance) / 1000,
+      timeMinutes: null,
+      routeStatus: "straight-line"
+    };
+  } catch (error) {
+    console.warn("Nearest main road lookup unavailable.", error);
+    return null;
   }
 }
 
@@ -200,7 +219,6 @@ async function calculateNearbyRoutes(lat: number, lon: number): Promise<{ items:
     Math.min(RWANDA.north, lat + radius),
     Math.min(RWANDA.east, lon + radius)
   );
-  const roadRadius = 0.035;
   const contextRadius = 0.25;
   const contextQuery = buildContextQuery(
     Math.max(RWANDA.south, lat - contextRadius),
@@ -208,25 +226,39 @@ async function calculateNearbyRoutes(lat: number, lon: number): Promise<{ items:
     Math.min(RWANDA.north, lat + contextRadius),
     Math.min(RWANDA.east, lon + contextRadius)
   );
-  const roadQuery = buildRoadQuery(
-    Math.max(RWANDA.south, lat - roadRadius),
-    Math.max(RWANDA.west, lon - roadRadius),
-    Math.min(RWANDA.north, lat + roadRadius),
-    Math.min(RWANDA.east, lon + roadRadius)
-  );
-  const [elements, contextElements, roadElements] = await Promise.all([
-    getOsmElements(query),
+  const [elements, contextElements, nearestRoad] = await Promise.all([
+    getOsmElements(query).catch((error) => {
+      console.warn("Nearby facility lookup unavailable; using precise project records and road graph.", error);
+      return [] as OsmElement[];
+    }),
     getOsmElements(contextQuery).catch((error) => {
       console.warn("Town and airport context unavailable for nearby-access lookup.", error);
       return [] as OsmElement[];
     }),
-    getOsmElements(roadQuery).catch((error) => {
-      console.warn("Road geometry unavailable for nearby-access lookup.", error);
-      return [] as OsmElement[];
-    })
+    getNearestMainRoad(lat, lon)
   ]);
 
   const unique = new Map<string, Candidate>();
+  for (const project of RWANDA_PROJECT_RECORDS) {
+    if (
+      !["parcel-upi", "address-coordinate"].includes(project.locationPrecision) ||
+      typeof project.latitude !== "number" ||
+      typeof project.longitude !== "number" ||
+      !Number.isFinite(project.latitude) ||
+      !Number.isFinite(project.longitude)
+    ) continue;
+    const straightKm = haversineKm(lat, lon, project.latitude, project.longitude);
+    if (straightKm > 20) continue;
+    unique.set("project-" + project.id, {
+      id: "project-" + project.id,
+      name: project.name,
+      category: "Major development",
+      lat: project.latitude,
+      lon: project.longitude,
+      straightKm
+    });
+  }
+
   for (const element of [...elements, ...contextElements]) {
     const tags = element.tags ?? {};
     const category = classify(tags);
@@ -244,37 +276,11 @@ async function calculateNearbyRoutes(lat: number, lon: number): Promise<{ items:
     });
   }
 
-  // Measure the shortest distance from the parcel-area center to a mapped
-  // public or local road segment. This is straight-line proximity, not a
-  // driving route or a legal driveway-access determination.
-  let nearestRoad: RouteResult | null = null;
-  let nearestRoadDistanceKm = Number.POSITIVE_INFINITY;
-  for (const road of roadElements) {
-    const points = road.geometry ?? [];
-    if (points.length < 2) continue;
-    for (let index = 1; index < points.length; index += 1) {
-      const distanceKm = distanceToRoadSegmentKm({ lat, lon }, points[index - 1], points[index]);
-      if (distanceKm < nearestRoadDistanceKm) {
-        nearestRoadDistanceKm = distanceKm;
-        const tags = road.tags ?? {};
-        const highway = (tags.highway ?? "main").replace(/_/g, " ");
-        nearestRoad = {
-          id: "osm-road-" + road.id,
-          category: "Road access",
-          name: tags.name?.trim() ? tags.name.trim() + " · " + highway : tags["name:en"]?.trim() ? tags["name:en"].trim() + " · " + highway : highway.charAt(0).toUpperCase() + highway.slice(1) + " road",
-          distanceKm: Math.round(distanceKm * 1000) / 1000,
-          timeMinutes: null,
-          routeStatus: "straight-line"
-        };
-      }
-    }
-  }
-
   // Fetch road-route estimates for the nearest mapped facility in each category.
   // Calls are limited to one candidate per category and cached by parcel center.
   const categories: NearbyAmenityCategory[] = [
-    "School", "University / college", "Clinic / hospital", "Bus station / stop",
-    "Mall", "Town centre", "Airport"
+    "Clinic / hospital", "Fuel station", "Major development", "Construction site", "Town centre",
+    "School", "University / college", "Bus station / stop", "Mall", "Airport"
   ];
   const nearestByRoad = await Promise.all(categories.map(async (category) => {
     const candidates = Array.from(unique.values())
@@ -291,17 +297,20 @@ async function calculateNearbyRoutes(lat: number, lon: number): Promise<{ items:
       .sort((a, b) => (a.route.distanceKm ?? Number.POSITIVE_INFINITY) - (b.route.distanceKm ?? Number.POSITIVE_INFINITY));
     return routed[0]?.route ?? routes[0]?.route ?? null;
   }));
-  const routedItems = nearestByRoad.filter((item): item is RouteResult => Boolean(item));
+  const routedItems = nearestByRoad
+    .filter((item): item is RouteResult => Boolean(item))
+    .sort((a, b) => (a.distanceKm ?? Number.POSITIVE_INFINITY) - (b.distanceKm ?? Number.POSITIVE_INFINITY))
+    .slice(0, 5);
   const items: RouteResult[] = [
     ...(nearestRoad ? [nearestRoad] : []),
     ...routedItems
   ];
   const noteParts = [
-    "For each destination category, the two closest mapped candidates are checked and the shorter available road route is shown. Routes do not include live traffic.",
-    "Road access is the straight-line distance from the parcel centre to the nearest mapped road segment. It does not prove a driveway, public right-of-way or legal access.",
-    "OpenStreetMap may have incomplete or outdated facility coverage."
+    "Shows the nearest mapped main road and up to five nearby destinations. Road routes are estimates and do not include live traffic.",
+    "Road access is the straight-line distance from the parcel centre to the nearest mapped main road. It does not prove a driveway, public right-of-way or legal access.",
+    "Fuel stations and nearby developments are included only where mapped or where the project register has precise coordinates. OpenStreetMap coverage may be incomplete or outdated."
   ];
-  if (!nearestRoad) noteParts.push("No nearby mapped road geometry was returned by the map source for this request.");
+  if (!nearestRoad) noteParts.push("The road graph did not return a nearby main-road match for this parcel centre.");
   return { items, note: noteParts.join(" ") };
 }
 
@@ -318,7 +327,7 @@ export async function GET(request: NextRequest) {
   const cacheKey = [lat.toFixed(4), lon.toFixed(4), district].join("|");
   const cached = responseCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) {
-    return NextResponse.json({ status: "ready", items: cached.value.items, source: "Valhalla · OpenStreetMap road graph", note: cached.value.note },
+    return NextResponse.json({ status: "ready", items: cached.value.items, source: "Valhalla road graph · OpenStreetMap · precise project register", note: cached.value.note },
       { headers: { "Cache-Control": "public, max-age=60, s-maxage=300" } });
   }
   if (cached) responseCache.delete(cacheKey);
