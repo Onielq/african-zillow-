@@ -1,0 +1,47 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import test from "node:test";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const read = (path) => readFile(join(root, path), "utf8");
+
+test("GIS null sentinels are discarded instead of rendered as zoning conditions", async () => {
+  const route = await read("src/app/api/geography/parcel-zoning/route.ts");
+  assert.match(route, /null\|undefined\|<null>\|n\\\/a/);
+  assert.match(route, /if \(.*\) continue/);
+});
+
+test("parcel details use a compact buyer checklist and no wetland overlay row", async () => {
+  const experience = await read("src/components/map/MapExperience.tsx");
+  assert.match(experience, /parcel-buyer-checks/);
+  assert.match(experience, /buyer-check-available/);
+  assert.match(experience, /buyer-check-unverified/);
+  assert.doesNotMatch(experience, /Wetland overlay|Weather overlay/);
+  assert.match(experience, /Estimated land value/);
+});
+
+test("nearby access includes main roads, fuel stations and only precise project locations", async () => {
+  const route = await read("src/app/api/geography/nearby-access/route.ts");
+  assert.match(route, /Fuel station/);
+  assert.match(route, /Major development/);
+  assert.match(route, /project\.locationPrecision/);
+  assert.match(route, /parcel-upi.*address-coordinate/);
+  assert.match(route, /mainRoadClasses = new Set\(\["trunk", "primary", "secondary", "tertiary"\]\)/);
+  assert.match(route, /\.slice\(0, 5\)/);
+  assert.match(route, /routeStatus: "straight-line"/);
+});
+
+test("parcel viewport boundaries are paginated without a single-response cap", async () => {
+  const route = await read("src/app/api/geography/areas/route.ts");
+  const mapView = await read("src/components/map/MapView.tsx");
+  assert.match(route, /parcelBudget = \{ remaining: pageSize \}/);
+  assert.match(route, /queryParcelObjectIds/);
+  assert.match(route, /X-Parcel-Next-Offset/);
+  assert.match(route, /X-Parcel-Has-More/);
+  assert.match(mapView, /while \(hasMorePages\)/);
+  assert.match(mapView, /parcel-api-page/);
+  assert.match(mapView, /uniqueParcelFeatures/);
+  assert.match(mapView, /feature\.properties\?\.upi/);
+});
