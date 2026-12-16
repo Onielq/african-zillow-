@@ -102,7 +102,7 @@ export function ParcelBuyAbility({ parcelName, estimatedValue, annualPropertyTax
           <div className={styles.offerEstimate}>
             <span>Indicative offer value</span>
             <strong>{offerValue !== null ? money(offerValue) : "Market estimate unavailable"}</strong>
-            <small>{estimatedValue !== null ? offerLabels[offerStrength] : "A verified parcel value is needed to estimate an offer."}</small>
+            <small>{estimatedValue !== null ? offerLabels[offerStrength] : "A verified parcel value is needed to estimate an offer."}</small>\n            {saved && result ? <small className={styles.budgetFit}>{offerValue !== null && offerValue <= result.maxPrice ? "Within your saved BuyAbility" : "Above your saved BuyAbility"}</small> : null}
           </div>
         </div>
         <div className={styles.offerNote}>
