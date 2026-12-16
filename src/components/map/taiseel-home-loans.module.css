@@ -927,3 +927,18 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+
+.taxToggle select {
+  min-width: 0;
+  max-width: 180px;
+  min-height: 28px;
+  margin-left: auto;
+  padding: 3px 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 10px;
+}
