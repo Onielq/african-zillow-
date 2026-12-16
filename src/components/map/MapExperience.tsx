@@ -1454,8 +1454,19 @@ export function MapExperience() {
   const [directorySearch, setDirectorySearch] = useState("");
   const [debouncedDirectorySearch, setDebouncedDirectorySearch] = useState("");
   const [globalSearch, setGlobalSearch] = useState("");
-  const [recentMapSearches, setRecentMapSearches] = useState<string[]>([]);
-  const [recentMapSearchesReady, setRecentMapSearchesReady] = useState(false);
+  const [recentMapSearches, setRecentMapSearches] = useState<string[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const stored = window.localStorage.getItem("rli.recent-map-searches");
+      if (!stored) return [];
+      const parsed: unknown = JSON.parse(stored);
+      return Array.isArray(parsed)
+        ? parsed.filter((item): item is string => typeof item === "string").slice(0, 6)
+        : [];
+    } catch {
+      return [];
+    }
+  });
   const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
   const [globalSearchResults, setGlobalSearchResults] = useState<GlobalSearchResult[]>([]);
   const [globalSearchStatus, setGlobalSearchStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
@@ -2154,25 +2165,11 @@ export function MapExperience() {
 
   useEffect(() => {
     try {
-      const stored = window.localStorage.getItem("rli.recent-map-searches");
-      if (stored) {
-        const parsed: unknown = JSON.parse(stored);
-        if (Array.isArray(parsed)) setRecentMapSearches(parsed.filter((item): item is string => typeof item === "string").slice(0, 6));
-      }
-    } catch {
-      // Recent searches are optional; map search remains usable without storage.
-    }
-    setRecentMapSearchesReady(true);
-  }, []);
-
-  useEffect(() => {
-    if (!recentMapSearchesReady) return;
-    try {
       window.localStorage.setItem("rli.recent-map-searches", JSON.stringify(recentMapSearches.slice(0, 6)));
     } catch {
       // Storage can be disabled or full; do not block map search.
     }
-  }, [recentMapSearches, recentMapSearchesReady]);
+  }, [recentMapSearches]);
 
   useEffect(() => {
     const requestId = ++globalSearchSequenceRef.current;
