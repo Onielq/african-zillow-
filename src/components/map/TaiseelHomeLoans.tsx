@@ -54,10 +54,10 @@ const PAYMENT_TO_INCOME_GUIDE = 0.4;
 const LAND_TAX_MAX_RWF_PER_SQM = 80;
 
 const OFFER_STRENGTHS = {
-  Strong: { percent: (438000 / 439900) * 100, description: "About 0.4% below the reference price", tone: "strong" },
-  Competitive: { percent: (436000 / 439900) * 100, description: "About 0.9% below the reference price", tone: "medium" },
-  Moderate: { percent: (432000 / 439900) * 100, description: "About 1.8% below the reference price", tone: "medium" },
-  Weak: { percent: (425000 / 439900) * 100, description: "About 3.4% below the reference price", tone: "low" }
+  Strong: { percent: 99.5681, description: "About 0.4% below the reference price", tone: "strong" },
+  Competitive: { percent: 99.1134, description: "About 0.9% below the reference price", tone: "medium" },
+  Moderate: { percent: 98.2041, description: "About 1.8% below the reference price", tone: "medium" },
+  Weak: { percent: 96.6129, description: "About 3.4% below the reference price", tone: "low" }
 } as const;
 
 type OfferStrength = keyof typeof OFFER_STRENGTHS;
