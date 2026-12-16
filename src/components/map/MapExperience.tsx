@@ -565,6 +565,7 @@ type AddressSearchResult = {
   kind: "address";
   name: string;
   displayName: string;
+  district: string;
   latitude: number;
   longitude: number;
   sourceLabel: string;
