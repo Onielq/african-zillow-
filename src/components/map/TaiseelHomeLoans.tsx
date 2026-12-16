@@ -165,7 +165,7 @@ function propertyTaxEstimate({
     monthlyRwf: annual / 12,
     annualRwf: annual,
     label: "Property tax · indicative",
-    note: (rate * 100).toFixed(1) + "% applied to the linked asking price as a proxy for the RRA market-value base of the building and related plot. This is not the final tax assessment. One owner-occupied dwelling may qualify for an exemption; residential buildings of three floors and above have special rates. Confirm the liability with RRA."
+    note: (rate * 100).toFixed(1) + "% applied to the linked asking price as a proxy for the RRA market-value base of the building and related plot. This is not the final tax assessment. One owner-occupied dwelling may qualify for an exemption; residential buildings with exactly three floors are taxed at 0.25%, and those with more than three floors at 0.1%. Confirm the liability with RRA."
   };
 }
 
