@@ -121,7 +121,8 @@ function isLandProperty(propertyType: string | null | undefined) {
   if (/(house|home|apartment|flat|townhouse|villa|building|office|warehouse|retail unit|shop)/i.test(kind)) {
     return !/(vacant|bare|undeveloped)/i.test(kind);
   }
-  if (/(land|plot|lot|vacant|parcel|site)/i.test(kind)) return true;\n  if (/(residential|commercial|industrial)/i.test(kind)) return false;\n  return true;
+  if (/(land|plot|lot|vacant|parcel|site)/i.test(kind)) return true;
+  if (/(residential|commercial|industrial)/i.test(kind)) return false;\n  return true;
 }
 
 function getLandTaxBand(districtName: string, zoningDescription: string) {
