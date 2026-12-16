@@ -565,7 +565,7 @@ export function TaiseelHomeLoans({
             <div className={styles.paymentLine}><span>{tax.label}</span><strong>{formatRwf(tax.monthlyRwf)}</strong></div>
             <div className={styles.paymentLine}><span>Home insurance</span><strong>{formatRwf(insuranceMonthlyRwf)}</strong></div>
             <small className={styles.paymentNote}>
-              "Home insurance is set to RWF 0 in this estimate. Any actual insurer premium is excluded."
+              Home insurance is set to RWF 0 in this estimate. Any actual insurer premium is excluded.
               {!monthlyTaxKnown ? " Property tax is not included in the monthly total." : ""}
             </small>
           </div>
