@@ -190,7 +190,10 @@ export function TaiseelHomeLoans({
     ? null
     : priceReferenceRwf * currentOffer.multiplier;
   const payment = useMemo(() => (profile ? calculate(profile) : null), [profile]);
-  const withinAbility = Boolean(saved && profile && payment && LIST_PRICE <= payment.maxPrice);
+  const withinAbility = Boolean(
+    saved && profile && payment && priceReferenceRwf !== null &&
+    priceReferenceRwf / FX <= payment.maxPrice
+  );
 
   function openForm() {
     const next = profile ?? DEFAULT_PROFILE;
