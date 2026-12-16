@@ -115,12 +115,14 @@ function propertyTaxEstimate({
   propertyType,
   parcelAreaSqm,
   listingPriceRwf,
-  firstHomeExemption
+  firstHomeExemption,
+  residentialFloors
 }: {
   propertyType: string | null | undefined;
   parcelAreaSqm: number | null | undefined;
   listingPriceRwf: number | null;
   firstHomeExemption: boolean;
+  residentialFloors: "1-2" | "3" | "4+";
 }): TaxEstimate {
   const area = typeof parcelAreaSqm === "number" && Number.isFinite(parcelAreaSqm) && parcelAreaSqm > 0
     ? parcelAreaSqm
@@ -159,7 +161,15 @@ function propertyTaxEstimate({
   }
 
   const kind = propertyType?.toLowerCase() ?? "";
-  const rate = /industrial/i.test(kind) ? 0.001 : /commercial|office|retail|warehouse/i.test(kind) ? 0.003 : 0.005;
+  const rate = /industrial|micro enterprise|small business/i.test(kind)
+    ? 0.001
+    : /commercial|office|retail|warehouse/i.test(kind)
+      ? 0.003
+      : residentialFloors === "4+"
+        ? 0.001
+        : residentialFloors === "3"
+          ? 0.0025
+          : 0.005;
   const annual = listingPriceRwf * rate;
   return {
     monthlyRwf: annual / 12,
@@ -199,6 +209,7 @@ export function TaiseelHomeLoans({
   const [showComparison, setShowComparison] = useState(false);
   const [openBreakdown, setOpenBreakdown] = useState<string[]>([]);
   const [firstHomeExemption, setFirstHomeExemption] = useState(false);
+  const [residentialFloors, setResidentialFloors] = useState<"1-2" | "3" | "4+">("1-2");
   const [showMeaning, setShowMeaning] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
 
@@ -220,8 +231,9 @@ export function TaiseelHomeLoans({
     propertyType,
     parcelAreaSqm,
     listingPriceRwf: hasListingPrice ? listingPriceRwf : null,
-    firstHomeExemption
-  }), [propertyType, parcelAreaSqm, listingPriceRwf, hasListingPrice, firstHomeExemption]);
+    firstHomeExemption,
+    residentialFloors
+  }), [propertyType, parcelAreaSqm, listingPriceRwf, hasListingPrice, firstHomeExemption, residentialFloors]);
 
   const effectiveDownPaymentRwf = priceReferenceRwf === null
     ? profile?.downPaymentRwf ?? null
@@ -598,10 +610,22 @@ export function TaiseelHomeLoans({
               Land tax uses the RWF 0–80 per m² annual local-rate band. The displayed amount is the maximum-rate scenario.
             </div>
           ) : supportsFirstHomeExemption ? (
-            <label className={styles.taxToggle}>
-              <input type="checkbox" checked={firstHomeExemption} onChange={(event) => setFirstHomeExemption(event.target.checked)} />
-              <span>Apply first owner-occupied residential-building exemption</span>
-            </label>
+            <>
+              {!firstHomeExemption && (
+                <label className={styles.taxToggle}>
+                  <span>Residential building floors</span>
+                  <select value={residentialFloors} onChange={(event) => setResidentialFloors(event.target.value as "1-2" | "3" | "4+")}>
+                    <option value="1-2">1–2 floors · 0.5%</option>
+                    <option value="3">3 floors · 0.25%</option>
+                    <option value="4+">More than 3 floors · 0.1%</option>
+                  </select>
+                </label>
+              )}
+              <label className={styles.taxToggle}>
+                <input type="checkbox" checked={firstHomeExemption} onChange={(event) => setFirstHomeExemption(event.target.checked)} />
+                <span>Apply first owner-occupied residential-building exemption</span>
+              </label>
+            </>
           ) : null}
           {[
             {
