@@ -5,8 +5,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Rwanda Land Intelligence",
-    template: "%s | Rwanda Land Intelligence"
+    default: "Taisir | Rwanda Land Intelligence",
+    template: "%s | Taisir"
   },
   description:
     "Explore Rwanda's land market through geographical context, listings, planning data, and evidence-aware insights."
