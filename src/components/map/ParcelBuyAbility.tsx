@@ -38,7 +38,7 @@ export function ParcelBuyAbility({ parcelName, estimatedValue, annualPropertyTax
   const [modal, setModal] = useState<"form" | "result" | null>(null);
   const [profile, setProfile] = useState<BuyerProfile | null>(null);
   const [draft, setDraft] = useState({ monthlyIncome: "", downPayment: "", monthlyDebt: "0", annualRate: "16", years: "20" });
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState(false);\n  const [targetPriceOverride, setTargetPriceOverride] = useState<number | null>(null);
   const [showBreakdown, setShowBreakdown] = useState(false);
 
   const result = useMemo(() => {
@@ -51,7 +51,7 @@ export function ParcelBuyAbility({ parcelName, estimatedValue, annualPropertyTax
     const monthlyPI = monthlyPayment(targetLoan, profile.annualRate, profile.years);
     const monthlyTax = annualPropertyTax !== null ? annualPropertyTax / 12 : null;
     return { affordableMonthlyLoan, maxLoan, maxPrice, targetPrice, monthlyPI, monthlyTax, totalMonthly: monthlyPI + (monthlyTax ?? 0) };
-  }, [profile, estimatedValue, annualPropertyTax]);
+  }, [profile, estimatedValue, annualPropertyTax, targetPriceOverride]);
 
   const offerPercent = offerStrength === "Strong" ? 1 : offerStrength === "Competitive" ? 0.98 : offerStrength === "Moderate" ? 0.95 : 0.9;
   const offerValue = estimatedValue !== null ? estimatedValue * offerPercent : null;
