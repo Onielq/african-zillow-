@@ -55,15 +55,20 @@ test("parcel viewport boundaries are paginated without a single-response cap", a
   assert.match(mapView, /feature\.properties\?\.upi/);
 });
 
-test("buyer checks show a district-rate land tax range and RRA rules", async () => {
+test("buyer checks use a parcel-linked Rwanda property tax estimator and RRA rules", async () => {
   const experience = await read("src/components/map/MapExperience.tsx");
-  assert.match(experience, /Annual land tax/);
-  assert.match(experience, /selectedArea\.parcelSizeM2 \* 80/);
-  assert.match(experience, /RWF 0–80\/m²/);
-  assert.match(experience, /0\.5% residential, 0\.3% commercial, and 0\.1% industrial/);
-  assert.match(experience, /20,000 m²/);
-  assert.match(experience, /31 December/);
-  assert.match(experience, /RRA_Tax_Handbook_2025_Final\.pdf/);
+  const component = await read("src/components/map/ParcelPropertyTax.tsx");
+  const rules = await read("src/lib/rwanda-property-tax.ts");
+  assert.match(experience, /<ParcelPropertyTax/);
+  assert.match(component, /31 December/);
+  assert.match(component, /RRA property tax rules/);
+  assert.match(component, /not connected to a live district-rate feed/);
+  assert.match(rules, /MAX_LAND_TAX_RATE_RWF_PER_M2 = 80/);
+  assert.match(rules, /AGRICULTURAL_EXEMPT_AREA_M2 = 20_000/);
+  assert.match(rules, /areaM2 - agriculturalAreaExemptedM2/);
+  assert.match(rules, /return 0\.0025/);
+  assert.match(rules, /return 0\.001/);
+  assert.match(rules, /totalMarketValueRwf \* rate/);
 });
 
 test("address search is limited to the four supported Rwanda pilot districts", async () => {
