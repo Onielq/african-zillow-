@@ -137,3 +137,20 @@ test("BuyAbility numeric fields keep their values on blur and Enter without shri
   assert.match(styles, /\.inputWrap input\s*\{[^}]*flex:\s*1 1 0%[^}]*min-width:\s*0/s);
   assert.match(styles, /\.inputWrap\s*\{[^}]*width:\s*100%/s);
 });
+
+
+test("BuyAbility parses grouped RWF values as integers", async () => {
+  const component = await read("src/components/map/TaiseelHomeLoans.tsx");
+  assert.match(component, /value\.replace\(\/\[\^\\\\d\]\/g, ""\)/);
+});
+
+test("BuyAbility does not invent US market facts, lender identifiers or offer-win probabilities", async () => {
+  const component = await read("src/components/map/TaiseelHomeLoans.tsx");
+  assert.doesNotMatch(component, /57103|Zestimate|NMLS #10287|chance of a winning offer|OFFER_BASELINE_USD/);
+  assert.match(component, /Verified local comparable sales/);
+});
+
+test("BuyAbility does not invent a land-tax midpoint when the District Council rate is not linked", async () => {
+  const component = await read("src/components/map/TaiseelHomeLoans.tsx");
+  assert.match(component, /parcel-specific land tax rate is not connected/);
+});
