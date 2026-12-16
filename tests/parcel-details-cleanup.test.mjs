@@ -141,7 +141,7 @@ test("BuyAbility numeric fields keep their values on blur and Enter without shri
 
 test("BuyAbility parses grouped RWF values as integers", async () => {
   const component = await read("src/components/map/TaiseelHomeLoans.tsx");
-  assert.match(component, /value\.replace\(\/\[\^\\d\]\/g, ""\)/);
+  assert.ok(component.includes(String.raw`value.replace(/[^\\d]/g, "")`));
 });
 
 test("BuyAbility does not invent US market facts, lender identifiers or offer-win probabilities", async () => {
