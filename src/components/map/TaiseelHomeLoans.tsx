@@ -214,6 +214,7 @@ export function TaiseelHomeLoans({
     ? null
     : Math.round(priceReferenceRwf * currentOffer.percent / 100);
   const isLand = isLandProperty(propertyType);
+  const supportsFirstHomeExemption = !isLand && /residential|house|home|apartment|flat|townhouse|villa/i.test(propertyType ?? "");
 
   const tax = useMemo(() => propertyTaxEstimate({
     propertyType,
@@ -537,7 +538,7 @@ export function TaiseelHomeLoans({
         <div className={styles.paymentGrid}>
           <div className={styles.paymentSummary}>
             <span className={styles.mutedLabel}>Estimated monthly cost</span>
-            <strong className={styles.monthlyPayment}>{formatRwf(monthlyTotalRwf)}/mo</strong>
+            <strong className={styles.monthlyPayment}>{monthlyTotalRwf === null ? "Not available" : formatRwf(monthlyTotalRwf) + "/mo"}</strong>
             <div className={styles.paymentBar} aria-label="Payment composition">
               <span style={{ flex: Math.max(0, monthlyPrincipalAndInterestRwf ?? 0) || 0.001 }} />
               <span style={{ flex: Math.max(0, tax.monthlyRwf ?? 0) || 0.001 }} />
@@ -596,12 +597,12 @@ export function TaiseelHomeLoans({
             <div className={styles.taxToggleNote}>
               Land tax uses the RWF 0–80 per m² annual local-rate band. The displayed amount is the maximum-rate scenario.
             </div>
-          ) : (
+          ) : supportsFirstHomeExemption ? (
             <label className={styles.taxToggle}>
               <input type="checkbox" checked={firstHomeExemption} onChange={(event) => setFirstHomeExemption(event.target.checked)} />
               <span>Apply first owner-occupied residential-building exemption</span>
             </label>
-          )}
+          ) : null}
           {[
             {
               key: "principal",
