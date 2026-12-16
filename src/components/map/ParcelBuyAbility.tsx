@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Calculator, Check, ChevronDown, Home, X } from "lucide-react";
+import { Calculator, Check, ChevronDown, Home, Info, X } from "lucide-react";
 import styles from "./parcel-buyability.module.css";
 
 type Props = {
