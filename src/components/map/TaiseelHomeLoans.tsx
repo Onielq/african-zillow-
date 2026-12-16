@@ -127,14 +127,14 @@ function isLandProperty(propertyType: string | null | undefined) {
 function getLandTaxBand(districtName: string, zoningDescription: string) {
   const zone = zoningDescription.toLocaleLowerCase("en");
   if (/afforestation|forest|agricultur|livestock|\bfarm\b|\baf\b/.test(zone)) {
-    return { min: 0, max: 0.4, midpoint: 0.2, use: "agricultural" };
+    return { min: 0, max: 80, midpoint: 40, use: "agricultural" };
   }
   const commercial = /\bc[1-9]\b|commercial|retail|office|warehouse|industrial|\bi[1-9]\b|open space|recreation|public facility/.test(zone);
   const residential = /\br[1-4]a?\b|residential|house|home|apartment|flat|villa/.test(zone);
   const isKigali = districtName === "Gasabo" || districtName === "Kicukiro" || districtName === "Nyarugenge";
   if (isKigali) {
-    if (commercial) return { min: 20, max: 80, midpoint: 50, use: "commercial / industrial / open space" };
-    if (residential) return { min: 10, max: 80, midpoint: 45, use: "residential" };
+    if (commercial) return { min: 0, max: 80, midpoint: 40, use: "commercial / industrial / open space" };
+    if (residential) return { min: 0, max: 80, midpoint: 40, use: "residential" };
     return { min: 0, max: 80, midpoint: 40, use: "not classified" };
   }
   // Bugesera's local CBD / suburban / neighbourhood class is not present in
@@ -665,11 +665,14 @@ export function TaiseelHomeLoans({
                   </div>
 
                   <div className={styles.offerDetails}>
-                    <h4>What Taiseel Home Loans could offer</h4>
+                    <h4>Calculation assumptions</h4>
                     <div><span>Maximum monthly payment</span><strong>{formatRwf(payment.maxPaymentRwf)}/mo</strong></div>
                     <div><span>Estimated maximum property price</span><strong>{formatRwf(payment.maxPriceRwf)}</strong></div>
                     <div><span>Interest rate assumption</span><strong>{ANNUAL_INTEREST_RATE}%</strong></div>
                     <div><span>Loan period</span><strong>{LOAN_TERM_YEARS} years</strong></div>
+                    <div><span>Closing costs</span><strong>Not connected</strong></div>
+                    <div><span>APR / lender points</span><strong>Not connected</strong></div>
+                    <p className={styles.paymentNote}>Credit score is collected for context. It does not change the rate because no Rwanda lender-specific underwriting model is connected.</p>
                     <button className={styles.primaryButton} type="button" onClick={() => setToast("Lender pre-qualification is not connected yet.")}>
                       Get pre-qualified
                     </button>
@@ -825,6 +828,7 @@ export function TaiseelHomeLoans({
               ))}
             </div>
           )}
+          {showComparison && tax.monthlyRwf === null ? <p className={styles.paymentNote}>Comparison excludes property tax because the parcel-specific tax assessment is not connected.</p> : null}
         </div>
 
         <div className={styles.breakdown}>
