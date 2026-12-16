@@ -152,7 +152,9 @@ test("BuyAbility does not invent US market facts, lender identifiers or offer-wi
 
 test("BuyAbility does not invent a land-tax midpoint when the District Council rate is not linked", async () => {
   const component = await read("src/components/map/TaiseelHomeLoans.tsx");
-  assert.match(component, /parcel-specific land tax rate is not connected/);
+  assert.match(component, /Upper-bound planning estimate/);
+  assert.match(component, /maximum land rate of RWF/);
+  assert.match(component, /2 hectares or less is exempt/);
 });
 
 
