@@ -744,7 +744,7 @@ export function TaiseelHomeLoans({
           <p>Principal and interest use the original parcel-linked asking price when available. Otherwise, they use the parcel estimate; for a home, that fallback is clearly marked as land-only.</p>
           {isLand ? (
             <div className={styles.taxToggleNote}>
-              Land tax is calculated from the parcel area and the Rwanda rate band for the district group and mapped land use. The exact rate also depends on the parcel's development category and its local council rate record.
+              Land tax is calculated from the parcel area and the Rwanda rate band for the district group and mapped land use. The exact rate also depends on the parcel&apos;s development category and its local council rate record.
             </div>
           ) : supportsFirstHomeExemption ? (
             <>
