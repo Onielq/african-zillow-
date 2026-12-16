@@ -741,9 +741,7 @@ export function TaiseelHomeLoans({
                 </button>
               ))}
             </div>
-            <p className={styles.listPrice}>Reference price source: <strong>{priceReferenceLabel}</strong></p>\n            <p className={styles.listPrice}><strong>
-              {priceReferenceRwf === null ? "Not available" : formatRwfMillions(priceReferenceRwf)}
-            </strong></p>
+            <p className={styles.listPrice}>Reference price source: <strong>{priceReferenceLabel}</strong></p>
             <div className={styles.offerAmount}>
               {currentOfferPriceRwf === null ? "Not available" : formatRwfMillions(currentOfferPriceRwf)}
             </div>
