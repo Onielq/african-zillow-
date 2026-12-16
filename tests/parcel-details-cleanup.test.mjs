@@ -61,6 +61,7 @@ test("buyer checks use a parcel-linked Rwanda property tax estimator and RRA rul
   const rules = await read("src/lib/rwanda-property-tax.ts");
   assert.match(experience, /<ParcelPropertyTax/);
   assert.match(component, /31 December/);
+  assert.match(component, /useState<ParcelPropertyUse \\| "">\(""/);
   assert.match(component, /Confirm the cadastral area before relying on this tax estimate/);
   assert.match(experience, /parcelAreaSource=\{selectedArea\.parcelSizeSource/);
   assert.match(component, /RRA property tax rules/);
