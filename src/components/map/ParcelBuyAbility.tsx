@@ -38,7 +38,8 @@ export function ParcelBuyAbility({ parcelName, estimatedValue, annualPropertyTax
   const [modal, setModal] = useState<"form" | "result" | null>(null);
   const [profile, setProfile] = useState<BuyerProfile | null>(null);
   const [draft, setDraft] = useState({ monthlyIncome: "", downPayment: "", monthlyDebt: "0", annualRate: "16", years: "20" });
-  const [saved, setSaved] = useState(false);\n  const [targetPriceOverride, setTargetPriceOverride] = useState<number | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [targetPriceOverride, setTargetPriceOverride] = useState<number | null>(null);
   const [showBreakdown, setShowBreakdown] = useState(false);
 
   const result = useMemo(() => {
@@ -102,7 +103,8 @@ export function ParcelBuyAbility({ parcelName, estimatedValue, annualPropertyTax
           <div className={styles.offerEstimate}>
             <span>Indicative offer value</span>
             <strong>{offerValue !== null ? money(offerValue) : "Market estimate unavailable"}</strong>
-            <small>{estimatedValue !== null ? offerLabels[offerStrength] : "A verified parcel value is needed to estimate an offer."}</small>\n            {saved && result ? <small className={styles.budgetFit}>{offerValue !== null && offerValue <= result.maxPrice ? "Within your saved BuyAbility" : "Above your saved BuyAbility"}</small> : null}
+            <small>{estimatedValue !== null ? offerLabels[offerStrength] : "A verified parcel value is needed to estimate an offer."}</small>
+            {saved && result ? <small className={styles.budgetFit}>{offerValue !== null && offerValue <= result.maxPrice ? "Within your saved BuyAbility" : "Above your saved BuyAbility"}</small> : null}
           </div>
         </div>
         <div className={styles.offerNote}>
