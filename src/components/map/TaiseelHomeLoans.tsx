@@ -370,7 +370,7 @@ export function TaiseelHomeLoans({
       openForm();
       return;
     }
-    const result = calculate(profile);
+    const result = calculate(profile, priceReferenceRwf, tax.monthlyRwf, monthlyInsuranceRwf ?? 0);
     setTargetPaymentInput(formatRwfInput(result.targetPaymentRwf));
     setDownPaymentInput(formatRwfInput(result.downPaymentRwf));
     setShowMeaning(false);
@@ -612,9 +612,14 @@ export function TaiseelHomeLoans({
                           inputMode="numeric"
                           value={downPaymentInput}
                           onChange={(event) => updateDownPayment(event.target.value)}
-                          onBlur={() => setDownPaymentInput(numberFromInput(downPaymentInput).toLocaleString("en-US"))}
+                          onBlur={() => {
+                            const minimum = Math.max(numberFromInput(downPaymentInput), minimumDownPaymentRwf);
+                            setDownPaymentInput(formatRwfInput(minimum));
+                            if (profile) setProfile({ ...profile, downPaymentRwf: minimum });
+                          }}
                         />
                       </div>
+                      <small className={styles.help}>At least {minimumDownPaymentRwf > 0 ? formatRwf(minimumDownPaymentRwf) : "20% of the selected property price"}.</small>
                     </label>
                     <div className={styles.resultRow}>
                       <span>Monthly maximum payment</span>
