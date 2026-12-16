@@ -368,6 +368,9 @@ export function TaiseelHomeLoans({
     saved && payment && monthlyPaymentTotalRwf !== null &&
     monthlyPaymentTotalRwf <= payment.maxPaymentRwf
   );
+  const abilityLabel = !saved ? "Set up BuyAbility"
+    : monthlyPaymentTotalRwf === null ? "Estimate incomplete"
+      : withinAbility ? "Within" : "Not within";
 
   function openForm() {
     setDraft(profile ? {
