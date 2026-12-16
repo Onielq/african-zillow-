@@ -49,6 +49,7 @@ import { BrandImage } from "@/components/directories/BrandImage";
 import { BuyerListingLookup, type BuyerListingRecord, type BuyerVerifiedParcelLink } from "@/components/map/BuyerListingLookup";
 import { BuyerListingEvidence } from "@/components/map/BuyerListingEvidence";
 import { ParcelPropertyTax } from "@/components/map/ParcelPropertyTax";
+import { ParcelBuyAbility } from "@/components/map/ParcelBuyAbility";
 import { ProjectReportModal } from "@/components/map/ProjectReportModal";
 import { websiteFaviconUrl } from "@/lib/brand-assets";
 import { gsap } from "gsap";
@@ -4501,6 +4502,13 @@ export function MapExperience() {
                   district={selectedArea.district}
                   parcelAreaM2={selectedArea.parcelSizeM2 ?? null}
                   parcelAreaSource={selectedArea.parcelSizeSource ?? null}
+                  zoning={selectedArea.zoning ?? null}
+                  zoningStatus={selectedArea.zoningStatus ?? null}
+                />
+                <ParcelBuyAbility
+                  parcelName={selectedArea.name}
+                  estimatedValue={estimatedParcelValue}
+                  annualPropertyTax={null}
                 />
               </section>
               </>

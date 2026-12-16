@@ -147,3 +147,23 @@
 }
 .rulesContent p { margin: 0; }
 .rulesContent b { color: var(--ink); }
+
+.classification {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 18px;
+  align-items: start;
+  gap: 9px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+}
+.classificationIcon { color: var(--brand); padding-top: 1px; }
+.classification strong { display: block; color: var(--ink); font-size: 11px; line-height: 1.4; }
+.classification span { display: block; margin-top: 4px; color: var(--ink-muted); font-size: 10px; line-height: 1.5; }
+.classificationStatus { color: var(--brand); }
+.classificationWarning { color: #9A6B20; }
+.buildingTax { padding-top: 9px; border-top: 1px solid var(--border); color: var(--ink-secondary); font-size: 10px; line-height: 1.5; }
+.buildingTax summary { color: var(--ink); cursor: pointer; font-weight: 750; }
+.buildingTax p { margin: 8px 0; }
+.inlineRate { align-self: center; color: var(--ink); font-size: 15px; }
