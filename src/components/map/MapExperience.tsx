@@ -48,6 +48,7 @@ import {
 import { BrandImage } from "@/components/directories/BrandImage";
 import { BuyerListingLookup, type BuyerListingRecord, type BuyerVerifiedParcelLink } from "@/components/map/BuyerListingLookup";
 import { BuyerListingEvidence } from "@/components/map/BuyerListingEvidence";
+import { ParcelPropertyTax } from "@/components/map/ParcelPropertyTax";
 import { ProjectReportModal } from "@/components/map/ProjectReportModal";
 import { websiteFaviconUrl } from "@/lib/brand-assets";
 import { gsap } from "gsap";
@@ -1453,8 +1454,19 @@ export function MapExperience() {
   const [directorySearch, setDirectorySearch] = useState("");
   const [debouncedDirectorySearch, setDebouncedDirectorySearch] = useState("");
   const [globalSearch, setGlobalSearch] = useState("");
-  const [recentMapSearches, setRecentMapSearches] = useState<string[]>([]);
-  const [recentMapSearchesReady, setRecentMapSearchesReady] = useState(false);
+  const [recentMapSearches, setRecentMapSearches] = useState<string[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const stored = window.localStorage.getItem("rli.recent-map-searches");
+      if (!stored) return [];
+      const parsed: unknown = JSON.parse(stored);
+      return Array.isArray(parsed)
+        ? parsed.filter((item): item is string => typeof item === "string").slice(0, 6)
+        : [];
+    } catch {
+      return [];
+    }
+  });
   const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
   const [globalSearchResults, setGlobalSearchResults] = useState<GlobalSearchResult[]>([]);
   const [globalSearchStatus, setGlobalSearchStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
@@ -2153,25 +2165,11 @@ export function MapExperience() {
 
   useEffect(() => {
     try {
-      const stored = window.localStorage.getItem("rli.recent-map-searches");
-      if (stored) {
-        const parsed: unknown = JSON.parse(stored);
-        if (Array.isArray(parsed)) setRecentMapSearches(parsed.filter((item): item is string => typeof item === "string").slice(0, 6));
-      }
-    } catch {
-      // Recent searches are optional; map search remains usable without storage.
-    }
-    setRecentMapSearchesReady(true);
-  }, []);
-
-  useEffect(() => {
-    if (!recentMapSearchesReady) return;
-    try {
       window.localStorage.setItem("rli.recent-map-searches", JSON.stringify(recentMapSearches.slice(0, 6)));
     } catch {
       // Storage can be disabled or full; do not block map search.
     }
-  }, [recentMapSearches, recentMapSearchesReady]);
+  }, [recentMapSearches]);
 
   useEffect(() => {
     const requestId = ++globalSearchSequenceRef.current;
@@ -4492,24 +4490,18 @@ export function MapExperience() {
                   <li>{nearbyAccess?.status === "ready" && nearbyAccess.items.some((item) => item.category !== "Road access") ? <Check className="buyer-check-available" aria-label="Mapped" size={16} /> : <CircleHelp className="buyer-check-unverified" aria-label="Not verified" size={16} />}<span>Nearby services</span></li>
                   <li><CircleHelp className="buyer-check-unverified" aria-label="Not verified" size={16} /><span>Title &amp; encumbrances</span></li>
                   <li><CircleHelp className="buyer-check-unverified" aria-label="Not verified" size={16} /><span>Water &amp; power</span></li>
-                  <li className="buyer-check-tax" title="Indicative land component only. The district or City Council sets the actual rate between RWF 0 and RWF 80 per m² each year. Building tax is calculated separately on assessed market value.">
+                  <li className="buyer-check-tax" title="Tax depends on the parcel's legal use, local land rate, assessed property value and applicable exemptions.">
                     <ReceiptText className="buyer-check-unverified" aria-hidden="true" size={16} />
-                    <span>Annual land tax<small>RWF 0–80/m² · district-set rate</small></span>
-                    <strong>{selectedArea.parcelSizeM2 && selectedArea.parcelSizeM2 > 0
-                      ? `RWF 0–${new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(selectedArea.parcelSizeM2 * 80)}`
-                      : "Area unavailable"}</strong>
+                    <span>Annual property tax<small>Rwanda Revenue Authority rules · estimate below</small></span>
+                    <strong>Estimate below</strong>
                   </li>
                 </ul>
-                <details className="parcel-tax-details">
-                  <summary>Property tax rules</summary>
-                  <div>
-                    <p><b>Land:</b> RWF 0–80 per m² per year. The district or City of Kigali sets the actual rate based on location and land use.</p>
-                    <p><b>Buildings and related plot:</b> 0.5% residential, 0.3% commercial, and 0.1% industrial or qualifying micro/small business property, based on assessed market value. Residential property with three floors is 0.25%; more than three floors is 0.1%.</p>
-                    <p><b>Exemptions:</b> qualifying agricultural, livestock or forestry land up to 20,000 m²; qualifying undeveloped residential land without basic infrastructure; and the building used as the owner&apos;s principal dwelling. The principal-dwelling exemption does not automatically exempt its plot.</p>
-                    <p><b>Payment deadline:</b> 31 December of the tax year. This parcel estimate covers the land component only; it is not a tax assessment.</p>
-                    <a href="https://www.rra.gov.rw/fileadmin/Folder_for_2025/RRA_Tax_Handbook_2025_Final.pdf" target="_blank" rel="noreferrer">RRA Tax Handbook ↗</a>
-                  </div>
-                </details>
+                <ParcelPropertyTax
+                  key={(selectedArea.upi ?? selectedArea.name) + "-" + (selectedArea.parcelSizeM2 ?? "unknown") + "-" + (selectedArea.parcelSizeSource ?? "unknown")}
+                  district={selectedArea.district}
+                  parcelAreaM2={selectedArea.parcelSizeM2 ?? null}
+                  parcelAreaSource={selectedArea.parcelSizeSource ?? null}
+                />
               </section>
               </>
             ) : (
