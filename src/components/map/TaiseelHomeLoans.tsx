@@ -140,7 +140,7 @@ function propertyTaxEstimate({
     };
   }
 
-  if (firstHomeExemption) {
+  if (firstHomeExemption && /residential|house|home|apartment|flat|townhouse|villa/i.test(propertyType ?? "")) {
     return {
       monthlyRwf: landTaxMonthlyMaximum,
       annualRwf: landTaxAnnualMaximum,
@@ -165,7 +165,7 @@ function propertyTaxEstimate({
     monthlyRwf: annual / 12,
     annualRwf: annual,
     label: "Property tax · indicative",
-    note: (rate * 100).toFixed(1) + "% of the linked property asking price. Residential exemptions and special multi-storey rates may change the amount; confirm the tax assessment with RRA."
+    note: (rate * 100).toFixed(1) + "% applied to the linked asking price as a proxy for the RRA market-value base of the building and related plot. This is not the final tax assessment. One owner-occupied dwelling may qualify for an exemption; residential buildings of three floors and above have special rates. Confirm the liability with RRA."
   };
 }
 
@@ -267,7 +267,13 @@ export function TaiseelHomeLoans({
     : null;
 
   function openForm() {
-    setDraft(defaultFormValues(priceReferenceRwf));
+    setDraft(profile ? {
+      monthlyIncome: profile.monthlyIncomeRwf.toLocaleString("en-RW"),
+      downPayment: profile.downPaymentRwf.toLocaleString("en-RW"),
+      monthlyDebt: profile.monthlyDebtRwf.toLocaleString("en-RW"),
+      annualRate: String(profile.annualRate),
+      termYears: String(profile.termYears)
+    } : defaultFormValues(priceReferenceRwf));
     setFormErrors({});
     setModal("form");
   }
