@@ -512,7 +512,7 @@ export function TaiseelHomeLoans({
               <>
                 <div className={styles.dialogBody}>
                   <h4>Find property in your budget</h4>
-                  <p className={styles.dialogIntro}>See a real-time view of what you can afford in today’s market.</p>
+                  <p className={styles.dialogIntro}>Estimate what you can afford using your income, debts and this property’s price.</p>
                   <p className={styles.requiredNote}><span>*</span> indicates a required field</p>
 
                   <div className={styles.formGrid}>
@@ -702,7 +702,7 @@ export function TaiseelHomeLoans({
                   <button className={styles.primaryButton} type="button" onClick={() => {
                     setSaved(true);
                     setModal(null);
-                    setToast("BuyAbility preferences saved.");
+                    setToast("BuyAbility estimate updated for this page.");
                   }}>
                     Save preferences
                   </button>
@@ -741,7 +741,7 @@ export function TaiseelHomeLoans({
                 </button>
               ))}
             </div>
-            <p className={styles.listPrice}>{priceReferenceLabel}: <strong>
+            <p className={styles.listPrice}>Reference price source: <strong>{priceReferenceLabel}</strong></p>\n            <p className={styles.listPrice}><strong>
               {priceReferenceRwf === null ? "Not available" : formatRwfMillions(priceReferenceRwf)}
             </strong></p>
             <div className={styles.offerAmount}>
@@ -778,7 +778,7 @@ export function TaiseelHomeLoans({
       <div className={styles.rule} />
 
       <section className={styles.marketValue} aria-labelledby="marketValueHeading">
-        <h3 id="marketValueHeading">Estimated market value</h3>
+        <h3 id="marketValueHeading">Property price context</h3>
         <div className={styles.marketValueGrid}>
           <div><span>Current reference price</span><strong>{priceReferenceRwf === null ? "Unavailable" : formatRwfMillions(priceReferenceRwf)}</strong></div>
           <div><span>Verified sales range</span><strong>Unavailable</strong></div>
