@@ -85,7 +85,7 @@ const OFFER_STRENGTHS = {
 type OfferStrength = keyof typeof OFFER_STRENGTHS;
 
 function numberFromInput(value: string) {
-  return Number(value.replace(/[^\\d]/g, "")) || 0;
+  return Number(value.replace(/[^\d]/g, "")) || 0;
 }
 
 function formatRwf(valueRwf: number | null | undefined, step = 1) {
@@ -732,9 +732,9 @@ export function TaiseelHomeLoans({
           </div>
 
           <div className={styles.marketSummary}>
-            <div><Home size={15} /><strong>Buyers market</strong></div>
-            <div><CalendarDays size={15} /><strong>3 days on market</strong></div>
-            <p>This home has been listed for fewer days than the median in 57103. A competitive offer may help you stand out in this buyers market.</p>
+            <div><Home size={15} /><strong>Local market data</strong></div>
+            <div><CalendarDays size={15} /><strong>Comparable sales</strong></div>
+            <p>Verified local comparable sales, days on market and buyer/seller conditions are not connected for this property.</p>
           </div>
         </div>
       </section>
@@ -791,7 +791,7 @@ export function TaiseelHomeLoans({
             </button>
             <div className={styles.poweredBy}>
               <span>Powered by <strong>Taiseel Home Loans</strong></span>
-              <span>NMLS #10287</span>
+              <span>Planning estimate · not a lender approval</span>
             </div>
           </div>
         </div>
