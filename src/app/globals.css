@@ -7656,3 +7656,25 @@ input {
   font-weight: 550;
   opacity: .62;
 }
+
+
+/* User-resizable selected parcel information panel. */
+.selected-area-panel {
+  resize: both;
+  min-width: 300px;
+  min-height: 280px;
+  max-width: min(720px, calc(100% - 36px));
+  max-height: calc(100% - 170px);
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+
+@media (max-width: 720px) {
+  .selected-area-panel {
+    resize: vertical;
+    min-width: 0;
+    min-height: min(240px, calc(100vh - 220px));
+    max-width: calc(100% - 24px);
+    max-height: calc(100% - 190px);
+  }
+}
