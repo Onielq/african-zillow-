@@ -127,3 +127,23 @@
   .exampleRows { grid-template-columns: minmax(0, 1fr); }
   .example { grid-template-columns: 1fr auto; align-items: center; }
 }
+
+.rules {
+  padding-top: 9px;
+  border-top: 1px solid var(--border);
+  color: var(--ink-secondary);
+  font-size: 10px;
+  line-height: 1.5;
+}
+.rules summary {
+  color: var(--ink);
+  cursor: pointer;
+  font-weight: 750;
+}
+.rulesContent {
+  display: grid;
+  gap: 6px;
+  padding-top: 8px;
+}
+.rulesContent p { margin: 0; }
+.rulesContent b { color: var(--ink); }
