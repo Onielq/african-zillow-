@@ -2104,6 +2104,24 @@ export function MapExperience() {
       ? "Source listing linked"
       : "Parcel-specific price evidence";
 
+  // Home-loan offer guidance uses a real, parcel-linked sale asking price first.
+  // If none exists, it falls back to the parcel-level transaction estimate.
+  const linkedSaleAskingAmount = linkedBuyerListing?.listingType === "sale" &&
+    ["RWF", "FRW"].includes(linkedBuyerListing.currency.trim().toLocaleUpperCase("en"))
+      ? Number(linkedBuyerListing.askingAmount)
+      : null;
+  const linkedSaleAskingPriceRwf = linkedSaleAskingAmount !== null &&
+    Number.isFinite(linkedSaleAskingAmount) &&
+    linkedSaleAskingAmount > 0
+      ? linkedSaleAskingAmount
+      : null;
+  const confirmedParcelAskingPriceRwf = displayedParcelPriceType === "confirmed-asking-price" &&
+    displayedParcelValue !== null &&
+    displayedParcelValue > 0
+      ? displayedParcelValue
+      : null;
+  const homeLoanListingPriceRwf = linkedSaleAskingPriceRwf ?? confirmedParcelAskingPriceRwf;
+
   useEffect(() => {
     if (
       nearbyAccessKey === null ||
@@ -4491,7 +4509,10 @@ export function MapExperience() {
                   <li><CircleHelp className="buyer-check-unverified" aria-label="Not verified" size={16} /><span>Title &amp; encumbrances</span></li>
                   <li><CircleHelp className="buyer-check-unverified" aria-label="Not verified" size={16} /><span>Water &amp; power</span></li>
                 </ul>
-                <TaiseelHomeLoans />
+                <TaiseelHomeLoans
+                  listingPriceRwf={homeLoanListingPriceRwf}
+                  estimatedPriceRwf={estimatedParcelValue}
+                />
               </section>
               </>
             ) : (
