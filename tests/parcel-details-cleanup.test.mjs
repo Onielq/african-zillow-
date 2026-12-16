@@ -55,29 +55,22 @@ test("parcel viewport boundaries are paginated without a single-response cap", a
   assert.match(mapView, /feature\.properties\?\.upi/);
 });
 
-test("buyer checks use a parcel-linked Rwanda property tax estimator and RRA rules", async () => {
+test("buyer checks mount the compact native home-loan calculator without a nested website", async () => {
   const experience = await read("src/components/map/MapExperience.tsx");
-  const component = await read("src/components/map/ParcelPropertyTax.tsx");
-  const rules = await read("src/lib/rwanda-property-tax.ts");
-  assert.match(experience, /<ParcelPropertyTax/);
-  assert.ok(component.includes("31 December"));
-  assert.ok(component.includes('useState<ParcelPropertyUse | "">("");'));
-  assert.ok(component.includes("Confirm the cadastral area before relying on this tax estimate"));
-  assert.ok(experience.includes("parcelAreaSource={selectedArea.parcelSizeSource"));
-  assert.ok(component.includes("RRA property tax rules"));
-  assert.ok(component.includes("Rwanda tax rates and exemptions"));
-  assert.ok(component.includes("0.5% of assessed market value"));
-  assert.ok(component.includes("0.25%"));
-  assert.ok(component.includes("0.3% of assessed market value"));
-  assert.ok(component.includes("0.1% of assessed market value"));
-  assert.ok(component.includes("20,000 m²"));
-  assert.ok(component.includes("not connected to a live district-rate feed"));
-  assert.match(rules, /MAX_LAND_TAX_RATE_RWF_PER_M2 = 80/);
-  assert.match(rules, /AGRICULTURAL_EXEMPT_AREA_M2 = 20_000/);
-  assert.match(rules, /areaM2 - agriculturalAreaExemptedM2/);
-  assert.match(rules, /return 0\.0025/);
-  assert.match(rules, /return 0\.001/);
-  assert.match(rules, /totalMarketValueRwf \* rate/);
+  const component = await read("src/components/map/TaiseelHomeLoans.tsx");
+  const styles = await read("src/components/map/taiseel-home-loans.module.css");
+  assert.match(experience, /<TaiseelHomeLoans \/>/);
+  assert.match(experience, /import \{ TaiseelHomeLoans \}/);
+  assert.doesNotMatch(experience, /TaiseelHomeLoansEmbed|ParcelPropertyTax/);
+  assert.doesNotMatch(component, /<iframe|src="\/taiseel-home-loans\.html"/);
+  assert.match(component, /function formView|modal === "form"/);
+  assert.match(component, /function submitForm/);
+  assert.match(component, /function resView|modal === "result"/);
+  assert.match(component, /type="range"|type=\"range\"/);
+  assert.match(component, /Compare down payment options/);
+  assert.match(styles, /font-size: 12px/);
+  assert.match(styles, /font-size: 10px/);
+  assert.match(styles, /--surface|var\(--surface\)/);
 });
 
 test("address search is limited to the four supported Rwanda pilot districts", async () => {
