@@ -59,7 +59,8 @@ test("buyer checks mount the compact native home-loan calculator without a neste
   const experience = await read("src/components/map/MapExperience.tsx");
   const component = await read("src/components/map/TaiseelHomeLoans.tsx");
   const styles = await read("src/components/map/taiseel-home-loans.module.css");
-  assert.match(experience, /<TaiseelHomeLoans \/>/);
+  assert.match(experience, /<TaiseelHomeLoans\s/);
+  assert.match(experience, /listingPriceRwf=\{homeLoanListingPriceRwf\}/);
   assert.match(experience, /import \{ TaiseelHomeLoans \}/);
   assert.doesNotMatch(experience, /TaiseelHomeLoansEmbed|ParcelPropertyTax/);
   assert.doesNotMatch(component, /<iframe|src="\/taiseel-home-loans\.html"/);
