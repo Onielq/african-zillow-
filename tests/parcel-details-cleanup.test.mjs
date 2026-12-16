@@ -25,7 +25,7 @@ test("parcel details keep wetland zoning in planning restrictions without a dupl
   assert.match(route, /MapServer\/106/);
   assert.match(route, /wet_name/);
   assert.match(route, /planningPayloads\.flatMap/);
-  assert.ok(component.includes("Estimated land value (parcel only)"));
+  assert.match(experience, /Estimated land value/);
 });
 
 test("nearby access includes main roads, fuel stations and only precise project locations", async () => {
@@ -79,7 +79,7 @@ test("buyer checks connect offer insights and payment estimates to Rwanda parcel
   assert.match(component, /if \(!propertyType\?\.trim\(\)\) return false/);
   assert.match(component, /KIGALI_CITY_DISTRICTS/);
   assert.match(component, /SATELLITE_AND_SECONDARY_CITY_DISTRICTS/);
-  assert.match(component, /minRwfPerSqm: 30/);
+  assert.match(component, /landUse === "unknown" \? 0 : 30/);
   assert.match(component, /maxRwfPerSqm: 80/);
   assert.match(component, /minRwfPerSqm: 0/);
   assert.match(component, /monthlyMinRwf/);
