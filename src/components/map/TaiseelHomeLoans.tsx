@@ -321,13 +321,14 @@ export function TaiseelHomeLoans({
     : priceReferenceRwf * MINIMUM_DOWN_PAYMENT_RATIO;
   const activeDistrict = profile?.location ?? districtName ?? "Gasabo";
   const resolvedPropertyType = propertyType ?? "land";
+  const activeZoningDescription = zoningDescription ?? "";
   const tax = useMemo(() => estimatePropertyTax({
     referencePriceRwf: priceReferenceRwf,
     parcelAreaSqm,
     propertyType: resolvedPropertyType,
     districtName: activeDistrict,
-    zoningDescription
-  }), [priceReferenceRwf, parcelAreaSqm, resolvedPropertyType, activeDistrict, zoningDescription]);
+    zoningDescription: activeZoningDescription
+  }), [priceReferenceRwf, parcelAreaSqm, resolvedPropertyType, activeDistrict, activeZoningDescription]);
   const isLand = isLandProperty(resolvedPropertyType);
   const monthlyInsuranceRwf = isLand
     ? 0
