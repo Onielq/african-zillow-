@@ -13,14 +13,18 @@ test("GIS null sentinels are discarded instead of rendered as zoning conditions"
   assert.match(route, /if \(.*\) continue/);
 });
 
-test("parcel details keep wetland zoning in planning restrictions without a duplicate overlay row", async () => {
+test("parcel zoning is a separate numeric panel while the official wetland layer remains connected", async () => {
   const experience = await read("src/components/map/MapExperience.tsx");
   const route = await read("src/app/api/geography/parcel-zoning/route.ts");
   assert.match(experience, /parcel-buyer-checks/);
   assert.match(experience, /buyer-check-available/);
   assert.match(experience, /buyer-check-unverified/);
-  assert.match(experience, /Wetland overlay/);
-  assert.doesNotMatch(experience, /Weather overlay/);
+  assert.match(experience, /parcel-zoning-summary/);
+  assert.match(experience, /KIGALI_ZONE_PLOT_RULES/);
+  assert.match(experience, /Maximum plot 100 m² \(single-family\) \/ 150 m² \(rowhousing\)/);
+  assert.doesNotMatch(experience, /Planning & restrictions/);
+  assert.doesNotMatch(experience, /A zoning map is not a building permit/);
+  assert.doesNotMatch(experience, /<b>Conditions<\/b>|<b>Prohibited<\/b>|<b>Buffer \/ setback<\/b>/);
   assert.match(route, /KIGALI_WETLAND_LAYER/);
   assert.match(route, /MapServer\/106/);
   assert.match(route, /wet_name/);
@@ -91,4 +95,25 @@ test("address search is limited to the four supported Rwanda pilot districts", a
   assert.match(route, /if \(!districtKey\) return \[\]/);
   assert.match(route, /district,/);
   assert.match(experience, /\.district \+ " District · " \+/);
+});
+
+test("BuyAbility uses Rwanda prices, a 20 percent minimum down payment and monthly loan capacity", async () => {
+  const component = await read("src/components/map/TaiseelHomeLoans.tsx");
+  const experience = await read("src/components/map/MapExperience.tsx");
+  assert.match(component, /ANNUAL_INTEREST_RATE = 12/);
+  assert.match(component, /LOAN_TERM_YEARS = 20/);
+  assert.match(component, /MINIMUM_DOWN_PAYMENT_RATIO = 0\.2/);
+  assert.match(component, /PAYMENT_TO_INCOME_RATIO = 0\.4/);
+  assert.match(component, /HOME_INSURANCE_ANNUAL_RATE = 0\.0015/);
+  assert.match(component, /monthlyLoanPayment\(Math\.max\(0, priceReferenceRwf - currentDownPaymentRwf\)\)/);
+  assert.match(component, /estimatePropertyTax/);
+  assert.match(component, /parcelAreaSqm/);
+  assert.match(component, /CircleCheck/);
+  assert.match(component, /payment\.maxPaymentRwf/);
+  assert.match(component, /RWANDA_DISTRICTS/);
+  assert.match(component, /ACCESSIBLE_DISTRICTS/);
+  assert.doesNotMatch(component, /const FX =/);
+  assert.doesNotMatch(component, /CREDIT_RATES/);
+  assert.match(experience, /parcelAreaSqm=\{selectedArea\.parcelSizeM2/);
+  assert.match(experience, /districtName=\{selectedArea\.district\}/);
 });
