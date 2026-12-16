@@ -20,7 +20,7 @@ const money = (value: number) =>
   "RWF " + new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(Math.round(value));
 
 export function ParcelPropertyTax({ district, parcelAreaM2, parcelAreaSource }: Props) {
-  const [propertyUse, setPropertyUse] = useState<ParcelPropertyUse>("vacant");
+  const [propertyUse, setPropertyUse] = useState<ParcelPropertyUse | "">("");
   const [areaValue, setAreaValue] = useState(parcelAreaM2 && parcelAreaM2 > 0 ? String(Math.round(parcelAreaM2)) : "");
   const [landRateValue, setLandRateValue] = useState("");
   const [marketValue, setMarketValue] = useState("");
@@ -41,12 +41,17 @@ export function ParcelPropertyTax({ district, parcelAreaM2, parcelAreaSource }: 
   const validFloorCount = Number.isInteger(floorCount) && floorCount >= 1 && floorCount <= 100;
 
   const landEstimate = useMemo(() => {
-    if (!validArea || !validRate || area === null) return null;
+    if (!validArea || !validRate || area === null || (propertyUse !== "vacant" && propertyUse !== "agricultural")) return null;
     return calculateLandTax(area, propertyUse, rate);
   }, [area, propertyUse, rate, validArea, validRate]);
 
   const buildingEstimate = useMemo(() => {
-    if (!validMarketValue || assessedValue === null || !validFloorCount) return null;
+    if (
+      !validMarketValue ||
+      assessedValue === null ||
+      !validFloorCount ||
+      (propertyUse !== "residential" && propertyUse !== "commercial" && propertyUse !== "industrial" && propertyUse !== "small-business")
+    ) return null;
     return calculateBuildingPropertyTax(assessedValue, propertyUse, floorCount);
   }, [assessedValue, floorCount, propertyUse, validFloorCount, validMarketValue]);
 
@@ -67,7 +72,8 @@ export function ParcelPropertyTax({ district, parcelAreaM2, parcelAreaSource }: 
       <div className={styles.fields}>
         <div className={styles.field + " " + styles.fieldFull}>
           <label htmlFor="parcel-tax-use">Land / property use</label>
-          <select id="parcel-tax-use" value={propertyUse} onChange={(event) => setPropertyUse(event.target.value as ParcelPropertyUse)}>
+          <select id="parcel-tax-use" value={propertyUse} onChange={(event) => setPropertyUse(event.target.value as ParcelPropertyUse | "")}>
+            <option value="">Select property use</option>
             <option value="vacant">Vacant construction land</option>
             <option value="agricultural">Agricultural, livestock or forestry</option>
             <option value="residential">Residential building + plot</option>
@@ -116,6 +122,10 @@ export function ParcelPropertyTax({ district, parcelAreaM2, parcelAreaSource }: 
           </>
         ) : null}
       </div>
+
+      {!propertyUse ? (
+        <div className={styles.warning}>Select the parcel’s property use to calculate the correct tax category.</div>
+      ) : null}
 
       {landBasedUse ? (
         !validArea ? (
