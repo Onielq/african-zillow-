@@ -188,12 +188,12 @@ function estimatePropertyTax({
   const rate = /industrial|factory/.test(kind) ? 0.001
     : /commercial|office|retail|warehouse|shop/.test(kind) ? 0.003
       : 0.005;
-  const annualRwf = referencePriceRwf * rate;
   return {
-    monthlyRwf: annualRwf / 12,
-    annualRwf,
+    monthlyRwf: null,
+    annualRwf: null,
     label: "Property tax",
-    note: (rate * 100).toFixed(2) + "% of the linked asking price or estimated value as a planning proxy for the market value of the building and related plot. Owner-occupied dwelling exemptions and multi-storey residential reductions are not applied because those details are not connected. Confirm the assessment with RRA."
+    note: "Rwanda's indicative building rate for this use is " + (rate * 100).toFixed(2) +
+      "% of the market value of the building and related plot. A complete amount also needs the parcel land-rate assessment, owner-occupied exemption status and applicable floor-count reduction. Those records are not connected, so the total property tax is not guessed. Confirm the assessment with RRA."
   };
 }
 
@@ -709,7 +709,7 @@ export function TaiseelHomeLoans({
               {priceReferenceRwf === null ? "Not available" : formatRwfMillions(priceReferenceRwf)}
             </strong></p>
             <div className={styles.offerAmount}>
-              {currentOfferPriceRwf === null ? "Not available" : formatRwfMillions(currentOfferPriceRwf) + "+"}
+              {currentOfferPriceRwf === null ? "Not available" : formatRwfMillions(currentOfferPriceRwf)}
             </div>
             <span className={styles.chance + " " + styles[currentOffer.tone]}>
               {priceReferenceRwf === null ? "No parcel price or estimate is available." : currentOffer.description}
