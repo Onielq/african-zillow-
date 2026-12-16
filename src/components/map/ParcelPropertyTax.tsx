@@ -50,7 +50,7 @@ export function ParcelPropertyTax({ district, parcelAreaM2 }: Props) {
   }, [assessedValue, floorCount, propertyUse, validFloorCount, validMarketValue]);
 
   const landBasedUse = propertyUse === "vacant" || propertyUse === "agricultural";
-  const builtUse = propertyUse === "residential" || propertyUse === "commercial" || propertyUse === "industrial";
+  const builtUse = propertyUse === "residential" || propertyUse === "commercial" || propertyUse === "industrial" || propertyUse === "small-business";
 
   return (
     <section className={styles.estimator} aria-label="Rwanda property tax estimator">
@@ -72,6 +72,7 @@ export function ParcelPropertyTax({ district, parcelAreaM2 }: Props) {
             <option value="residential">Residential building + plot</option>
             <option value="commercial">Commercial building + plot</option>
             <option value="industrial">Industrial property</option>
+            <option value="small-business">Qualifying micro / small enterprise</option>
             <option value="residential-reserve">Unbuilt residential plot reserved for construction</option>
           </select>
           <span className={styles.hint}>Choose the use that matches the parcel’s approved and actual classification.</span>
@@ -87,7 +88,7 @@ export function ParcelPropertyTax({ district, parcelAreaM2 }: Props) {
             <div className={styles.field}>
               <label htmlFor="parcel-tax-rate">Actual local rate (RWF/m²/year)</label>
               <input id="parcel-tax-rate" inputMode="decimal" min="0" max={MAX_LAND_TAX_RATE_RWF_PER_M2} step="0.01" onChange={(event) => setLandRateValue(event.target.value)} placeholder="Enter from tax notice" type="number" value={landRateValue} />
-              <span className={styles.hint}>Optional. Use the rate on the District / City tax notice. Maximum: RWF 80/m². The rate also depends on area development level and intended use.</span>
+              <span className={styles.hint}>Optional. Use the rate on the District / City tax notice. Maximum: RWF 80/m². The Council considers city class, area development level and intended use.</span>
             </div>
           </>
         ) : null}
@@ -163,7 +164,7 @@ export function ParcelPropertyTax({ district, parcelAreaM2 }: Props) {
             <strong className={styles.resultValue}>{money(buildingEstimate.annualTaxRwf)} / year</strong>
             <span className={styles.resultNote}>
               {((buildingEstimate.rate) * 100).toLocaleString("en-RW", { maximumFractionDigits: 2 })}% × {money(assessedValue as number)} assessed market value of the building and plot.
-              {propertyUse === "residential" ? (floorCount > 3 ? " More than 3 floors rate." : floorCount === 3 ? " 3-floor residential rate." : " Residential rate.") : ""}
+              {propertyUse === "residential" ? (floorCount > 3 ? " More than 3 floors rate." : floorCount === 3 ? " 3-floor residential rate." : " Residential rate.") : propertyUse === "small-business" ? " The 0.1% rate applies only if the taxpayer legally qualifies as a micro or small enterprise." : ""}
             </span>
           </div>
         ) : !validFloorCount && propertyUse === "residential" ? (
