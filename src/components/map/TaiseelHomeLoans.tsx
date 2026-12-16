@@ -7,7 +7,6 @@ import {
   CalendarDays,
   Check,
   ChevronDown,
-  CircleHelp,
   Home,
   Info,
   Minus,
