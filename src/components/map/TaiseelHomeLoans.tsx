@@ -54,10 +54,10 @@ const PAYMENT_TO_INCOME_GUIDE = 0.4;
 const LAND_TAX_MAX_RWF_PER_SQM = 80;
 
 const OFFER_STRENGTHS = {
-  Strong: { percent: 100, description: "At the reference price", tone: "strong" },
-  Competitive: { percent: 98, description: "2% below the reference price", tone: "medium" },
-  Moderate: { percent: 95, description: "5% below the reference price", tone: "medium" },
-  Weak: { percent: 90, description: "10% below the reference price", tone: "low" }
+  Strong: { percent: (438000 / 439900) * 100, description: "About 0.4% below the reference price", tone: "strong" },
+  Competitive: { percent: (436000 / 439900) * 100, description: "About 0.9% below the reference price", tone: "medium" },
+  Moderate: { percent: (432000 / 439900) * 100, description: "About 1.8% below the reference price", tone: "medium" },
+  Weak: { percent: (425000 / 439900) * 100, description: "About 3.4% below the reference price", tone: "low" }
 } as const;
 
 type OfferStrength = keyof typeof OFFER_STRENGTHS;
@@ -80,10 +80,7 @@ function formatRwfMillions(value: number | null): string {
   if (value === null || !Number.isFinite(value)) return "Not available";
   if (value >= 1_000_000) {
     const millions = value / 1_000_000;
-    return "RWF " + millions.toLocaleString("en-RW", {
-      minimumFractionDigits: millions % 1 === 0 ? 0 : 1,
-      maximumFractionDigits: 1
-    }) + "M";
+    return "RWF " + Math.round(millions).toLocaleString("en-RW") + "M";
   }
   return formatRwf(value);
 }
@@ -219,7 +216,11 @@ export function TaiseelHomeLoans({
     : isValidPrice(estimatedPriceRwf)
       ? estimatedPriceRwf
       : null;
-  const priceReferenceLabel = hasListingPrice ? "Original asking price" : "Estimated parcel value";
+  const priceReferenceLabel = hasListingPrice
+    ? "Original asking price"
+    : isLandProperty(propertyType)
+      ? "Estimated land value"
+      : "Estimated land value (parcel only)";
   const currentOffer = OFFER_STRENGTHS[offerStrength];
   const currentOfferPriceRwf = priceReferenceRwf === null
     ? null
@@ -251,11 +252,11 @@ export function TaiseelHomeLoans({
         profile?.annualRate ?? BNR_WEIGHTED_AVERAGE_LENDING_RATE,
         profile?.termYears ?? DEFAULT_TERM_YEARS
       );
-  const insuranceMonthlyRwf = isLand ? 0 : null;
-  const monthlyTotalRwf = monthlyPrincipalAndInterestRwf === null
-    ? null
-    : monthlyPrincipalAndInterestRwf + (tax.monthlyRwf ?? 0) + (insuranceMonthlyRwf ?? 0);
+  const insuranceMonthlyRwf = 0;
   const monthlyTaxKnown = tax.monthlyRwf !== null;
+  const monthlyTotalRwf = monthlyPrincipalAndInterestRwf === null || !monthlyTaxKnown
+    ? null
+    : monthlyPrincipalAndInterestRwf + tax.monthlyRwf! + insuranceMonthlyRwf;
 
   const affordability = useMemo(() => {
     if (!profile) return null;
@@ -275,7 +276,7 @@ export function TaiseelHomeLoans({
     };
   }, [profile, tax.monthlyRwf, targetRatio]);
 
-  const withinAbility = affordability !== null && monthlyTotalRwf !== null
+  const withinAbility = affordability !== null && monthlyTotalRwf !== null && monthlyTaxKnown
     ? monthlyTotalRwf <= affordability.monthlyCapacity
     : null;
 
@@ -510,8 +511,10 @@ export function TaiseelHomeLoans({
             <div className={styles.abilityStatus}>
               {withinAbility === true ? <Check size={19} aria-hidden="true" /> : <Info size={18} aria-hidden="true" />}
               <div>
-                <strong>{withinAbility === null ? "Set up" : withinAbility ? "Within" : "Above"} BuyAbility</strong>
-                <small>{affordability ? "Your max: " + formatRwf(affordability.maxPriceRwf) : "Add your income and deposit to check affordability."}</small>
+                <strong>{withinAbility === null ? (profile ? "Tax estimate needed" : "Set up") : withinAbility ? "Within" : "Above"} BuyAbility</strong>
+                <small>{affordability
+                  ? "Your max" + (monthlyTaxKnown ? ": " : " before property tax: ") + formatRwf(affordability.maxPriceRwf)
+                  : "Add your income and deposit to check affordability."}</small>
               </div>
               <button type="button" onClick={openResult}>{profile ? "Edit" : "Set up"}</button>
             </div>
@@ -540,7 +543,9 @@ export function TaiseelHomeLoans({
           <div><span>Original asking price</span><strong>{formatRwf(listingPriceRwf)}</strong></div>
           <div><span>Rental evidence</span><strong>Not available</strong></div>
         </div>
-        <p>{isLand ? "The estimate uses parcel area and a local transaction-price reference. It is not a formal valuation." : "The parcel estimate is land-only. It is not a valuation of the building or the full property."} Sale ranges and rental estimates are not shown without verified comparable records.</p>
+        <p>{isLand
+          ? "The estimate uses parcel area and a local transaction-price reference. It is not a formal valuation."
+          : "The parcel estimate is land-only, not a valuation of the building. " + (!hasListingPrice ? "Because no original home asking price is linked, principal and interest use this land-only estimate and do not include building value. " : "The linked asking price is used for principal and interest; the parcel estimate remains land-only.")} Sale ranges and rental estimates are not shown without verified comparable records.</p>
       </section>
 
       <div className={styles.rule} />
@@ -560,9 +565,7 @@ export function TaiseelHomeLoans({
             <div className={styles.paymentLine}><span>{tax.label}</span><strong>{formatRwf(tax.monthlyRwf)}</strong></div>
             <div className={styles.paymentLine}><span>Home insurance</span><strong>{formatRwf(insuranceMonthlyRwf)}</strong></div>
             <small className={styles.paymentNote}>
-              {isLand
-                ? "No home insurance is applied to land."
-                : "Insurance is not estimated until a real insurer quote is supplied. It is excluded from this total."}
+              "Home insurance is set to RWF 0 in this estimate. Any actual insurer premium is excluded."
               {!monthlyTaxKnown ? " Property tax is not included in the monthly total." : ""}
             </small>
           </div>
@@ -641,7 +644,7 @@ export function TaiseelHomeLoans({
               value: formatRwf(insuranceMonthlyRwf),
               detail: isLand
                 ? "Land does not receive a home-insurance charge in this calculator."
-                : "No insurance premium has been provided by an insurer, so the value is unavailable and excluded from the total."
+                : "Home insurance is set to RWF 0 in this estimate. Any actual insurer premium is excluded."
             }
           ].map((item) => {
             const isOpen = openBreakdown.includes(item.key);
