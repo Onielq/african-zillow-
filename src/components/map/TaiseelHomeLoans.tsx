@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import {
   Calculator,
   CalendarDays,
-  Check,
+  CircleCheck,
   ChevronDown,
   Home,
   Info,
@@ -19,10 +19,10 @@ import styles from "./taiseel-home-loans.module.css";
 type Profile = {
   location: string;
   credit: string;
-  income: number;
-  down: number;
-  debt: number;
-  targetPayment: number | null;
+  annualIncomeRwf: number;
+  downPaymentRwf: number;
+  monthlyDebtRwf: number;
+  targetPaymentRwf: number | null;
 };
 
 type FormValues = {
@@ -33,25 +33,49 @@ type FormValues = {
   debt: string;
 };
 
+type PropertyTaxEstimate = {
+  monthlyRwf: number | null;
+  annualRwf: number | null;
+  label: string;
+  note: string;
+};
+
 type ModalView = "form" | "result" | null;
 
 type TaiseelHomeLoansProps = {
   listingPriceRwf: number | null;
   estimatedPriceRwf: number | null;
+  parcelAreaSqm?: number | null;
+  propertyType?: string | null;
+  districtName?: string | null;
+  zoningDescription?: string | null;
 };
 
-const FX = 1460;
 const OFFER_BASELINE_USD = 439900;
-const MIN_DOWN_RWF = 2190000;
-const CREDIT_RATES: Record<string, number> = {
-  "Below 580": 9.4,
-  "580 - 619": 8.6,
-  "620 - 659": 7.9,
-  "660 - 719": 7.38,
-  "720 - 759": 7,
-  "760+": 6.75
-};
-const STATES = "Alabama,Alaska,Arizona,Arkansas,California,Colorado,Connecticut,Delaware,District of Columbia,Florida,Georgia,Hawaii,Idaho,Illinois,Indiana,Iowa,Kansas,Kentucky,Louisiana,Maine,Maryland,Massachusetts,Michigan,Minnesota,Mississippi,Missouri,Montana,Nebraska,Nevada,New Hampshire,New Jersey,New Mexico,New York,North Carolina,North Dakota,Ohio,Oklahoma,Oregon,Pennsylvania,Rhode Island,South Carolina,South Dakota,Tennessee,Texas,Utah,Vermont,Virginia,Washington,West Virginia,Wisconsin,Wyoming".split(",");
+
+// Fixed Rwanda planning assumptions. No rate or term input is shown to buyers.
+const ANNUAL_INTEREST_RATE = 12;
+const LOAN_TERM_YEARS = 20;
+const PAYMENT_TO_INCOME_RATIO = 0.4;
+const MINIMUM_DOWN_PAYMENT_RATIO = 0.2;
+const HOME_INSURANCE_ANNUAL_RATE = 0.0015;
+
+const CREDIT_SCORE_OPTIONS = [
+  "Below 580", "580 - 619", "620 - 659",
+  "660 - 719", "720 - 759", "760+"
+];
+
+const RWANDA_DISTRICTS = [
+  "Bugesera", "Burera", "Gakenke", "Gasabo", "Gatsibo", "Gicumbi",
+  "Gisagara", "Huye", "Kamonyi", "Karongi", "Kayonza", "Kicukiro",
+  "Kirehe", "Muhanga", "Musanze", "Ngoma", "Ngororero", "Nyabihu",
+  "Nyagatare", "Nyamagabe", "Nyamasheke", "Nyanza", "Nyarugenge",
+  "Nyaruguru", "Rubavu", "Ruhango", "Rulindo", "Rusizi", "Rutsiro",
+  "Rwamagana"
+];
+
+const ACCESSIBLE_DISTRICTS = new Set(["Gasabo", "Kicukiro", "Nyarugenge", "Bugesera"]);
+
 const OFFER_STRENGTHS = {
   Strong: { multiplier: 438000 / OFFER_BASELINE_USD, chance: "Over 90% chance of a winning offer", tone: "strong" },
   Competitive: { multiplier: 436000 / OFFER_BASELINE_USD, chance: "Over 70% chance of a winning offer", tone: "medium" },
@@ -60,103 +84,206 @@ const OFFER_STRENGTHS = {
 };
 type OfferStrength = keyof typeof OFFER_STRENGTHS;
 
-const DEFAULT_PROFILE: Profile = {
-  location: "Arizona",
-  credit: "660 - 719",
-  income: 30000,
-  down: 89800,
-  debt: 2000,
-  targetPayment: null
-};
-
-const STATES_OPTIONS = STATES.map((state) => ({ value: state, label: state }));
-
 function numberFromInput(value: string) {
-  return Number(value.replace(/[^\d.]/g, "")) || 0;
+  return Number(value.replace(/[^\\d.]/g, "")) || 0;
 }
 
-function toRwf(usd: number) {
-  return Math.round(usd * FX);
+function formatRwf(valueRwf: number | null | undefined, step = 1) {
+  if (typeof valueRwf !== "number" || !Number.isFinite(valueRwf)) return "RWF --";
+  const rounded = Math.round(valueRwf / step) * step;
+  return "RWF " + rounded.toLocaleString("en-RW");
 }
 
-function formatRwf(usd: number, step = 1000) {
-  const value = Math.round((usd * FX) / step) * step;
-  return "RWF " + value.toLocaleString("en-US");
-}
-
-function formatRwfInput(usd: number) {
-  return String(toRwf(usd).toLocaleString("en-US"));
+function formatRwfInput(valueRwf: number) {
+  return String(Math.round(valueRwf).toLocaleString("en-RW"));
 }
 
 function formatRwfMillions(amountRwf: number) {
-  return "RWF " + Math.round(amountRwf / 1_000_000).toLocaleString("en-US") + "M";
+  if (amountRwf >= 1_000_000) {
+    return "RWF " + (amountRwf / 1_000_000).toLocaleString("en-RW", {
+      minimumFractionDigits: amountRwf % 1_000_000 === 0 ? 0 : 1,
+      maximumFractionDigits: 1
+    }) + "M";
+  }
+  return formatRwf(amountRwf);
 }
 
 function isValidRwfPrice(value: number | null | undefined): value is number {
   return typeof value === "number" && Number.isFinite(value) && value > 0;
 }
 
-function paymentFactor(rate: number) {
-  const monthlyRate = rate / 1200;
-  return monthlyRate / (1 - Math.pow(1 + monthlyRate, -360));
+function isLandProperty(propertyType: string | null | undefined) {
+  const kind = (propertyType ?? "").trim().toLocaleLowerCase("en");
+  if (!kind) return true;
+  if (/(house|home|apartment|flat|townhouse|villa|building|office|warehouse|retail unit|shop)/i.test(kind)) {
+    return !/(vacant|bare|undeveloped)/i.test(kind);
+  }
+  return /(land|plot|lot|vacant|parcel|site)/i.test(kind) || !kind;
 }
 
-const factorAtDefaultRate = paymentFactor(7.38);
-const paymentPriceSlope =
-  ((10301 - factorAtDefaultRate * (1329089 - 89800)) -
-    (7000 - factorAtDefaultRate * (928765 - 89800))) /
-  (1329089 - 928765);
-const paymentPriceIntercept =
-  7000 - factorAtDefaultRate * (928765 - 89800) - paymentPriceSlope * 928765;
-
-function estimatePayment(price: number, down: number, rate: number) {
-  return paymentFactor(rate) * Math.max(0, price - down) + paymentPriceSlope * price + paymentPriceIntercept;
+function getLandTaxBand(districtName: string, zoningDescription: string) {
+  const zone = zoningDescription.toLocaleLowerCase("en");
+  if (/afforestation|forest|agricultur|livestock|\\bfarm\\b|\\baf\\b/.test(zone)) {
+    return { min: 0, max: 0.4, midpoint: 0.2, use: "agricultural" };
+  }
+  const commercial = /\\bc[1-9]\\b|commercial|retail|office|warehouse|industrial|\\bi[1-9]\\b|open space|recreation|public facility/.test(zone);
+  const residential = /\\br[1-4]a?\\b|residential|house|home|apartment|flat|villa/.test(zone);
+  const isKigali = districtName === "Gasabo" || districtName === "Kicukiro" || districtName === "Nyarugenge";
+  if (isKigali) {
+    if (commercial) return { min: 20, max: 80, midpoint: 50, use: "commercial / industrial / open space" };
+    if (residential) return { min: 10, max: 80, midpoint: 45, use: "residential" };
+    return { min: 0, max: 80, midpoint: 40, use: "not classified" };
+  }
+  // Bugesera's local CBD / suburban / neighbourhood class is not present in
+  // the parcel feed, so retain the full statutory band instead of guessing.
+  if (commercial) return { min: 0, max: 80, midpoint: 40, use: "commercial / industrial / open space" };
+  if (residential) return { min: 0, max: 80, midpoint: 40, use: "residential" };
+  return { min: 0, max: 80, midpoint: 40, use: "not classified" };
 }
 
-function priceForPayment(monthlyPayment: number, down: number, rate: number) {
-  return (monthlyPayment - paymentPriceIntercept + paymentFactor(rate) * down) /
-    (paymentFactor(rate) + paymentPriceSlope);
-}
+function estimatePropertyTax({
+  referencePriceRwf,
+  parcelAreaSqm,
+  propertyType,
+  districtName,
+  zoningDescription
+}: {
+  referencePriceRwf: number | null;
+  parcelAreaSqm: number | null;
+  propertyType: string;
+  districtName: string;
+  zoningDescription: string;
+}): PropertyTaxEstimate {
+  if (isLandProperty(propertyType)) {
+    if (parcelAreaSqm === null || !Number.isFinite(parcelAreaSqm) || parcelAreaSqm <= 0) {
+      return {
+        monthlyRwf: null,
+        annualRwf: null,
+        label: "Property tax",
+        note: "Land tax is charged per square metre. The registered parcel area is not available, so no amount is estimated."
+      };
+    }
+    const band = getLandTaxBand(districtName, zoningDescription);
+    const taxableArea = band.use === "agricultural"
+      ? Math.max(0, parcelAreaSqm - 20_000)
+      : parcelAreaSqm;
+    const annualRwf = taxableArea * band.midpoint;
+    return {
+      monthlyRwf: annualRwf / 12,
+      annualRwf,
+      label: "Property tax",
+      note: band.use === "agricultural"
+        ? "Land tax estimate uses " + band.midpoint.toLocaleString("en-RW") + " RWF/m²/year. The first 20,000 m² of qualifying agricultural, livestock or forestry land is excluded."
+        : "Land tax estimate for " + districtName + " uses " + band.midpoint.toLocaleString("en-RW") +
+          " RWF/m²/year, the midpoint of the published planning band (" + band.min + "–" + band.max +
+          " RWF/m²/year) for " + band.use + " land. The actual rate is set by the District Council or City of Kigali and the local area class."
+    };
+  }
 
-function calculate(profile: Profile) {
-  const rate = CREDIT_RATES[profile.credit];
-  const maxPayment = Math.max(0, Math.round((profile.income / 12) * (12301 / 2500) - profile.debt));
-  const maxPrice = Math.max(profile.down, Math.round(priceForPayment(maxPayment, profile.down, rate)));
-  const targetPayment = profile.targetPayment ?? Math.round((maxPayment * 0.68) / 100) * 100;
-  const targetPrice = Math.min(
-    maxPrice,
-    Math.max(profile.down, Math.round(priceForPayment(targetPayment, profile.down, rate)))
-  );
+  if (referencePriceRwf === null) {
+    return {
+      monthlyRwf: null,
+      annualRwf: null,
+      label: "Property tax",
+      note: "A linked asking price or estimated property value is required for the building-tax estimate."
+    };
+  }
+
+  const kind = propertyType.toLocaleLowerCase("en");
+  const rate = /industrial|factory/.test(kind) ? 0.001
+    : /commercial|office|retail|warehouse|shop/.test(kind) ? 0.003
+      : 0.005;
+  const annualRwf = referencePriceRwf * rate;
   return {
-    rate,
-    maxPayment,
-    maxPrice,
-    targetPayment,
-    targetPrice,
-    closingCosts: Math.round((targetPrice * 0.022) / 100) * 100,
-    points: Math.round(((maxPrice - profile.down) * 0.011054) / 100) * 100
+    monthlyRwf: annualRwf / 12,
+    annualRwf,
+    label: "Property tax",
+    note: (rate * 100).toFixed(2) + "% of the linked asking price or estimated value as a planning proxy for the market value of the building and related plot. RRA's final assessment may differ."
   };
 }
 
-function defaultFormValues(profile: Profile): FormValues {
+function monthlyLoanPayment(principalRwf: number, annualRate = ANNUAL_INTEREST_RATE, termYears = LOAN_TERM_YEARS) {
+  if (!Number.isFinite(principalRwf) || principalRwf <= 0) return 0;
+  const months = termYears * 12;
+  const monthlyRate = annualRate / 1200;
+  if (monthlyRate === 0) return principalRwf / months;
+  const factor = Math.pow(1 + monthlyRate, months);
+  return principalRwf * monthlyRate * factor / (factor - 1);
+}
+
+function loanPrincipalForPayment(paymentRwf: number, annualRate = ANNUAL_INTEREST_RATE, termYears = LOAN_TERM_YEARS) {
+  if (!Number.isFinite(paymentRwf) || paymentRwf <= 0) return 0;
+  const months = termYears * 12;
+  const monthlyRate = annualRate / 1200;
+  if (monthlyRate === 0) return paymentRwf * months;
+  const factor = Math.pow(1 + monthlyRate, months);
+  return paymentRwf * (factor - 1) / (monthlyRate * factor);
+}
+
+function calculate(
+  profile: Profile,
+  referencePriceRwf: number | null,
+  monthlyTaxRwf: number | null,
+  monthlyInsuranceRwf: number
+) {
+  const minimumDownPaymentRwf = referencePriceRwf === null
+    ? 0
+    : referencePriceRwf * MINIMUM_DOWN_PAYMENT_RATIO;
+  const downPaymentRwf = Math.max(profile.downPaymentRwf, minimumDownPaymentRwf);
+  const maxPaymentRwf = Math.max(
+    0,
+    profile.annualIncomeRwf / 12 * PAYMENT_TO_INCOME_RATIO - profile.monthlyDebtRwf
+  );
+  const knownMonthlyCosts = (monthlyTaxRwf ?? 0) + monthlyInsuranceRwf;
+  const maxLoanRwf = loanPrincipalForPayment(Math.max(0, maxPaymentRwf - knownMonthlyCosts));
+  const maxPriceRwf = downPaymentRwf + maxLoanRwf;
+  const targetPaymentRwf = Math.min(
+    maxPaymentRwf,
+    Math.max(0, profile.targetPaymentRwf ?? maxPaymentRwf * 0.68)
+  );
+  const targetLoanRwf = loanPrincipalForPayment(Math.max(0, targetPaymentRwf - knownMonthlyCosts));
+  const targetPriceRwf = downPaymentRwf + targetLoanRwf;
   return {
-    location: profile.location,
-    credit: profile.credit,
-    income: formatRwfInput(profile.income),
-    down: formatRwfInput(profile.down),
-    debt: formatRwfInput(profile.debt)
+    maxPaymentRwf,
+    maxPriceRwf,
+    targetPaymentRwf,
+    targetPriceRwf,
+    downPaymentRwf,
+    minimumDownPaymentRwf,
+    closingCostsRwf: null as number | null
+  };
+}
+
+function defaultFormValues(location: string, minimumDownPaymentRwf: number): FormValues {
+  return {
+    location,
+    credit: "660 - 719",
+    income: "",
+    down: minimumDownPaymentRwf > 0 ? formatRwfInput(minimumDownPaymentRwf) : "",
+    debt: "0"
   };
 }
 
 export function TaiseelHomeLoans({
   listingPriceRwf,
-  estimatedPriceRwf
+  estimatedPriceRwf,
+  parcelAreaSqm = null,
+  propertyType = "land",
+  districtName = "Gasabo",
+  zoningDescription = ""
 }: TaiseelHomeLoansProps) {
   const [offerStrength, setOfferStrength] = useState<OfferStrength>("Strong");
   const [profile, setProfile] = useState<Profile | null>(null);
   const [saved, setSaved] = useState(false);
   const [modal, setModal] = useState<ModalView>(null);
-  const [draft, setDraft] = useState<FormValues>(defaultFormValues(DEFAULT_PROFILE));
+  const initialDistrict = ACCESSIBLE_DISTRICTS.has(districtName ?? "") ? districtName! : "Gasabo";
+  const [draft, setDraft] = useState<FormValues>(() =>
+    defaultFormValues(initialDistrict, isValidRwfPrice(listingPriceRwf)
+      ? listingPriceRwf * MINIMUM_DOWN_PAYMENT_RATIO
+      : isValidRwfPrice(estimatedPriceRwf)
+        ? estimatedPriceRwf * MINIMUM_DOWN_PAYMENT_RATIO
+        : 0)
+  );
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [targetPaymentInput, setTargetPaymentInput] = useState("");
   const [downPaymentInput, setDownPaymentInput] = useState("");
@@ -189,15 +316,51 @@ export function TaiseelHomeLoans({
   const currentOfferPriceRwf = priceReferenceRwf === null
     ? null
     : priceReferenceRwf * currentOffer.multiplier;
-  const payment = useMemo(() => (profile ? calculate(profile) : null), [profile]);
+  const minimumDownPaymentRwf = priceReferenceRwf === null
+    ? 0
+    : priceReferenceRwf * MINIMUM_DOWN_PAYMENT_RATIO;
+  const activeDistrict = profile?.location ?? districtName ?? "Gasabo";
+  const resolvedPropertyType = propertyType ?? "land";
+  const tax = useMemo(() => estimatePropertyTax({
+    referencePriceRwf: priceReferenceRwf,
+    parcelAreaSqm,
+    propertyType: resolvedPropertyType,
+    districtName: activeDistrict,
+    zoningDescription
+  }), [priceReferenceRwf, parcelAreaSqm, resolvedPropertyType, activeDistrict, zoningDescription]);
+  const isLand = isLandProperty(resolvedPropertyType);
+  const monthlyInsuranceRwf = isLand
+    ? 0
+    : priceReferenceRwf === null
+      ? null
+      : priceReferenceRwf * HOME_INSURANCE_ANNUAL_RATE / 12;
+  const currentDownPaymentRwf = Math.max(
+    profile?.downPaymentRwf ?? minimumDownPaymentRwf,
+    minimumDownPaymentRwf
+  );
+  const currentPrincipalAndInterestRwf = priceReferenceRwf === null
+    ? null
+    : monthlyLoanPayment(Math.max(0, priceReferenceRwf - currentDownPaymentRwf));
+  const monthlyPaymentTotalRwf = currentPrincipalAndInterestRwf === null ||
+      tax.monthlyRwf === null || monthlyInsuranceRwf === null
+    ? null
+    : currentPrincipalAndInterestRwf + tax.monthlyRwf + monthlyInsuranceRwf;
+  const payment = useMemo(() => profile
+    ? calculate(profile, priceReferenceRwf, tax.monthlyRwf, monthlyInsuranceRwf ?? 0)
+    : null, [profile, priceReferenceRwf, tax.monthlyRwf, monthlyInsuranceRwf]);
   const withinAbility = Boolean(
-    saved && profile && payment && priceReferenceRwf !== null &&
-    priceReferenceRwf / FX <= payment.maxPrice
+    saved && payment && monthlyPaymentTotalRwf !== null &&
+    monthlyPaymentTotalRwf <= payment.maxPaymentRwf
   );
 
   function openForm() {
-    const next = profile ?? DEFAULT_PROFILE;
-    setDraft(defaultFormValues(next));
+    setDraft(profile ? {
+      location: profile.location,
+      credit: profile.credit,
+      income: formatRwfInput(profile.annualIncomeRwf),
+      down: formatRwfInput(Math.max(profile.downPaymentRwf, minimumDownPaymentRwf)),
+      debt: formatRwfInput(profile.monthlyDebtRwf)
+    } : defaultFormValues(initialDistrict, minimumDownPaymentRwf));
     setFormErrors({});
     setModal("form");
   }
@@ -208,8 +371,8 @@ export function TaiseelHomeLoans({
       return;
     }
     const result = calculate(profile);
-    setTargetPaymentInput(formatRwfInput(result.targetPayment));
-    setDownPaymentInput(formatRwfInput(profile.down));
+    setTargetPaymentInput(formatRwfInput(result.targetPaymentRwf));
+    setDownPaymentInput(formatRwfInput(result.downPaymentRwf));
     setShowMeaning(false);
     setModal("result");
   }
@@ -224,50 +387,50 @@ export function TaiseelHomeLoans({
     const debtRwf = numberFromInput(draft.debt);
     const errors: Record<string, string> = {};
     if (incomeRwf <= 0) errors.income = "Enter your annual income.";
-    if (downRwf < MIN_DOWN_RWF) errors.down = "Down payment must be at least RWF 2,190,000.";
+    if (downRwf < minimumDownPaymentRwf) {
+      errors.down = "Down payment must be at least " + formatRwf(minimumDownPaymentRwf) + " (20% of the property price).";
+    }
     if (!draft.debt.trim()) errors.debt = "Enter your monthly debt.";
     setFormErrors(errors);
     if (Object.keys(errors).length) return;
 
-    setProfile({
+    const nextProfile: Profile = {
       location: draft.location,
       credit: draft.credit,
-      income: incomeRwf / FX,
-      down: downRwf / FX,
-      debt: debtRwf / FX,
-      targetPayment: null
-    });
+      annualIncomeRwf: incomeRwf,
+      downPaymentRwf: downRwf,
+      monthlyDebtRwf: debtRwf,
+      targetPaymentRwf: null
+    };
+    setProfile(nextProfile);
     setSaved(false);
-    const initial = calculate({
-      location: draft.location,
-      credit: draft.credit,
-      income: incomeRwf / FX,
-      down: downRwf / FX,
-      debt: debtRwf / FX,
-      targetPayment: null
-    });
-    setTargetPaymentInput(formatRwfInput(initial.targetPayment));
-    setDownPaymentInput(formatRwfInput(downRwf / FX));
+    const initial = calculate(nextProfile, priceReferenceRwf, tax.monthlyRwf, monthlyInsuranceRwf ?? 0);
+    setTargetPaymentInput(formatRwfInput(initial.targetPaymentRwf));
+    setDownPaymentInput(formatRwfInput(downRwf));
     setModal("result");
   }
 
   function updateTargetPayment(value: string) {
     setTargetPaymentInput(value);
     if (!profile) return;
-    setProfile({ ...profile, targetPayment: numberFromInput(value) / FX });
+    setProfile({ ...profile, targetPaymentRwf: numberFromInput(value) });
   }
 
   function updateDownPayment(value: string) {
     setDownPaymentInput(value);
     if (!profile) return;
-    setProfile({ ...profile, down: numberFromInput(value) / FX });
+    setProfile({ ...profile, downPaymentRwf: Math.max(numberFromInput(value), minimumDownPaymentRwf) });
   }
 
   function updateSlider(value: number) {
     if (!profile || !payment) return;
-    const targetPrice = Math.min(payment.maxPrice, (value / 1000 / 1.05) * payment.maxPrice);
-    const nextPayment = Math.max(0, estimatePayment(targetPrice, profile.down, payment.rate));
-    setProfile({ ...profile, targetPayment: nextPayment });
+    const targetPrice = Math.min(
+      payment.maxPriceRwf,
+      minimumDownPaymentRwf + (payment.maxPriceRwf - minimumDownPaymentRwf) * (value / 1000)
+    );
+    const targetPrincipal = Math.max(0, targetPrice - payment.downPaymentRwf);
+    const nextPayment = monthlyLoanPayment(targetPrincipal) + (tax.monthlyRwf ?? 0) + (monthlyInsuranceRwf ?? 0);
+    setProfile({ ...profile, targetPaymentRwf: nextPayment });
     setTargetPaymentInput(formatRwfInput(nextPayment));
   }
 
@@ -280,9 +443,9 @@ export function TaiseelHomeLoans({
   const comparisonRows = priceReferenceRwf === null
     ? []
     : [5, 10, 20, 25].map((downPercent) => {
-        const referencePriceUsd = priceReferenceRwf / FX;
-        const down = referencePriceUsd * downPercent / 100;
-        const monthly = paymentFactor(6.99) * (referencePriceUsd - down) + 452;
+        const down = priceReferenceRwf * downPercent / 100;
+        const monthly = monthlyLoanPayment(priceReferenceRwf - down) +
+          (tax.monthlyRwf ?? 0) + (monthlyInsuranceRwf ?? 0);
         return { downPercent, down, monthly };
       });
 
@@ -325,7 +488,11 @@ export function TaiseelHomeLoans({
                         value={draft.location}
                         onChange={(event) => setDraft({ ...draft, location: event.target.value })}
                       >
-                        {STATES_OPTIONS.map((state) => <option key={state.value} value={state.value}>{state.label}</option>)}
+                        {RWANDA_DISTRICTS.map((district) => (
+                          <option key={district} value={district} disabled={!ACCESSIBLE_DISTRICTS.has(district)}>
+                            {district}{ACCESSIBLE_DISTRICTS.has(district) ? "" : " · Not in pilot"}
+                          </option>
+                        ))}
                       </select>
                     </label>
                     <label className={styles.field}>
@@ -365,7 +532,9 @@ export function TaiseelHomeLoans({
                           aria-invalid={Boolean(formErrors.down)}
                         />
                       </div>
-                      <small className={styles.help}>At least RWF 2,190,000</small>
+                      <small className={styles.help}>
+                        At least {minimumDownPaymentRwf > 0 ? formatRwf(minimumDownPaymentRwf) : "20% of the selected property price"}.
+                      </small>
                       {formErrors.down && <small className={styles.error}>{formErrors.down}</small>}
                     </label>
                     <label className={styles.field}>
@@ -396,7 +565,7 @@ export function TaiseelHomeLoans({
               <>
                 <div className={styles.dialogBody}>
                   <div className={styles.targetHeader}>Target home price</div>
-                  <div className={styles.targetPrice}>{formatRwf(payment.targetPrice)}</div>
+                  <div className={styles.targetPrice}>{formatRwf(payment.targetPriceRwf)}</div>
                   <button className={styles.meaningButton} type="button" onClick={() => setShowMeaning(!showMeaning)}>
                     What this means
                   </button>
@@ -411,13 +580,13 @@ export function TaiseelHomeLoans({
                       type="range"
                       min="0"
                       max="1000"
-                      value={Math.round(Math.min(1000, Math.max(0, (payment.targetPrice / payment.maxPrice) * 1050)))}
+                      value={payment.maxPriceRwf <= payment.downPaymentRwf ? 0 : Math.round(Math.min(1000, Math.max(0, ((payment.targetPriceRwf - payment.downPaymentRwf) / (payment.maxPriceRwf - payment.downPaymentRwf)) * 1000)))}
                       onChange={(event) => updateSlider(Number(event.target.value))}
                       aria-label="Target home price"
                     />
                     <div className={styles.sliderLabels}>
                       <span>RWF 0</span>
-                      <span>Max: {formatRwf(payment.maxPrice)}</span>
+                      <span>Max property price: {formatRwf(payment.maxPriceRwf)}</span>
                     </div>
                   </div>
 
@@ -448,8 +617,8 @@ export function TaiseelHomeLoans({
                       </div>
                     </label>
                     <div className={styles.resultRow}>
-                      <span>Estimated closing costs</span>
-                      <strong>{formatRwf(payment.closingCosts)}</strong>
+                      <span>Monthly maximum payment</span>
+                      <strong>{formatRwf(payment.maxPaymentRwf)}/mo</strong>
                     </div>
                     <button className={styles.textAction} type="button" onClick={openForm}>
                       <Pencil size={13} /> Edit your info
@@ -458,12 +627,10 @@ export function TaiseelHomeLoans({
 
                   <div className={styles.offerDetails}>
                     <h4>What Taiseel Home Loans could offer</h4>
-                    <div><span>Max home price</span><strong>{formatRwf(payment.maxPrice)}</strong></div>
-                    <div><span>Max payment</span><strong>{formatRwf(payment.maxPayment, 100)}/mo</strong></div>
-                    <div><span>Loan option</span><strong>30 Year Fixed</strong></div>
-                    <div><span>Estimated interest rate</span><strong>{payment.rate.toFixed(2)}%</strong></div>
-                    <div><span>APR</span><strong>{(payment.rate + 0.9).toFixed(2)}%</strong></div>
-                    <div><span>Points</span><strong>{formatRwf(payment.points)} (2 points)</strong></div>
+                    <div><span>Maximum monthly payment</span><strong>{formatRwf(payment.maxPaymentRwf)}/mo</strong></div>
+                    <div><span>Estimated maximum property price</span><strong>{formatRwf(payment.maxPriceRwf)}</strong></div>
+                    <div><span>Interest rate assumption</span><strong>{ANNUAL_INTEREST_RATE}%</strong></div>
+                    <div><span>Loan period</span><strong>{LOAN_TERM_YEARS} years</strong></div>
                     <button className={styles.primaryButton} type="button" onClick={() => setToast("Pre-qualification is a demo. Nothing was submitted.")}>
                       Get pre-qualified
                     </button>
@@ -522,10 +689,10 @@ export function TaiseelHomeLoans({
               {priceReferenceRwf === null ? "No parcel price or estimate is available." : currentOffer.chance}
             </span>
             <div className={styles.abilityStatus}>
-              {withinAbility ? <Check size={20} aria-hidden="true" /> : <Minus size={20} aria-hidden="true" />}
+              {withinAbility ? <CircleCheck size={20} className={styles.abilityStatusSuccess} aria-hidden="true" /> : <Minus size={20} aria-hidden="true" />}
               <div>
                 <strong>{withinAbility ? "Within" : "Not within"} BuyAbility<sup>SM</sup></strong>
-                {withinAbility && payment && <small>Your max: {formatRwf(payment.maxPrice)}</small>}
+                {withinAbility && payment && <small>Your max: {formatRwf(payment.maxPaymentRwf)}/mo</small>}
               </div>
               <button type="button" onClick={openResult}>Edit</button>
             </div>
@@ -565,23 +732,33 @@ export function TaiseelHomeLoans({
         <div className={styles.paymentGrid}>
           <div className={styles.paymentSummary}>
             <span className={styles.mutedLabel}>Estimated payment</span>
-            <strong className={styles.monthlyPayment}>{formatRwf(2779, 100)}/mo</strong>
+            <strong className={styles.monthlyPayment}>
+              {monthlyPaymentTotalRwf !== null
+                ? formatRwf(monthlyPaymentTotalRwf) + "/mo"
+                : currentPrincipalAndInterestRwf !== null && monthlyInsuranceRwf !== null
+                  ? formatRwf(currentPrincipalAndInterestRwf + monthlyInsuranceRwf) + "/mo + tax"
+                  : "RWF --"}
+            </strong>
             <div className={styles.paymentBar} aria-label="Payment composition">
-              <span style={{ flex: 2327 }} />
-              <span style={{ flex: 305 }} />
-              <span style={{ flex: 147 }} />
+              <span style={{ flex: currentPrincipalAndInterestRwf ?? 0.001 }} />
+              <span style={{ flex: tax.monthlyRwf ?? 0.001 }} />
+              <span style={{ flex: monthlyInsuranceRwf ?? 0.001 }} />
             </div>
-            <div className={styles.paymentLine}><span>Principal &amp; interest</span><strong>{formatRwf(2327, 100)}</strong></div>
-            <div className={styles.paymentLine}><span>Property taxes</span><strong>{formatRwf(305, 100)}</strong></div>
-            <div className={styles.paymentLine}><span>Home insurance</span><strong>{formatRwf(147, 100)}</strong></div>
+            <div className={styles.paymentLine}><span>Principal &amp; interest</span><strong>{formatRwf(currentPrincipalAndInterestRwf)}</strong></div>
+            <div className={styles.paymentLine}><span>Property tax</span><strong>{formatRwf(tax.monthlyRwf)}</strong></div>
+            <div className={styles.paymentLine}><span>Home insurance</span><strong>{formatRwf(monthlyInsuranceRwf)}</strong></div>
+            <p className={styles.paymentNote}>{isLand
+              ? "Land has no home-insurance charge. Property tax is calculated by parcel area and its location / land-use rate band."
+              : "Home insurance uses a 0.15% annual planning estimate. Building tax uses the linked value and property use."}</p>
+            {tax.monthlyRwf === null ? <p className={styles.paymentNote}>The total excludes property tax because the required parcel area or property value is missing.</p> : null}
           </div>
 
           <div className={styles.knowAbility}>
             <h4>Know your BuyAbility<sup>SM</sup></h4>
             <p>Tell us a few details to see if this home is a good fit for you.</p>
             <div className={styles.targetSummary}>
-              <span>Your target <strong>{payment ? formatRwf(payment.targetPrice) : "RWF --"}</strong></span>
-              <span>Your max <strong>{payment ? formatRwf(payment.maxPrice) : "RWF --"}</strong></span>
+              <span>Your target <strong>{payment ? formatRwf(payment.targetPriceRwf) : "RWF --"}</strong></span>
+              <span>Your max <strong>{payment ? formatRwf(payment.maxPaymentRwf) + "/mo" : "RWF --"}</strong></span>
             </div>
             <button className={styles.outlineButton} type="button" onClick={openForm}>
               <Calculator size={14} /> Customize with BuyAbility<sup>SM</sup>
@@ -615,9 +792,9 @@ export function TaiseelHomeLoans({
           <h4>Payment breakdown</h4>
           <p>Explore the cost of this home by adjusting the details below.</p>
           {[
-            { key: "principal", label: "Principal & interest", value: formatRwf(2327, 100), detail: "Monthly loan payment over 30 years." },
-            { key: "tax", label: "Property taxes", value: formatRwf(305, 100), detail: "Estimated from the county tax rate." },
-            { key: "insurance", label: "Home insurance", value: formatRwf(147, 100), detail: "Estimated homeowners insurance." }
+            { key: "principal", label: "Principal & interest", value: formatRwf(currentPrincipalAndInterestRwf), detail: "Calculated from the " + priceReferenceLabel.toLocaleLowerCase("en") + " less the down payment, at " + ANNUAL_INTEREST_RATE + "% over " + LOAN_TERM_YEARS + " years." },
+            { key: "tax", label: "Property tax", value: formatRwf(tax.monthlyRwf), detail: tax.note },
+            { key: "insurance", label: "Home insurance", value: formatRwf(monthlyInsuranceRwf), detail: isLand ? "No home-insurance charge is applied to undeveloped land." : "Planning estimate using a 0.15% annual private-dwelling insurance rate on the linked value. The final premium depends on the insurer's valuation and cover." }
           ].map((item) => {
             const isOpen = openBreakdown.includes(item.key);
             return (
