@@ -72,7 +72,10 @@ test("buyer checks connect offer insights and payment estimates to Rwanda parcel
   assert.match(component, /monthlyLoanPayment\(/);
   assert.match(component, /LAND_TAX_MAX_RWF_PER_SQM = 80/);
   assert.match(component, /area \* LAND_TAX_MAX_RWF_PER_SQM/);
-  assert.match(component, /insuranceMonthlyRwf = isLand \? 0 : null/);
+  assert.match(component, /insuranceMonthlyRwf = 0/);
+  assert.match(component, /monthlyTaxKnown/);
+  assert.match(component, /Tax estimate needed/);
+  assert.match(component, /Estimated land value \\(parcel only\\)/);
   assert.match(component, /BNR_WEIGHTED_AVERAGE_LENDING_RATE = 15\.87/);
   assert.match(component, /0\.005/);
   assert.match(component, /0\.003/);
