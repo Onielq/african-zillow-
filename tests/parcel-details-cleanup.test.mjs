@@ -77,7 +77,7 @@ test("buyer checks connect offer insights and payment estimates to Rwanda parcel
   assert.match(component, /priceReferenceRwf - effectiveDownPaymentRwf/);
   assert.match(component, /monthlyLoanPayment\(/);
   assert.match(component, /LAND_TAX_MAX_RWF_PER_SQM = 80/);
-  assert.match(component, /area \* LAND_TAX_MAX_RWF_PER_SQM/);
+  assert.match(component, /taxableLandArea \* LAND_TAX_MAX_RWF_PER_SQM/);
   assert.match(component, /parcelLocation/);
   assert.match(component, /District Council or City of Kigali/);
   assert.match(component, /first 20,000 m²/);
