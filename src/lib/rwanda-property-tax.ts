@@ -7,6 +7,7 @@ export type ParcelPropertyUse =
   | "residential"
   | "commercial"
   | "industrial"
+  | "small-business"
   | "residential-reserve";
 
 export type LandTaxEstimate = {
@@ -57,7 +58,7 @@ export function getBuildingPropertyTaxRate(
     return 0.005;
   }
   if (propertyUse === "commercial") return 0.003;
-  if (propertyUse === "industrial") return 0.001;
+  if (propertyUse === "industrial" || propertyUse === "small-business") return 0.001;
   return null;
 }
 
