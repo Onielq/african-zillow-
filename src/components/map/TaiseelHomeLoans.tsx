@@ -550,7 +550,7 @@ export function TaiseelHomeLoans({
             <small className={styles.paymentNote}>
               {isLand
                 ? "No home insurance is applied to land."
-                : "Insurance is not estimated until a real insurer quote is supplied."}
+                : "Insurance is not estimated until a real insurer quote is supplied. It is excluded from this total."}
               {!monthlyTaxKnown ? " Property tax is not included in the monthly total." : ""}
             </small>
           </div>
@@ -633,6 +633,7 @@ export function TaiseelHomeLoans({
           })}
           <a className={styles.taxSource} href="https://www.rra.gov.rw/en/domestic-tax-services/local-government-taxes/default-title" target="_blank" rel="noreferrer">Rwanda Revenue Authority · Immovable property tax ↗</a>
           <small className={styles.paymentNote}>Rate assumption: BNR reported a 15.87% weighted average lending rate in Q3 2026. This is a general lending benchmark, not a published mortgage quote. Replace it with a written bank offer before making a borrowing decision.</small>
+          <a className={styles.taxSource} href="https://www.bnr.rw/documents/MPC_Press_Release_English_Version_November_2026.pdf#page=2" target="_blank" rel="noreferrer">National Bank of Rwanda · Q3 2026 lending rate ↗</a>
         </div>
       </section>
 
