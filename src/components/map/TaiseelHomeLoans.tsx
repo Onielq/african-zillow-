@@ -571,7 +571,7 @@ export function TaiseelHomeLoans({
                   </button>
                   {showMeaning && (
                     <p className={styles.meaningText}>
-                      Your target price is based on your target monthly payment and down payment. Your max is the most this estimate supports.
+                      Your target price is based on the monthly payment you choose and your down payment. Your max is the maximum monthly payment estimate from your annual income, less your current monthly debt.
                     </p>
                   )}
 
