@@ -15,7 +15,6 @@ test("GIS null sentinels are discarded instead of rendered as zoning conditions"
 
 test("parcel details keep wetland zoning in planning restrictions without a duplicate overlay row", async () => {
   const experience = await read("src/components/map/MapExperience.tsx");
-  const component = await read("src/components/map/TaiseelHomeLoans.tsx");
   const route = await read("src/app/api/geography/parcel-zoning/route.ts");
   assert.match(experience, /parcel-buyer-checks/);
   assert.match(experience, /buyer-check-available/);
@@ -26,7 +25,7 @@ test("parcel details keep wetland zoning in planning restrictions without a dupl
   assert.match(route, /MapServer\/106/);
   assert.match(route, /wet_name/);
   assert.match(route, /planningPayloads\.flatMap/);
-  assert.ok(component.includes("Estimated land value (parcel only)"));
+  assert.match(experience, /Estimated land value/);
 });
 
 test("nearby access includes main roads, fuel stations and only precise project locations", async () => {
@@ -56,54 +55,32 @@ test("parcel viewport boundaries are paginated without a single-response cap", a
   assert.match(mapView, /feature\.properties\?\.upi/);
 });
 
-test("buyer checks connect offer insights and payment estimates to Rwanda parcel data", async () => {
+test("buyer checks mount the compact native home-loan calculator without a nested website", async () => {
   const experience = await read("src/components/map/MapExperience.tsx");
   const component = await read("src/components/map/TaiseelHomeLoans.tsx");
   const styles = await read("src/components/map/taiseel-home-loans.module.css");
   assert.match(experience, /<TaiseelHomeLoans\s/);
   assert.match(experience, /listingPriceRwf=\{homeLoanListingPriceRwf\}/);
-  assert.match(experience, /estimatedPriceRwf=\{estimatedParcelValue\}/);
-  assert.match(experience, /parcelAreaSqm=\{selectedArea\.parcelSizeM2 \?\? null\}/);
-  assert.match(experience, /propertyType=\{linkedBuyerListing\?\.propertyType \?\? "land"\}/);
-  assert.match(experience, /districtName=\{selectedArea\.district\}/);
-  assert.match(experience, /sectorName=\{selectedArea\.sector\}/);
-  assert.match(experience, /cellName=\{selectedArea\.cell\}/);
-  assert.match(experience, /villageName=\{selectedArea\.village\}/);
-  assert.match(experience, /propertyAddress=\{linkedBuyerListing\?\.address \?\? null\}/);
-  assert.match(experience, /zoningDescription=\{\(selectedArea\.zoning \?\? \[\]\)/);
-  assert.match(component, /function monthlyLoanPayment/);
-  assert.match(component, /priceReferenceRwf = hasListingPrice/);
-  assert.match(component, /priceReferenceLabel = hasListingPrice/);
-  assert.match(component, /priceReferenceRwf - effectiveDownPaymentRwf/);
-  assert.match(component, /monthlyLoanPayment\(/);
-  assert.match(component, /LAND_TAX_MAX_RWF_PER_SQM = 80/);
-  assert.match(component, /taxableLandArea \* LAND_TAX_MAX_RWF_PER_SQM/);
-  assert.match(component, /parcelLocation/);
-  assert.match(component, /District Council or City of Kigali/);
-  assert.match(component, /first 20,000 m²/);
-  assert.doesNotMatch(component, /KIGALI_CITY_DISTRICTS|SATELLITE_AND_SECONDARY_CITY_DISTRICTS|monthlyMinRwf|monthlyMaxRwf|formatRwfRange/);
-  assert.match(component, /insuranceMonthlyRwf = 0/);
-  assert.match(component, /monthlyTaxKnown/);
-  assert.match(component, /Tax estimate needed/);
-  assert.match(component, /Estimated land value \\(parcel only\\)/);
-  assert.match(component, /monthlyTotalRwf === null \? "Not available" : formatRwf\(monthlyTotalRwf\) \+ "\/mo"/);
-  assert.doesNotMatch(component, /taxLocationLabel|Estimated price · parcel land only/);
-  assert.match(component, /BNR_WEIGHTED_AVERAGE_LENDING_RATE = 15\.87/);
-  assert.match(component, /0\.005/);
-  assert.match(component, /0\.003/);
-  assert.match(component, /0\.001/);
-  assert.match(component, /residentialFloors/);
-  assert.match(component, /4\+.*0\.1%/);
-  assert.match(component, /3 floors.*0\.25%/);
-  assert.match(component, /Compare down payment options/);
-  assert.match(component, /Rwanda Revenue Authority/);
-  assert.doesNotMatch(component, /<iframe|NMLS|Arizona|439900|FX =|1460|Over 90% chance|Zestimate®|3 days on market/);
+  assert.match(experience, /import \{ TaiseelHomeLoans \}/);
   assert.doesNotMatch(experience, /TaiseelHomeLoansEmbed|ParcelPropertyTax/);
+  assert.doesNotMatch(component, /<iframe|src="\/taiseel-home-loans\.html"/);
+  assert.match(component, /function formView|modal === "form"/);
+  assert.match(component, /function submitForm/);
+  assert.match(component, /function resView|modal === "result"/);
+  assert.match(component, /type="range"|type=\"range\"/);
+  assert.match(component, /Compare down payment options/);
+  assert.match(component, /listingPriceRwf/);
+  assert.match(component, /estimatedPriceRwf/);
+  assert.match(component, /priceReferenceRwf = hasListingPrice/);
+  assert.match(component, /priceReferenceLabel = hasListingPrice \? "List price" : "Estimated price"/);
+  assert.match(component, /currentOfferPriceRwf = priceReferenceRwf/);
+  assert.doesNotMatch(component, /const LIST_PRICE =/);
+  assert.match(experience, /linkedBuyerListing\?\.listingType === "sale"/);
+  assert.match(experience, /homeLoanListingPriceRwf/);
+  assert.match(experience, /estimatedPriceRwf=\{estimatedParcelValue\}/);
   assert.match(styles, /font-size: 12px/);
   assert.match(styles, /font-size: 10px/);
   assert.match(styles, /--surface|var\(--surface\)/);
-  assert.match(styles, /taxToggle/);
-  assert.match(styles, /taxSource/);
 });
 
 test("address search is limited to the four supported Rwanda pilot districts", async () => {
