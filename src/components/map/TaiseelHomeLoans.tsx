@@ -159,24 +159,30 @@ function estimatePropertyTax({
   districtName: string;
   zoningDescription: string;
 }): PropertyTaxEstimate {
-  if (isLandProperty(propertyType)) {
-    if (parcelAreaSqm === null || !Number.isFinite(parcelAreaSqm) || parcelAreaSqm <= 0) {
-      return {
-        monthlyRwf: null,
-        annualRwf: null,
-        label: "Property tax",
-        note: "Land tax is charged per square metre. The registered parcel area is not available, so no amount is estimated."
-      };
-    }
-    const band = getLandTaxBand(districtName, zoningDescription);
+  if (parcelAreaSqm === null || !Number.isFinite(parcelAreaSqm) || parcelAreaSqm <= 0) {
     return {
       monthlyRwf: null,
       annualRwf: null,
       label: "Property tax",
-      note: "The registered parcel area is " + parcelAreaSqm.toLocaleString("en-RW") +
-        " m². Rwanda's land rate is set by the District Council or City of Kigali for the parcel's location and use (RWF " +
-        band.min + "–" + band.max + "/m²/year). The parcel-specific land tax rate is not connected, so no amount is estimated." +
-        (band.use === "agricultural" ? " The first 20,000 m² of qualifying agricultural or livestock land is exempt." : "")
+      note: "The registered parcel area is required to calculate the land-tax component."
+    };
+  }
+
+  const band = getLandTaxBand(districtName, zoningDescription);
+  const agriculturalExempt = band.use === "agricultural" && parcelAreaSqm <= 20_000;
+  const landTaxAnnualRwf = agriculturalExempt ? 0 : parcelAreaSqm * band.max;
+
+  if (isLandProperty(propertyType)) {
+    const annualRwf = landTaxAnnualRwf;
+    return {
+      monthlyRwf: annualRwf / 12,
+      annualRwf,
+      label: "Property tax",
+      note: agriculturalExempt
+        ? "Qualifying agricultural, livestock or forestry land of 2 hectares or less is exempt under Rwanda's immovable-property tax law."
+        : "Upper-bound planning estimate: " + parcelAreaSqm.toLocaleString("en-RW") +
+          " m² × RWF " + band.max + "/m²/year. The District Council or City of Kigali sets the actual rate between RWF " +
+          band.min + " and " + band.max + "/m²/year, so the real tax may be lower. The monthly figure spreads the annual tax over 12 months."
     };
   }
 
@@ -185,7 +191,7 @@ function estimatePropertyTax({
       monthlyRwf: null,
       annualRwf: null,
       label: "Property tax",
-      note: "A linked asking price or estimated property value is required for the building-tax estimate."
+      note: "A linked asking price or estimated property value is required for the building-tax component."
     };
   }
 
@@ -193,12 +199,14 @@ function estimatePropertyTax({
   const rate = /industrial|factory/.test(kind) ? 0.001
     : /commercial|office|retail|warehouse|shop/.test(kind) ? 0.003
       : 0.005;
+  const buildingTaxAnnualRwf = referencePriceRwf * rate;
+  const annualRwf = landTaxAnnualRwf + buildingTaxAnnualRwf;
   return {
-    monthlyRwf: null,
-    annualRwf: null,
+    monthlyRwf: annualRwf / 12,
+    annualRwf,
     label: "Property tax",
-    note: "Rwanda's indicative building rate for this use is " + (rate * 100).toFixed(2) +
-      "% of the market value of the building and related plot. A complete amount also needs the parcel land-rate assessment, owner-occupied exemption status and applicable floor-count reduction. Those records are not connected, so the total property tax is not guessed. Confirm the assessment with RRA."
+    note: "Upper-bound planning estimate combines the standard " + (rate * 100).toFixed(2) +
+      "% building rate with the maximum land rate of RWF " + band.max + "/m²/year. The actual District Council land rate may be lower. This estimate does not apply the one-family primary-dwelling building exemption or the reduced rates for residential buildings with three or more floors. The asking/estimated price is used as a proxy for taxable market value. The monthly figure spreads annual tax over 12 months."
   };
 }
 
@@ -606,7 +614,7 @@ export function TaiseelHomeLoans({
                 <div className={styles.dialogBody}>
                   <div className={styles.targetHeader}>Target property price</div>
                   <div className={styles.targetPrice}>{formatRwf(payment.targetPriceRwf)}</div>
-                  {tax.monthlyRwf === null ? <p className={styles.paymentNote}>This affordability range excludes property tax because the verified parcel assessment is not connected.</p> : null}
+                  {tax.monthlyRwf === null ? <p className={styles.paymentNote}>This affordability range includes an upper-bound property-tax estimate using the statutory maximum land rate; the actual assessment may be lower.</p> : null}
                   <button className={styles.meaningButton} type="button" onClick={() => setShowMeaning(!showMeaning)}>
                     What this means
                   </button>
