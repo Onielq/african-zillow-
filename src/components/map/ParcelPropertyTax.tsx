@@ -13,12 +13,13 @@ import {
 type Props = {
   district: string;
   parcelAreaM2: number | null;
+  parcelAreaSource?: "cadastral-attribute" | "geometry-estimate" | null;
 };
 
 const money = (value: number) =>
   "RWF " + new Intl.NumberFormat("en-RW", { maximumFractionDigits: 0 }).format(Math.round(value));
 
-export function ParcelPropertyTax({ district, parcelAreaM2 }: Props) {
+export function ParcelPropertyTax({ district, parcelAreaM2, parcelAreaSource }: Props) {
   const [propertyUse, setPropertyUse] = useState<ParcelPropertyUse>("vacant");
   const [areaValue, setAreaValue] = useState(parcelAreaM2 && parcelAreaM2 > 0 ? String(Math.round(parcelAreaM2)) : "");
   const [landRateValue, setLandRateValue] = useState("");
@@ -83,7 +84,7 @@ export function ParcelPropertyTax({ district, parcelAreaM2 }: Props) {
             <div className={styles.field}>
               <label htmlFor="parcel-tax-area">Parcel area (m²)</label>
               <input id="parcel-tax-area" inputMode="decimal" min="0" onChange={(event) => setAreaValue(event.target.value)} type="number" value={areaValue} />
-              <span className={styles.hint}>{parcelAreaM2 && parcelAreaM2 > 0 ? "Prefilled from the mapped parcel record." : "No mapped area was supplied. Enter the area from the parcel record."}</span>
+              <span className={styles.hint}>{parcelAreaSource === "cadastral-attribute" ? "Prefilled from the source-reported cadastral parcel area." : parcelAreaSource === "geometry-estimate" ? "Approximate area from the mapped boundary. Confirm the cadastral area before relying on this tax estimate." : parcelAreaM2 && parcelAreaM2 > 0 ? "Prefilled from the parcel information available in this map." : "No mapped area was supplied. Enter the area from the official parcel record."}</span>
             </div>
             <div className={styles.field}>
               <label htmlFor="parcel-tax-rate">Actual local rate (RWF/m²/year)</label>
