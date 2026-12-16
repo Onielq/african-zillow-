@@ -37,6 +37,7 @@ export function ParcelPropertyTax({ district, parcelAreaM2 }: Props) {
   const assessedValue = marketValue.trim() === "" ? null : Number(marketValue);
   const validMarketValue = assessedValue !== null && Number.isFinite(assessedValue) && assessedValue > 0;
   const floorCount = Number(floors);
+  const validFloorCount = Number.isInteger(floorCount) && floorCount >= 1 && floorCount <= 100;
 
   const landEstimate = useMemo(() => {
     if (!validArea || !validRate || area === null) return null;
@@ -44,9 +45,9 @@ export function ParcelPropertyTax({ district, parcelAreaM2 }: Props) {
   }, [area, propertyUse, rate, validArea, validRate]);
 
   const buildingEstimate = useMemo(() => {
-    if (!validMarketValue || assessedValue === null || !Number.isFinite(floorCount)) return null;
+    if (!validMarketValue || assessedValue === null || !validFloorCount) return null;
     return calculateBuildingPropertyTax(assessedValue, propertyUse, floorCount);
-  }, [assessedValue, floorCount, propertyUse, validMarketValue]);
+  }, [assessedValue, floorCount, propertyUse, validFloorCount, validMarketValue]);
 
   const landBasedUse = propertyUse === "vacant" || propertyUse === "agricultural";
   const builtUse = propertyUse === "residential" || propertyUse === "commercial" || propertyUse === "industrial";
@@ -86,7 +87,7 @@ export function ParcelPropertyTax({ district, parcelAreaM2 }: Props) {
             <div className={styles.field}>
               <label htmlFor="parcel-tax-rate">Actual local rate (RWF/m²/year)</label>
               <input id="parcel-tax-rate" inputMode="decimal" min="0" max={MAX_LAND_TAX_RATE_RWF_PER_M2} step="0.01" onChange={(event) => setLandRateValue(event.target.value)} placeholder="Enter from tax notice" type="number" value={landRateValue} />
-              <span className={styles.hint}>Optional. Use the rate on the District / City tax notice. Maximum: RWF 80/m².</span>
+              <span className={styles.hint}>Optional. Use the rate on the District / City tax notice. Maximum: RWF 80/m². The rate also depends on area development level and intended use.</span>
             </div>
           </>
         ) : null}
@@ -123,9 +124,11 @@ export function ParcelPropertyTax({ district, parcelAreaM2 }: Props) {
           <div className={styles.result} aria-live="polite">
             <span className={styles.resultLabel}>Estimated annual land tax</span>
             <strong className={styles.resultValue}>
-              {landEstimate.actualAnnualTaxRwf !== null
-                ? money(landEstimate.actualAnnualTaxRwf) + " / year"
-                : money(landEstimate.minimumAnnualTaxRwf) + "–" + money(landEstimate.maximumAnnualTaxRwf) + " / year"}
+              {propertyUse === "agricultural" && landEstimate.taxableAreaM2 === 0
+                ? "Potential exemption"
+                : landEstimate.actualAnnualTaxRwf !== null
+                  ? money(landEstimate.actualAnnualTaxRwf) + " / year"
+                  : money(landEstimate.minimumAnnualTaxRwf) + "–" + money(landEstimate.maximumAnnualTaxRwf).replace("RWF ", "") + " / year"}
             </strong>
             {propertyUse === "agricultural" ? (
               <span className={styles.resultNote}>
@@ -163,6 +166,8 @@ export function ParcelPropertyTax({ district, parcelAreaM2 }: Props) {
               {propertyUse === "residential" ? (floorCount > 3 ? " More than 3 floors rate." : floorCount === 3 ? " 3-floor residential rate." : " Residential rate.") : ""}
             </span>
           </div>
+        ) : !validFloorCount && propertyUse === "residential" ? (
+          <div className={styles.warning}>Enter a valid building floor count (1–100) for the residential rate.</div>
         ) : (
           <div className={styles.warning}>Enter the assessed market value of the building and plot to calculate this property-tax estimate.</div>
         )
