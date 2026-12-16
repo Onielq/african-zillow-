@@ -196,6 +196,18 @@ export function ParcelPropertyTax({ district, parcelAreaM2, parcelAreaSource }: 
         </div>
       ) : null}
 
+      <details className={styles.rules}>
+        <summary>Rwanda tax rates and exemptions</summary>
+        <div className={styles.rulesContent}>
+          <p><b>Vacant construction land:</b> RWF 0–80 per m² per year. The District / City Council sets the actual local rate.</p>
+          <p><b>Agricultural, livestock or forestry land:</b> the first 20,000 m² may qualify for exemption. Tax applies to excess area, subject to the legal conditions.</p>
+          <p><b>Residential building + plot:</b> 0.5% of assessed market value. The rate is 0.25% for a 3-floor residential building and 0.1% for more than 3 floors.</p>
+          <p><b>Commercial property:</b> 0.3% of assessed market value.</p>
+          <p><b>Industrial property and qualifying micro / small enterprises:</b> 0.1% of assessed market value.</p>
+          <p><b>Other possible exemptions:</b> an unbuilt residential plot reserved for construction without basic infrastructure may qualify. A qualifying owner’s principal dwelling may receive a building-tax exemption, but the plot is not automatically exempt. Confirm the exact parcel treatment with RRA.</p>
+        </div>
+      </details>
+
       <div className={styles.footer}>
         <span>Payment / declaration deadline: 31 December of the tax year. On a transfer, the buyer’s liability is prorated from the transfer date under RRA guidance.</span>
         <span>This is an estimate, not a tax assessment or a confirmation that an exemption applies.</span>
