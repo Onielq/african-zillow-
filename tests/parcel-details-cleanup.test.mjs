@@ -165,3 +165,10 @@ test("BuyAbility normalizes income periods and clamps target payments to the mon
   assert.match(component, /\[20, 25, 30, 40\]\.map/);
   assert.match(component, /const abilityLabel = !saved/);
 });
+
+
+test("BuyAbility property tax uses the selected parcel district, not the buyer's editable search location", async () => {
+  const component = await read("src/components/map/TaiseelHomeLoans.tsx");
+  assert.match(component, /const activeDistrict = districtName \?\? "Gasabo"/);
+  assert.doesNotMatch(component, /const activeDistrict = profile\?\.location/);
+});
