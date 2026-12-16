@@ -486,7 +486,7 @@ export function TaiseelHomeLoans() {
                 </button>
               ))}
             </div>
-            <p className={styles.listPrice}>List price: <strong>{formatRwf(LIST_PRICE, 1000000)}M</strong></p>
+            <p className={styles.listPrice}>List price: <strong>{{Math.round(LIST_PRICE * FX / 1000000).toLocaleString("en-US")}M</strong></p>
             <div className={styles.offerAmount}>
               RWF {Math.round(currentOffer.amount * FX / 1000000).toLocaleString("en-US")}M+
             </div>
@@ -535,7 +535,7 @@ export function TaiseelHomeLoans() {
         <div className={styles.paymentGrid}>
           <div className={styles.paymentSummary}>
             <span className={styles.mutedLabel}>Estimated payment</span>
-            <strong className={styles.monthlyPayment}>RWF 4,055,? /mo</strong>
+            <strong className={styles.monthlyPayment}>{formatRwf(2779, 100)}/mo</strong>
             <div className={styles.paymentBar} aria-label="Payment composition">
               <span style={{ flex: 2327 }} />
               <span style={{ flex: 305 }} />
