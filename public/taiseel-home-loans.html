@@ -117,6 +117,36 @@ aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 24px);align-self:s
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translateX(-50%);background:#202b3d;color:#fff;padding:12px 18px;border-radius:12px;display:none;z-index:50;max-width:calc(100% - 30px);text-align:center;font-size:15px}.toast.show{display:block}
 @media(max-width:1020px){.cols{grid-template-columns:1fr}aside{position:static;margin-top:0}}
 @media(max-width:860px){.rail{display:none}main{margin-left:0}.oi,.pg{grid-template-columns:1fr;gap:28px}.emv{grid-template-columns:1fr}main{padding:0 16px 110px}.mi{width:78px;font-size:11px}@media(max-width:520px){.g2{grid-template-columns:1fr}.mbody{padding:18px}.mb{padding:10px}.box .r2 .inp{width:200px}.tp{font-size:30px}.tgt{flex-direction:column}}
+
+/* Embedded parcel-panel sizing: keep the supplied layout, but match the host UI scale. */
+body{font-size:14px;line-height:1.45;background:transparent}
+.rail,aside,.fab{display:none!important}
+main{margin:0!important;padding:0!important;max-width:none!important}
+.cols{display:block!important}
+h2.st{font-size:22px;letter-spacing:-.3px;margin:22px 0 16px}
+h3,.know h3{font-size:18px;letter-spacing:0}
+.amt{font-size:26px;letter-spacing:-.4px}
+.pay{font-size:24px;letter-spacing:-.4px}
+.lbl,.lp,.assess,.pb p{font-size:14px}
+.pill,.chance,.obtn,.cmp,.acc button{font-size:14px}
+.mk-card{padding:18px}
+.mk-card .r{font-size:16px}
+.mk-card p,.know p,.know p.sub{font-size:14px;line-height:1.5}
+.emv{gap:12px}
+.emv div{padding:16px}
+.emv small{font-size:13px}
+.emv strong{font-size:20px}
+.row,.row b{font-size:15px}
+.tgt{font-size:14px;padding:14px 16px}
+.card{padding:16px}
+.modal{border-radius:16px}
+.mbody h4{font-size:20px}
+.mbody .sub{font-size:15px}
+.inp,.sel{font-size:16px;height:48px}
+.box .r2{font-size:15px}
+.box .r2 .inp{font-size:15px}
+.box h5{font-size:17px}
+@media(max-width:860px){main{padding:0!important}.oi,.pg{gap:20px}.mk-card{margin-top:0}}
 </style>
 </head>
 <body>
