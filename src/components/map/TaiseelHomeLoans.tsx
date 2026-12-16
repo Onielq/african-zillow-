@@ -501,7 +501,7 @@ export function TaiseelHomeLoans({
                         value={draft.credit}
                         onChange={(event) => setDraft({ ...draft, credit: event.target.value })}
                       >
-                        {Object.keys(CREDIT_RATES).map((credit) => <option key={credit}>{credit}</option>)}
+                        {CREDIT_SCORE_OPTIONS.map((credit) => <option key={credit}>{credit}</option>)}
                       </select>
                     </label>
                     <label className={styles.field}>
