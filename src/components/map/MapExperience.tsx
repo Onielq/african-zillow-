@@ -48,7 +48,7 @@ import {
 import { BrandImage } from "@/components/directories/BrandImage";
 import { BuyerListingLookup, type BuyerListingRecord, type BuyerVerifiedParcelLink } from "@/components/map/BuyerListingLookup";
 import { BuyerListingEvidence } from "@/components/map/BuyerListingEvidence";
-import { TaiseelHomeLoansEmbed } from "@/components/map/TaiseelHomeLoansEmbed";
+import { TaiseelHomeLoans } from "@/components/map/TaiseelHomeLoans";
 import { ProjectReportModal } from "@/components/map/ProjectReportModal";
 import { websiteFaviconUrl } from "@/lib/brand-assets";
 import { gsap } from "gsap";
@@ -4491,7 +4491,7 @@ export function MapExperience() {
                   <li><CircleHelp className="buyer-check-unverified" aria-label="Not verified" size={16} /><span>Title &amp; encumbrances</span></li>
                   <li><CircleHelp className="buyer-check-unverified" aria-label="Not verified" size={16} /><span>Water &amp; power</span></li>
                 </ul>
-                <TaiseelHomeLoansEmbed />
+                <TaiseelHomeLoans />
               </section>
               </>
             ) : (
