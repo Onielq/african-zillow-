@@ -4515,6 +4515,11 @@ export function MapExperience() {
                   parcelAreaSqm={selectedArea.parcelSizeM2 ?? null}
                   propertyType={linkedBuyerListing?.propertyType ?? "land"}
                   districtName={selectedArea.district}
+                  sectorName={selectedArea.sector}
+                  cellName={selectedArea.cell}
+                  villageName={selectedArea.village}
+                  propertyAddress={linkedBuyerListing?.address ?? null}
+                  zoningDescription={(selectedArea.zoning ?? []).map((zone) => [zone.code, zone.name].filter(Boolean).join(" ")).join(" ")}
                 />
               </section>
               </>
