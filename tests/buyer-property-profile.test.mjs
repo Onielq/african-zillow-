@@ -7,14 +7,14 @@ import test from "node:test";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const readProjectFile = (path) => readFile(join(root, path), "utf8");
 
-test("parcel panel is organized around buyer decisions, not internal intelligence layers", async () => {
+test("parcel panel is organized around buyer decisions with zoning in a concise standalone box", async () => {
   const experience = await readProjectFile("src/components/map/MapExperience.tsx");
 
   assert.doesNotMatch(experience, /BuyerPropertyProfile|One property\. Three intelligence layers/);
   for (const section of [
     "parcel-overview-grid",
     "parcel-admin-section",
-    "parcel-planning-panel",
+    "parcel-zoning-summary",
     "parcel-price-evidence",
     "parcel-access-panel",
     "parcel-risk-panel"
@@ -26,7 +26,11 @@ test("parcel panel is organized around buyer decisions, not internal intelligenc
   }
   assert.match(experience, /Unique parcel identifier \(UPI\)/);
   assert.match(experience, /Approx\. area from mapped boundary/);
-  assert.match(experience, /Planning & restrictions/);
+  assert.match(experience, /<strong>Zoning<\/strong>/);
+  assert.match(experience, /parcel-zone-numeric-rule/);
+  assert.doesNotMatch(experience, /Planning & restrictions/);
+  assert.doesNotMatch(experience, /zone\.condition|zone\.prohibited|zone\.buffer/);
+  assert.doesNotMatch(experience, /A zoning map is not a building permit|Planning source:|National Land Authority: land-use changes and rezoning/);
   assert.match(experience, /Road access & nearby places/);
   assert.match(experience, /const visibleMarketMetrics = propertyScope === "land"/);
   assert.match(experience, /metric.id !== "marketSupply" && metric.id !== "upcomingSupply"/);
@@ -46,7 +50,7 @@ test("parcel panel is organized around buyer decisions, not internal intelligenc
   assert.match(experience, /Active residential units or properties available to buy or rent/);
   assert.match(experience, /Government land releases require a separate parcel or subdivision dataset/);
   assert.doesNotMatch(experience, /MARKET_METRICS\.map/);
-  const order = ["parcel-overview-grid", "parcel-planning-panel", "parcel-access-panel", "parcel-price-evidence", "<BuyerListingEvidence", "parcel-risk-panel"].map((marker) => experience.indexOf(marker));
+  const order = ["parcel-overview-grid", "parcel-zoning-summary", "parcel-access-panel", "parcel-price-evidence", "<BuyerListingEvidence", "parcel-risk-panel"].map((marker) => experience.indexOf(marker));
   assert.ok(order.every((value, index) => value >= 0 && (index === 0 || value > order[index - 1])), "buyer sections should follow the purchase decision order");
 });
 
