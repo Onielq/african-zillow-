@@ -6873,6 +6873,7 @@ input {
 }
 
 .parcel-planning-panel,
+.parcel-zoning-summary,
 .parcel-price-evidence,
 .parcel-risk-panel {
   display: grid;
@@ -6918,6 +6919,13 @@ input {
 .parcel-zone-item p b {
   color: var(--ink);
   font-weight: 740;
+}
+
+.parcel-zone-numeric-rule {
+  color: var(--ink);
+  font-size: var(--text-compact);
+  font-weight: 700;
+  line-height: 1.5;
 }
 
 .parcel-panel-message,
