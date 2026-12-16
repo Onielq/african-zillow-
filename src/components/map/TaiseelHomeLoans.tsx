@@ -20,6 +20,8 @@ type Profile = {
   location: string;
   credit: string;
   annualIncomeRwf: number;
+  incomeAmountRwf: number;
+  incomeFrequency: "annual" | "monthly" | "quarterly";
   downPaymentRwf: number;
   monthlyDebtRwf: number;
   targetPaymentRwf: number | null;
@@ -29,6 +31,7 @@ type FormValues = {
   location: string;
   credit: string;
   income: string;
+  incomeFrequency: "annual" | "monthly" | "quarterly";
   down: string;
   debt: string;
 };
@@ -254,6 +257,7 @@ function defaultFormValues(location: string, minimumDownPaymentRwf: number): For
     location,
     credit: "660 - 719",
     income: "",
+    incomeFrequency: "annual",
     down: minimumDownPaymentRwf > 0 ? formatRwfInput(minimumDownPaymentRwf) : "",
     debt: "0"
   };
@@ -369,7 +373,8 @@ export function TaiseelHomeLoans({
     setDraft(profile ? {
       location: profile.location,
       credit: profile.credit,
-      income: formatRwfInput(profile.annualIncomeRwf),
+      income: formatRwfInput(profile.incomeAmountRwf),
+      incomeFrequency: profile.incomeFrequency,
       down: formatRwfInput(Math.max(profile.downPaymentRwf, minimumDownPaymentRwf)),
       debt: formatRwfInput(profile.monthlyDebtRwf)
     } : defaultFormValues(initialDistrict, minimumDownPaymentRwf));
@@ -394,7 +399,8 @@ export function TaiseelHomeLoans({
   }
 
   function submitForm() {
-    const incomeRwf = numberFromInput(draft.income);
+    const incomeAmountRwf = numberFromInput(draft.income);
+    const incomeRwf = incomeAmountRwf * (draft.incomeFrequency === "monthly" ? 12 : draft.incomeFrequency === "quarterly" ? 4 : 1);
     const downRwf = numberFromInput(draft.down);
     const debtRwf = numberFromInput(draft.debt);
     const errors: Record<string, string> = {};
@@ -410,6 +416,8 @@ export function TaiseelHomeLoans({
       location: draft.location,
       credit: draft.credit,
       annualIncomeRwf: incomeRwf,
+      incomeAmountRwf,
+      incomeFrequency: draft.incomeFrequency,
       downPaymentRwf: downRwf,
       monthlyDebtRwf: debtRwf,
       targetPaymentRwf: null
@@ -517,7 +525,12 @@ export function TaiseelHomeLoans({
                       </select>
                     </label>
                     <label className={styles.field}>
-                      <span>Annual income <b>*</b></span>
+                      <span>Income <b>*</b></span>
+                      <select value={draft.incomeFrequency} onChange={(event) => updateDraft("incomeFrequency", event.target.value as FormValues["incomeFrequency"])}>
+                        <option value="annual">Annual</option>
+                        <option value="monthly">Monthly</option>
+                        <option value="quarterly">Quarterly</option>
+                      </select>
                       <div className={styles.inputWrap}>
                         <span>RWF</span>
                         <input
@@ -532,7 +545,7 @@ export function TaiseelHomeLoans({
                         />
                         <small>/year</small>
                       </div>
-                      <small className={styles.help}>Pre-tax income</small>
+                      <small className={styles.help}>Pre-tax income. Converted to an annual amount for the estimate.</small>
                       {formErrors.income && <small className={styles.error}>{formErrors.income}</small>}
                     </label>
                     <label className={styles.field}>
