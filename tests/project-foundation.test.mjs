@@ -139,21 +139,22 @@ test("initial map idle recovery is preserved while camera movement requests an e
   assert.match(mapView, /if \(activeController === controller\) \{[\s\S]*?activeController = null;[\s\S]*?activeRefreshKey = null;/);
 });
 
-test("parcel zoning exposes source-supplied restrictions and overlap warnings", async () => {
+test("parcel zoning retains source data but presents a concise numeric parcel panel", async () => {
   const route = await readProjectFile("src/app/api/geography/parcel-zoning/route.ts");
   const experience = await readProjectFile("src/components/map/MapExperience.tsx");
 
   assert.match(route, /splitSimpleZoneCodes/);
   assert.match(route, /sourceListsMultipleCodes: true/);
-  assert.match(experience, /Planning & restrictions/);
-  assert.match(experience, /Multiple mapped designations are recorded together in the source/);
-  assert.match(experience, /zone\.condition/);
-  assert.match(experience, /zone\.prohibited/);
-  assert.match(experience, /zone\.buffer/);
-  assert.match(experience, /Wetland overlay/);
-  assert.match(experience, /A zoning map is not a building permit/);
-  assert.match(experience, /National Land Authority: land-use changes and rezoning/);
-  assert.match(experience, /Detailed conditions, prohibited uses and buffers were not supplied/);
+  assert.match(experience, /parcel-zoning-summary/);
+  assert.match(experience, /KIGALI_ZONE_PLOT_RULES/);
+  assert.match(experience, /parcel-zone-numeric-rule/);
+  assert.match(experience, /Maximum plot 100 m² \(single-family\) \/ 150 m² \(rowhousing\)/);
+  assert.doesNotMatch(experience, /Planning & restrictions/);
+  assert.doesNotMatch(experience, /zone\.condition|zone\.prohibited|zone\.buffer/);
+  assert.doesNotMatch(experience, /Multiple mapped designations are recorded together in the source/);
+  assert.doesNotMatch(experience, /Wetland overlay|A zoning map is not a building permit/);
+  assert.doesNotMatch(experience, /National Land Authority: land-use changes and rezoning/);
+  assert.doesNotMatch(experience, /Detailed conditions, prohibited uses and buffers were not supplied/);
 });
 
 test("parcel boundary requests preserve source vertices and use a precise viewport envelope", async () => {
@@ -970,7 +971,7 @@ test("parcel outlines use strong active borders without glow or casing above roa
   assert.match(mapView, /keepParcelBoundariesAndMarkersAboveContext\(\);/);
 });
 
-test("parcel detail zoning uses exact cadastral geometry and explains planning constraints", async () => {
+test("parcel detail zoning uses exact cadastral geometry and presents numeric rules without long conditions", async () => {
   const route = await readProjectFile("src/app/api/geography/parcel-zoning/route.ts");
   const mapView = await readProjectFile("src/components/map/MapView.tsx");
   const experience = await readProjectFile("src/components/map/MapExperience.tsx");
@@ -984,12 +985,13 @@ test("parcel detail zoning uses exact cadastral geometry and explains planning c
   assert.match(route, /spatialRel: "esriSpatialRelIntersects"/);
   assert.match(route, /status: zones\.length > 0 \? "found" : "not-covered"/);
   assert.match(mapView, /zoningStatus\?: ParcelZoningStatus/);
-  assert.match(experience, /ZONING \/ PLANNING DESIGNATION/);
-  assert.match(experience, /Planning & restrictions/);
-  assert.match(experience, /No zoning designation mapped for this parcel/);
-  assert.match(experience, /zone\.condition/);
-  assert.match(experience, /zone\.prohibited/);
-  assert.match(experience, /zone\.buffer/);
+  assert.match(experience, /parcel-zoning-summary/);
+  assert.match(experience, /<strong>Zoning<\/strong>/);
+  assert.match(experience, /parcel-zone-numeric-rule/);
+  assert.match(experience, /No zoning designation is mapped for this parcel/);
+  assert.doesNotMatch(experience, /ZONING \/ PLANNING DESIGNATION|Planning & restrictions/);
+  assert.doesNotMatch(experience, /zone\.condition|zone\.prohibited|zone\.buffer/);
+  assert.doesNotMatch(experience, /A zoning map is not a building permit/);
   assert.match(experience, /parcel-zoning\?/);
 });
 
