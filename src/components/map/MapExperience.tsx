@@ -4513,7 +4513,7 @@ export function MapExperience() {
                   listingPriceRwf={homeLoanListingPriceRwf}
                   estimatedPriceRwf={estimatedParcelValue}
                   parcelAreaSqm={selectedArea.parcelSizeM2 ?? null}
-                  propertyType={linkedBuyerListing?.propertyType ?? null}
+                  propertyType={linkedBuyerListing?.propertyType ?? "land"}
                   districtName={selectedArea.district}
                   sectorName={selectedArea.sector}
                   cellName={selectedArea.cell}
