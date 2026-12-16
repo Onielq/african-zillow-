@@ -63,7 +63,7 @@ test("buyer checks connect offer insights and payment estimates to Rwanda parcel
   assert.match(experience, /listingPriceRwf=\{homeLoanListingPriceRwf\}/);
   assert.match(experience, /estimatedPriceRwf=\{estimatedParcelValue\}/);
   assert.match(experience, /parcelAreaSqm=\{selectedArea\.parcelSizeM2 \?\? null\}/);
-  assert.match(experience, /propertyType=\{linkedBuyerListing\?\.propertyType \?\? "land"\}/);
+  assert.match(experience, /propertyType=\{linkedBuyerListing\?\.propertyType \?\? null\}/);
   assert.match(experience, /districtName=\{selectedArea\.district\}/);
   assert.match(experience, /sectorName=\{selectedArea\.sector\}/);
   assert.match(experience, /cellName=\{selectedArea\.cell\}/);
@@ -76,6 +76,7 @@ test("buyer checks connect offer insights and payment estimates to Rwanda parcel
   assert.match(component, /priceReferenceRwf - effectiveDownPaymentRwf/);
   assert.match(component, /monthlyLoanPayment\(/);
   assert.match(component, /getLandTaxBand/);
+  assert.match(component, /if \(!propertyType\?\.trim\(\)\) return false/);
   assert.match(component, /KIGALI_CITY_DISTRICTS/);
   assert.match(component, /SATELLITE_AND_SECONDARY_CITY_DISTRICTS/);
   assert.match(component, /minRwfPerSqm: 30/);
