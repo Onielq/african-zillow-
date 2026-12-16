@@ -68,6 +68,15 @@ test("buyer checks mount the compact native home-loan calculator without a neste
   assert.match(component, /function resView|modal === "result"/);
   assert.match(component, /type="range"|type=\"range\"/);
   assert.match(component, /Compare down payment options/);
+  assert.match(component, /listingPriceRwf/);
+  assert.match(component, /estimatedPriceRwf/);
+  assert.match(component, /priceReferenceRwf = hasListingPrice/);
+  assert.match(component, /priceReferenceLabel = hasListingPrice \? "List price" : "Estimated price"/);
+  assert.match(component, /currentOfferPriceRwf = priceReferenceRwf/);
+  assert.doesNotMatch(component, /const LIST_PRICE =/);
+  assert.match(experience, /linkedBuyerListing\?\.listingType === "sale"/);
+  assert.match(experience, /homeLoanListingPriceRwf/);
+  assert.match(experience, /estimatedPriceRwf=\{estimatedParcelValue\}/);
   assert.match(styles, /font-size: 12px/);
   assert.match(styles, /font-size: 10px/);
   assert.match(styles, /--surface|var\(--surface\)/);
