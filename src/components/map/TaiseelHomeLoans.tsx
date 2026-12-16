@@ -35,8 +35,13 @@ type FormValues = {
 
 type ModalView = "form" | "result" | null;
 
+type TaiseelHomeLoansProps = {
+  listingPriceRwf: number | null;
+  estimatedPriceRwf: number | null;
+};
+
 const FX = 1460;
-const LIST_PRICE = 439900;
+const OFFER_BASELINE_USD = 439900;
 const MIN_DOWN_RWF = 2190000;
 const CREDIT_RATES: Record<string, number> = {
   "Below 580": 9.4,
@@ -48,10 +53,10 @@ const CREDIT_RATES: Record<string, number> = {
 };
 const STATES = "Alabama,Alaska,Arizona,Arkansas,California,Colorado,Connecticut,Delaware,District of Columbia,Florida,Georgia,Hawaii,Idaho,Illinois,Indiana,Iowa,Kansas,Kentucky,Louisiana,Maine,Maryland,Massachusetts,Michigan,Minnesota,Mississippi,Missouri,Montana,Nebraska,Nevada,New Hampshire,New Jersey,New Mexico,New York,North Carolina,North Dakota,Ohio,Oklahoma,Oregon,Pennsylvania,Rhode Island,South Carolina,South Dakota,Tennessee,Texas,Utah,Vermont,Virginia,Washington,West Virginia,Wisconsin,Wyoming".split(",");
 const OFFER_STRENGTHS = {
-  Strong: { amount: 438000, chance: "Over 90% chance of a winning offer", tone: "strong" },
-  Competitive: { amount: 436000, chance: "Over 70% chance of a winning offer", tone: "medium" },
-  Moderate: { amount: 432000, chance: "Over 50% chance of a winning offer", tone: "medium" },
-  Weak: { amount: 425000, chance: "Less than 30% chance of a winning offer", tone: "low" }
+  Strong: { multiplier: 438000 / OFFER_BASELINE_USD, chance: "Over 90% chance of a winning offer", tone: "strong" },
+  Competitive: { multiplier: 436000 / OFFER_BASELINE_USD, chance: "Over 70% chance of a winning offer", tone: "medium" },
+  Moderate: { multiplier: 432000 / OFFER_BASELINE_USD, chance: "Over 50% chance of a winning offer", tone: "medium" },
+  Weak: { multiplier: 425000 / OFFER_BASELINE_USD, chance: "Less than 30% chance of a winning offer", tone: "low" }
 };
 type OfferStrength = keyof typeof OFFER_STRENGTHS;
 
@@ -81,6 +86,14 @@ function formatRwf(usd: number, step = 1000) {
 
 function formatRwfInput(usd: number) {
   return String(toRwf(usd).toLocaleString("en-US"));
+}
+
+function formatRwfMillions(amountRwf: number) {
+  return "RWF " + Math.round(amountRwf / 1_000_000).toLocaleString("en-US") + "M";
+}
+
+function isValidRwfPrice(value: number | null | undefined): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0;
 }
 
 function paymentFactor(rate: number) {
@@ -135,7 +148,10 @@ function defaultFormValues(profile: Profile): FormValues {
   };
 }
 
-export function TaiseelHomeLoans() {
+export function TaiseelHomeLoans({
+  listingPriceRwf,
+  estimatedPriceRwf
+}: TaiseelHomeLoansProps) {
   const [offerStrength, setOfferStrength] = useState<OfferStrength>("Strong");
   const [profile, setProfile] = useState<Profile | null>(null);
   const [saved, setSaved] = useState(false);
@@ -163,6 +179,16 @@ export function TaiseelHomeLoans() {
   }, [modal]);
 
   const currentOffer = OFFER_STRENGTHS[offerStrength];
+  const hasListingPrice = isValidRwfPrice(listingPriceRwf);
+  const priceReferenceRwf = hasListingPrice
+    ? listingPriceRwf
+    : isValidRwfPrice(estimatedPriceRwf)
+      ? estimatedPriceRwf
+      : null;
+  const priceReferenceLabel = hasListingPrice ? "List price" : "Estimated price";
+  const currentOfferPriceRwf = priceReferenceRwf === null
+    ? null
+    : priceReferenceRwf * currentOffer.multiplier;
   const payment = useMemo(() => (profile ? calculate(profile) : null), [profile]);
   const withinAbility = Boolean(saved && profile && payment && LIST_PRICE <= payment.maxPrice);
 
@@ -480,11 +506,15 @@ export function TaiseelHomeLoans() {
                 </button>
               ))}
             </div>
-            <p className={styles.listPrice}>List price: <strong>RWF {Math.round(LIST_PRICE * FX / 1000000).toLocaleString("en-US")}M</strong></p>
+            <p className={styles.listPrice}>{priceReferenceLabel}: <strong>
+              {priceReferenceRwf === null ? "Not available" : formatRwfMillions(priceReferenceRwf)}
+            </strong></p>
             <div className={styles.offerAmount}>
-              RWF {Math.round(currentOffer.amount * FX / 1000000).toLocaleString("en-US")}M+
+              {currentOfferPriceRwf === null ? "Not available" : formatRwfMillions(currentOfferPriceRwf) + "+"}
             </div>
-            <span className={styles.chance + " " + styles[currentOffer.tone]}>{currentOffer.chance}</span>
+            <span className={styles.chance + " " + styles[currentOffer.tone]}>
+              {priceReferenceRwf === null ? "No parcel price or estimate is available." : currentOffer.chance}
+            </span>
             <div className={styles.abilityStatus}>
               {withinAbility ? <Check size={20} aria-hidden="true" /> : <Minus size={20} aria-hidden="true" />}
               <div>
