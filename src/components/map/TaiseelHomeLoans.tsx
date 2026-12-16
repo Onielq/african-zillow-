@@ -46,31 +46,17 @@ type TaiseelHomeLoansProps = {
 };
 
 type TaxEstimate = {
-  monthlyMinRwf: number | null;
-  monthlyMaxRwf: number | null;
+  monthlyRwf: number | null;
+  annualRwf: number | null;
   label: string;
   note: string;
-};
-
-type LandUseCategory = "residential" | "commercial-industrial" | "open-space" | "agriculture" | "unknown";
-
-type LandTaxBand = {
-  minRwfPerSqm: number;
-  maxRwfPerSqm: number;
-  locationClass: "kigali" | "satellite-secondary" | "elsewhere";
-  landUse: LandUseCategory;
-  locationDescription: string;
 };
 
 const BNR_WEIGHTED_AVERAGE_LENDING_RATE = 15.87;
 const DEFAULT_TERM_YEARS = 20;
 const DEFAULT_DOWN_PAYMENT_PERCENT = 20;
 const PAYMENT_TO_INCOME_GUIDE = 0.4;
-const KIGALI_CITY_DISTRICTS = new Set(["gasabo", "kicukiro", "nyarugenge"]);
-const SATELLITE_AND_SECONDARY_CITY_DISTRICTS = new Set([
-  "bugesera", "muhanga", "rwamagana",
-  "huye", "karongi", "kayonza", "kirehe", "musanze", "nyagatare", "rubavu", "rusizi"
-]);
+const LAND_TAX_MAX_RWF_PER_SQM = 80;
 
 const OFFER_STRENGTHS = {
   Strong: { percent: 99.5681, description: "About 0.4% below the reference price", tone: "strong" },
@@ -104,12 +90,6 @@ function formatRwfMillions(value: number | null): string {
   return formatRwf(value);
 }
 
-function formatRwfRange(min: number | null, max: number | null): string {
-  if (min === null || max === null) return "Not available";
-  if (Math.abs(max - min) < 1) return formatRwf((min + max) / 2);
-  return formatRwf(min) + " – " + formatRwf(max);
-}
-
 function monthlyLoanPayment(principalRwf: number, annualRate: number, termYears: number): number {
   if (!Number.isFinite(principalRwf) || principalRwf <= 0) return 0;
   const months = Math.max(1, Math.round(termYears * 12));
@@ -129,110 +109,8 @@ function loanPrincipalForPayment(monthlyPaymentRwf: number, annualRate: number, 
 }
 
 function isLandProperty(propertyType: string | null | undefined): boolean {
-  if (!propertyType?.trim()) return false;
-  const kind = propertyType.toLocaleLowerCase("en");
-  if (/(house|home|apartment|flat|townhouse|villa|building|office|warehouse|retail unit|shop)/i.test(kind) &&
-      !/(vacant|bare|undeveloped)/i.test(kind)) return false;
-  return /(land|plot|lot|vacant|parcel|site)/i.test(kind);
-}
-
-function getLandTaxBand(
-  districtName: string | null | undefined,
-  propertyType: string | null | undefined,
-  zoningDescription: string | null | undefined
-): LandTaxBand {
-  const district = (districtName ?? "").trim().toLocaleLowerCase("en");
-  const zoningAndUse = ((zoningDescription ?? "") + " " + (propertyType ?? "")).toLocaleLowerCase("en");
-  const locationClass = KIGALI_CITY_DISTRICTS.has(district)
-    ? "kigali"
-    : SATELLITE_AND_SECONDARY_CITY_DISTRICTS.has(district)
-      ? "satellite-secondary"
-      : "elsewhere";
-
-  let landUse: LandUseCategory = "unknown";
-  if (/afforestation|forest|agricultur|livestock|\bfarm\b|\baf\b/i.test(zoningAndUse)) {
-    landUse = "agriculture";
-  } else if (/\b(open space|park|recreation)\b/i.test(zoningAndUse)) {
-    landUse = "open-space";
-  } else if (/industrial|factory|\bi[1-9]\b/i.test(zoningAndUse)) {
-    landUse = "commercial-industrial";
-  } else if (/commercial|office|retail|warehouse|\bc[1-9]\b|public facilit|public utilit|administrative|transport|tourism/i.test(zoningAndUse)) {
-    landUse = "commercial-industrial";
-  } else if (/residential|\br[1-4]a?\b|house|home|apartment|flat|townhouse|villa/i.test(zoningAndUse)) {
-    landUse = "residential";
-  }
-
-  if (landUse === "agriculture") {
-    return {
-      minRwfPerSqm: 0,
-      maxRwfPerSqm: 0.4,
-      locationClass,
-      landUse,
-      locationDescription: locationClass === "kigali" ? "City of Kigali" :
-        locationClass === "satellite-secondary" ? "Satellite or secondary city" : "Elsewhere in Rwanda"
-    };
-  }
-
-  if (locationClass === "kigali") {
-    return {
-      minRwfPerSqm: landUse === "unknown" ? 0 : 30,
-      maxRwfPerSqm: 80,
-      locationClass,
-      landUse,
-      locationDescription: "City of Kigali · 2025 City Council rate schedule"
-    };
-  }
-
-  if (locationClass === "satellite-secondary") {
-    return {
-      minRwfPerSqm: landUse === "residential" || landUse === "unknown" ? 0 : 5,
-      maxRwfPerSqm: landUse === "residential" ? 60 : 70,
-      locationClass,
-      landUse,
-      locationDescription: "Satellite and secondary city standard bands"
-    };
-  }
-
-  return {
-    minRwfPerSqm: landUse === "residential" || landUse === "unknown" ? 0 : 5,
-    maxRwfPerSqm: landUse === "residential" || landUse === "unknown" ? 20 : 20,
-    locationClass,
-    landUse,
-    locationDescription: "Elsewhere in Rwanda · district standard bands"
-  };
-}
-
-function landTaxEstimate(
-  areaSqm: number | null,
-  band: LandTaxBand,
-  firstHomeExemption = false
-): TaxEstimate {
-  if (areaSqm === null) {
-    return {
-      monthlyMinRwf: null,
-      monthlyMaxRwf: null,
-      label: "Land tax · location-based range",
-      note: "Parcel area is missing. A per-square-metre tax cannot be estimated until the registered area is available."
-    };
-  }
-
-  const taxableArea = band.landUse === "agriculture"
-    ? Math.max(0, areaSqm - 20_000)
-    : areaSqm;
-  const monthlyMinRwf = taxableArea * band.minRwfPerSqm / 12;
-  const monthlyMaxRwf = taxableArea * band.maxRwfPerSqm / 12;
-  const rateText = band.minRwfPerSqm + "–" + band.maxRwfPerSqm + " RWF/m²/year";
-  const exemptionText = band.landUse === "agriculture"
-    ? areaSqm <= 20_000
-      ? " The first 20,000 m² of agricultural, livestock or forestry land is exempt under the published rules."
-      : " The first 20,000 m² of agricultural, livestock or forestry land is excluded; the band is applied only to the remaining area."
-    : "";
-  return {
-    monthlyMinRwf,
-    monthlyMaxRwf,
-    label: firstHomeExemption ? "Land tax · residential plot" : "Land tax · location-based range",
-    note: "Location: " + band.locationDescription + ". " + rateText + " is the applicable published band for this district group and mapped land use. The exact rate also depends on the parcel's development category and the local council's parcel schedule, which is not yet linked to this UPI." + exemptionText + " This is a planning range, not a tax assessment."
-  };
+  if (!propertyType?.trim()) return true;
+  return /land|plot|lot|vacant|parcel/i.test(propertyType);
 }
 
 function propertyTaxEstimate({
@@ -240,6 +118,10 @@ function propertyTaxEstimate({
   parcelAreaSqm,
   listingPriceRwf,
   districtName,
+  sectorName,
+  cellName,
+  villageName,
+  propertyAddress,
   zoningDescription,
   firstHomeExemption,
   residentialFloors
@@ -248,6 +130,10 @@ function propertyTaxEstimate({
   parcelAreaSqm: number | null | undefined;
   listingPriceRwf: number | null;
   districtName: string | null | undefined;
+  sectorName: string | null | undefined;
+  cellName: string | null | undefined;
+  villageName: string | null | undefined;
+  propertyAddress: string | null | undefined;
   zoningDescription: string | null | undefined;
   firstHomeExemption: boolean;
   residentialFloors: "1-2" | "3" | "4+";
@@ -256,22 +142,51 @@ function propertyTaxEstimate({
     ? parcelAreaSqm
     : null;
   const isLand = isLandProperty(propertyType);
-  const landTaxBand = getLandTaxBand(districtName, propertyType, zoningDescription);
+  const parcelLocation = [propertyAddress, villageName, cellName, sectorName, districtName]
+    .filter((part): part is string => Boolean(part?.trim()))
+    .filter((part, index, all) => all.indexOf(part) === index)
+    .join(" · ") || "Rwanda";
+  const isAgriculturalLand = /agricultur|livestock|forestry|afforestation|\bforest\b|\bfarm\b|\baf\b/i.test(zoningDescription ?? "");
+  const taxableLandArea = area === null
+    ? null
+    : isAgriculturalLand
+      ? Math.max(0, area - 20_000)
+      : area;
+  const landTaxAnnualMaximum = taxableLandArea === null
+    ? null
+    : taxableLandArea * LAND_TAX_MAX_RWF_PER_SQM;
+  const landTaxMonthlyMaximum = landTaxAnnualMaximum === null ? null : landTaxAnnualMaximum / 12;
 
-  if (isLand || (firstHomeExemption && /residential|house|home|apartment|flat|townhouse|villa/i.test(propertyType ?? ""))) {
-    return landTaxEstimate(area, landTaxBand, firstHomeExemption && !isLand);
+  if (isLand) {
+    return {
+      monthlyRwf: landTaxMonthlyMaximum,
+      annualRwf: landTaxAnnualMaximum,
+      label: "Land tax · maximum scenario",
+      note: area === null
+        ? "Parcel area is unavailable for " + parcelLocation + ". Rwanda land rates are set by the District Council or City of Kigali, up to RWF 80/m²/year. The exact local parcel rate is not connected yet."
+        : "Selected parcel location: " + parcelLocation + ". Uses the RWF 80/m² statutory ceiling, not the confirmed local council rate. The District Council or City of Kigali sets the actual rate for the land's location and use, which can be lower. " + (isAgriculturalLand ? "The first 20,000 m² of qualifying agricultural, livestock or forestry land is exempt and has been excluded from this maximum estimate." : "The agricultural exemption is not applied because the selected zoning is not identified as agricultural.")
+    };
+  }
+
+  if (firstHomeExemption && /residential|house|home|apartment|flat|townhouse|villa/i.test(propertyType ?? "")) {
+    return {
+      monthlyRwf: landTaxMonthlyMaximum,
+      annualRwf: landTaxAnnualMaximum,
+      label: "Land tax · maximum scenario",
+      note: "First owner-occupied residential-building exemption selected. The building component is excluded, but the related plot remains taxable. Selected parcel location: " + parcelLocation + ". This uses the RWF 80/m² statutory ceiling; the exact District Council or City of Kigali rate for this location is not connected yet."
+    };
   }
 
   if (!isValidPrice(listingPriceRwf)) {
     return {
-      monthlyMinRwf: null,
-      monthlyMaxRwf: null,
+      monthlyRwf: null,
+      annualRwf: null,
       label: "Property tax",
-      note: "The linked listing has no original home asking price or assessed building-and-plot value. The parcel estimate used for principal and interest is land-only, so it is not used as a building tax value."
+      note: "A linked home asking price or assessed building-and-plot value is needed. A parcel-only land estimate is not used as a home valuation."
     };
   }
 
-  const kind = propertyType?.toLocaleLowerCase("en") ?? "";
+  const kind = propertyType?.toLowerCase() ?? "";
   const rate = /industrial|micro enterprise|small business/i.test(kind)
     ? 0.001
     : /commercial|office|retail|warehouse/i.test(kind)
@@ -281,12 +196,12 @@ function propertyTaxEstimate({
         : residentialFloors === "3"
           ? 0.0025
           : 0.005;
-  const monthly = listingPriceRwf * rate / 12;
+  const annual = listingPriceRwf * rate;
   return {
-    monthlyMinRwf: monthly,
-    monthlyMaxRwf: monthly,
+    monthlyRwf: annual / 12,
+    annualRwf: annual,
     label: "Property tax · indicative",
-    note: (rate * 100).toFixed(2).replace(/0+$/, "").replace(/\.$/, "") + "% applied to the original asking price as a proxy for the RRA market-value base of the building and associated plot. The RRA may use an assessed market value instead. The rate is national and depends on property use and residential floors, not district. A qualifying first owner-occupied home may be exempt from the building component."
+    note: (rate * 100).toFixed(1) + "% applied to the linked asking price as a planning proxy for the RRA market-value base of the building and related plot. RRA uses the market value of the building and related plot; the asking price is not a formal assessment. The applicable building rate is determined by property use and residential floors, not the parcel's district. Confirm the assessed value and liability with RRA."
   };
 }
 
@@ -306,7 +221,7 @@ export function TaiseelHomeLoans({
   listingPriceRwf,
   estimatedPriceRwf,
   parcelAreaSqm = null,
-  propertyType = null,
+  propertyType = "land",
   districtName = null,
   sectorName = null,
   cellName = null,
@@ -339,7 +254,7 @@ export function TaiseelHomeLoans({
     ? "Original asking price"
     : isLandProperty(propertyType)
       ? "Estimated land value"
-      : "Estimated price · parcel land only";
+      : "Estimated land value (parcel only)";
   const currentOffer = OFFER_STRENGTHS[offerStrength];
   const currentOfferPriceRwf = priceReferenceRwf === null
     ? null
@@ -347,19 +262,19 @@ export function TaiseelHomeLoans({
   const isLand = isLandProperty(propertyType);
   const supportsFirstHomeExemption = !isLand && /residential|house|home|apartment|flat|townhouse|villa/i.test(propertyType ?? "");
 
-  const taxLocationLabel = [propertyAddress, villageName, cellName, sectorName, districtName]
-    .filter((part): part is string => Boolean(part?.trim()))
-    .filter((part, index, all) => all.indexOf(part) === index)
-    .join(" · ");
   const tax = useMemo(() => propertyTaxEstimate({
     propertyType,
     parcelAreaSqm,
     listingPriceRwf: hasListingPrice ? listingPriceRwf : null,
     districtName,
+    sectorName,
+    cellName,
+    villageName,
+    propertyAddress,
     zoningDescription,
     firstHomeExemption,
     residentialFloors
-  }), [propertyType, parcelAreaSqm, listingPriceRwf, hasListingPrice, districtName, zoningDescription, firstHomeExemption, residentialFloors]);
+  }), [propertyType, parcelAreaSqm, listingPriceRwf, hasListingPrice, districtName, sectorName, cellName, villageName, propertyAddress, zoningDescription, firstHomeExemption, residentialFloors]);
 
   const effectiveDownPaymentRwf = priceReferenceRwf === null
     ? profile?.downPaymentRwf ?? null
@@ -378,23 +293,16 @@ export function TaiseelHomeLoans({
         profile?.termYears ?? DEFAULT_TERM_YEARS
       );
   const insuranceMonthlyRwf = 0;
-  const monthlyTaxKnown = tax.monthlyMinRwf !== null && tax.monthlyMaxRwf !== null;
-  const monthlyTaxPlanningRwf = monthlyTaxKnown
-    ? ((tax.monthlyMinRwf ?? 0) + (tax.monthlyMaxRwf ?? 0)) / 2
-    : null;
-  const monthlyTaxForAffordabilityRwf = tax.monthlyMaxRwf ?? 0;
-  const monthlyTotalMinRwf = monthlyPrincipalAndInterestRwf === null || !monthlyTaxKnown
+  const monthlyTaxKnown = tax.monthlyRwf !== null;
+  const monthlyTotalRwf = monthlyPrincipalAndInterestRwf === null || !monthlyTaxKnown
     ? null
-    : monthlyPrincipalAndInterestRwf + (tax.monthlyMinRwf ?? 0) + insuranceMonthlyRwf;
-  const monthlyTotalMaxRwf = monthlyPrincipalAndInterestRwf === null || !monthlyTaxKnown
-    ? null
-    : monthlyPrincipalAndInterestRwf + (tax.monthlyMaxRwf ?? 0) + insuranceMonthlyRwf;
+    : monthlyPrincipalAndInterestRwf + tax.monthlyRwf! + insuranceMonthlyRwf;
 
   const affordability = useMemo(() => {
     if (!profile) return null;
     const monthlyIncome = profile.monthlyIncomeRwf;
     const monthlyCapacity = Math.max(0, monthlyIncome * PAYMENT_TO_INCOME_GUIDE - profile.monthlyDebtRwf);
-    const taxAllowance = monthlyTaxForAffordabilityRwf;
+    const taxAllowance = tax.monthlyRwf ?? 0;
     const principalAndInterestBudget = Math.max(0, monthlyCapacity - taxAllowance);
     const maxLoanRwf = loanPrincipalForPayment(principalAndInterestBudget, profile.annualRate, profile.termYears);
     const maxPriceRwf = profile.downPaymentRwf + maxLoanRwf;
@@ -406,10 +314,10 @@ export function TaiseelHomeLoans({
       targetPriceRwf,
       targetPaymentRwf: principalAndInterestBudget * targetRatio
     };
-  }, [profile, monthlyTaxForAffordabilityRwf, targetRatio]);
+  }, [profile, tax.monthlyRwf, targetRatio]);
 
-  const withinAbility = affordability !== null && monthlyTotalMaxRwf !== null && monthlyTaxKnown
-    ? monthlyTotalMaxRwf <= affordability.monthlyCapacity
+  const withinAbility = affordability !== null && monthlyTotalRwf !== null && monthlyTaxKnown
+    ? monthlyTotalRwf <= affordability.monthlyCapacity
     : null;
 
   function openForm() {
@@ -485,9 +393,7 @@ export function TaiseelHomeLoans({
         return {
           downPercent,
           down,
-          monthlyMin: monthlyPi + (tax.monthlyMinRwf ?? 0) + insuranceMonthlyRwf,
-          monthlyMax: monthlyPi + (tax.monthlyMaxRwf ?? 0) + insuranceMonthlyRwf,
-          taxKnown: monthlyTaxKnown
+          monthly: monthlyPi + (tax.monthlyRwf ?? 0) + (insuranceMonthlyRwf ?? 0)
         };
       });
 
@@ -661,7 +567,7 @@ export function TaiseelHomeLoans({
           </div>
 
           <div className={styles.marketSummary}>
-            <div><MapPin size={15} /><strong>{taxLocationLabel || (districtName ? districtName + " District" : "Rwanda")}</strong></div>
+            <div><MapPin size={15} /><strong>{districtName ? districtName + " District" : "Rwanda"}</strong></div>
             <div><Info size={15} /><strong>Market conditions unverified</strong></div>
             <p>Verified days-on-market and area-wide supply or demand data are not connected for this parcel. No buyers-market or winning-offer claim is made.</p>
           </div>
@@ -689,18 +595,18 @@ export function TaiseelHomeLoans({
         <div className={styles.paymentGrid}>
           <div className={styles.paymentSummary}>
             <span className={styles.mutedLabel}>Estimated monthly cost</span>
-            <strong className={styles.monthlyPayment}>{monthlyTotalMinRwf === null || monthlyTotalMaxRwf === null ? "Not available" : formatRwfRange(monthlyTotalMinRwf, monthlyTotalMaxRwf) + "/mo"}</strong>
+            <strong className={styles.monthlyPayment}>{monthlyTotalRwf === null ? "Not available" : formatRwf(monthlyTotalRwf) + "/mo"}</strong>
             <div className={styles.paymentBar} aria-label="Payment composition">
               <span style={{ flex: Math.max(0, monthlyPrincipalAndInterestRwf ?? 0) || 0.001 }} />
-              <span style={{ flex: Math.max(0, monthlyTaxPlanningRwf ?? 0) || 0.001 }} />
+              <span style={{ flex: Math.max(0, tax.monthlyRwf ?? 0) || 0.001 }} />
               <span style={{ flex: insuranceMonthlyRwf || 0.001 }} />
             </div>
             <div className={styles.paymentLine}><span>Principal &amp; interest</span><strong>{formatRwf(monthlyPrincipalAndInterestRwf)}</strong></div>
-            <div className={styles.paymentLine}><span>{tax.label}</span><strong>{formatRwfRange(tax.monthlyMinRwf, tax.monthlyMaxRwf)}</strong></div>
+            <div className={styles.paymentLine}><span>{tax.label}</span><strong>{formatRwf(tax.monthlyRwf)}</strong></div>
             <div className={styles.paymentLine}><span>Home insurance</span><strong>{formatRwf(insuranceMonthlyRwf)}</strong></div>
             <small className={styles.paymentNote}>
               Home insurance is set to RWF 0 in this estimate. Any actual insurer premium is excluded.
-              {!monthlyTaxKnown ? " Property tax is not included in the monthly total because the required local rate or building value is not verified." : " The monthly total is shown as a range where the local land-tax rate is not yet resolved to the exact parcel."}
+              {!monthlyTaxKnown ? " Property tax is not included in the monthly total." : ""}
             </small>
           </div>
 
@@ -732,7 +638,7 @@ export function TaiseelHomeLoans({
                 : comparisonRows.map((row) => (
                     <div key={row.downPercent}>
                       <span>{row.downPercent}% down ({formatRwf(row.down)})</span>
-                      <strong>{row.taxKnown ? formatRwfRange(row.monthlyMin, row.monthlyMax) : formatRwf(row.monthlyMin) + " + tax"}/mo</strong>
+                      <strong>{formatRwf(row.monthly)}/mo</strong>
                     </div>
                   ))}
             </div>
@@ -741,10 +647,10 @@ export function TaiseelHomeLoans({
 
         <div className={styles.breakdown}>
           <h4>Payment breakdown</h4>
-          <p>Principal and interest use the original parcel-linked asking price when available. Otherwise, they use the parcel estimate; for a home, that fallback is clearly marked as land-only.</p>
+          <p>Principal and interest use the selected original asking price, or the parcel estimate when no asking price is linked.</p>
           {isLand ? (
             <div className={styles.taxToggleNote}>
-              Land tax is calculated from the parcel area and the Rwanda rate band for the district group and mapped land use. The exact rate also depends on the parcel&apos;s development category and its local council rate record.
+              Land tax uses the RWF 0–80 per m² annual local-rate band. The displayed amount is the maximum-rate scenario.
             </div>
           ) : supportsFirstHomeExemption ? (
             <>
@@ -771,7 +677,7 @@ export function TaiseelHomeLoans({
               value: formatRwf(monthlyPrincipalAndInterestRwf),
               detail: "Calculated from " + (hasListingPrice ? "the original linked asking price" : "the estimated parcel value") + ", minus the selected down payment, using a " + (profile?.annualRate ?? BNR_WEIGHTED_AVERAGE_LENDING_RATE).toFixed(2) + "% annual rate over " + (profile?.termYears ?? DEFAULT_TERM_YEARS) + " years."
             },
-            { key: "tax", label: tax.label, value: formatRwfRange(tax.monthlyMinRwf, tax.monthlyMaxRwf), detail: tax.note },
+            { key: "tax", label: tax.label, value: formatRwf(tax.monthlyRwf), detail: tax.note },
             {
               key: "insurance",
               label: "Home insurance",
