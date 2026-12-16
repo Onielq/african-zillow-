@@ -124,17 +124,18 @@ test("zoning selection does not add a redundant selected-zone summary card", asy
   assert.match(source, /National Land Authority master plans/);
 });
 
-test("the zoning information panel only presents indexed Kigali rules for Kigali districts", async () => {
+test("the zoning information panel only presents numeric Kigali rules for Kigali districts", async () => {
   const source = await read("../src/components/map/MapExperience.tsx");
   assert.match(source, /Gasabo/);
   assert.match(source, /Kicukiro/);
   assert.match(source, /Nyarugenge/);
-  assert.match(source, /R1: "New R1 plots: maximum 500 m²/);
-  assert.match(source, /R1A: "Maximum plot size: 300 m²/);
-  assert.match(source, /R2: "Rowhousing plots: maximum 200 m²/);
-  assert.match(source, /R3: "Incremental single-family plots in new subdivision plans: maximum 100 m²/);
-  assert.match(source, /R4: "Minimum plot size: 750 m²/);
-  assert.match(source, /Plots below 300 m² follow R1A rules/);
+  assert.match(source, /R1: "Maximum plot 500 m² · FAR 0\.5 · Density 10–15 DU\/ha"/);
+  assert.match(source, /R1A: "Maximum plot 300 m² · FAR 1\.0 · Density 20–30 DU\/ha"/);
+  assert.match(source, /R1B: "Maximum plot 100 m² · FAR 1\.2 · Density 40–70 DU\/ha"/);
+  assert.match(source, /R2: "Maximum plot 120 m² · FAR 1\.4 · Density 70–100 DU\/ha"/);
+  assert.match(source, /R3: "Maximum plot 100 m² \(single-family\) \/ 150 m² \(rowhousing\) · FAR 1\.2 · Density 70–100 DU\/ha"/);
+  assert.match(source, /R4: "Minimum plot 750 m² · FAR 1\.8 · Density 80–120 DU\/ha"/);
+  assert.match(source, /KIGALI_ZONE_PLOT_RULES\[zone\.code\.toUpperCase\(\)\]/);
 });
 
 test("zoning uses exact parcel-polygon intersection and keeps all parcel boundaries visible", async () => {
