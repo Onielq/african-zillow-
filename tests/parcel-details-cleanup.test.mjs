@@ -65,6 +65,12 @@ test("buyer checks use a parcel-linked Rwanda property tax estimator and RRA rul
   assert.match(component, /Confirm the cadastral area before relying on this tax estimate/);
   assert.match(experience, /parcelAreaSource=\{selectedArea\.parcelSizeSource/);
   assert.match(component, /RRA property tax rules/);
+  assert.match(component, /Rwanda tax rates and exemptions/);
+  assert.match(component, /0\\.5% of assessed market value/);
+  assert.match(component, /0\\.25%/);
+  assert.match(component, /0\\.3% of assessed market value/);
+  assert.match(component, /0\\.1% of assessed market value/);
+  assert.match(component, /20,000 m²/);
   assert.match(component, /not connected to a live district-rate feed/);
   assert.match(rules, /MAX_LAND_TAX_RATE_RWF_PER_M2 = 80/);
   assert.match(rules, /AGRICULTURAL_EXEMPT_AREA_M2 = 20_000/);
