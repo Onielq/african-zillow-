@@ -436,9 +436,10 @@ export function TaiseelHomeLoans({
   }
 
   function updateTargetPayment(value: string) {
+    const requested = numberFromInput(value);
+    const clamped = payment ? Math.min(requested, payment.maxPaymentRwf) : requested;
     setTargetPaymentInput(value);
-    if (!profile) return;
-    setProfile((current) => current ? { ...current, targetPaymentRwf: numberFromInput(value) } : current);
+    setProfile((current) => current ? { ...current, targetPaymentRwf: clamped } : current);
   }
 
   function updateDownPayment(value: string) {
@@ -639,7 +640,12 @@ export function TaiseelHomeLoans({
                           inputMode="numeric"
                           value={targetPaymentInput}
                           onChange={(event) => updateTargetPayment(event.target.value)}
-                          onBlur={() => setTargetPaymentInput(numberFromInput(targetPaymentInput).toLocaleString("en-US"))}
+                          onBlur={() => {
+                            const requested = numberFromInput(targetPaymentInput);
+                            const clamped = Math.min(requested, payment.maxPaymentRwf);
+                            setTargetPaymentInput(formatRwfInput(clamped));
+                            setProfile((current) => current ? { ...current, targetPaymentRwf: clamped } : current);
+                          }}
                         />
                         <small>/mo</small>
                       </div>
