@@ -4512,6 +4512,9 @@ export function MapExperience() {
                 <TaiseelHomeLoans
                   listingPriceRwf={homeLoanListingPriceRwf}
                   estimatedPriceRwf={estimatedParcelValue}
+                  parcelAreaSqm={selectedArea.parcelSizeM2 ?? null}
+                  propertyType={linkedBuyerListing?.propertyType ?? "land"}
+                  districtName={selectedArea.district}
                 />
               </section>
               </>
