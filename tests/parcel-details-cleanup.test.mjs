@@ -117,3 +117,23 @@ test("BuyAbility uses Rwanda prices, a 20 percent minimum down payment and month
   assert.match(experience, /parcelAreaSqm=\{selectedArea\.parcelSizeM2/);
   assert.match(experience, /districtName=\{selectedArea\.district\}/);
 });
+
+
+test("BuyAbility numeric fields keep their values on blur and Enter without shrinking the number area", async () => {
+  const component = await read("src/components/map/TaiseelHomeLoans.tsx");
+  const styles = await read("src/components/map/taiseel-home-loans.module.css");
+
+  assert.match(component, /function updateDraft\(field: keyof FormValues, value: string\)[\s\S]*?setDraft\(\(current\) => \(\{ \.\.\.current, \[field\]: value \}\)\)/);
+  assert.match(component, /function commitNumericDraft\([\s\S]*?event\.currentTarget\.blur\(\)/);
+  assert.match(component, /function handleNumericFieldKeyDown\([\s\S]*?event\.preventDefault\(\);\s*event\.currentTarget\.blur\(\)/);
+
+  for (const field of ["income", "down", "debt"]) {
+    assert.ok(component.includes(`value={draft.${field}}`));
+    assert.ok(component.includes(`onChange={(event) => updateDraft("${field}", event.target.value)}`));
+    assert.ok(component.includes(`onBlur={(event) => commitNumericDraft("${field}", event.currentTarget.value)}`));
+    assert.ok(component.includes("onKeyDown={handleNumericFieldKeyDown}"));
+  }
+
+  assert.match(styles, /\.inputWrap input\s*\{[^}]*flex:\s*1 1 0%[^}]*min-width:\s*0/s);
+  assert.match(styles, /\.inputWrap\s*\{[^}]*width:\s*100%/s);
+});

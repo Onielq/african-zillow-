@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import {
   Calculator,
@@ -291,6 +291,24 @@ export function TaiseelHomeLoans({
   const [openBreakdown, setOpenBreakdown] = useState<string[]>([]);
   const [showMeaning, setShowMeaning] = useState(false);
   const [toast, setToast] = useState("");
+
+  function updateDraft(field: keyof FormValues, value: string) {
+    setDraft((current) => ({ ...current, [field]: value }));
+  }
+
+  function commitNumericDraft(field: "income" | "down" | "debt", value: string) {
+    const normalized = value.trim()
+      ? numberFromInput(value).toLocaleString("en-US")
+      : "";
+    setDraft((current) => ({ ...current, [field]: normalized }));
+  }
+
+  function handleNumericFieldKeyDown(event: ReactKeyboardEvent<HTMLInputElement>) {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    event.currentTarget.blur();
+  }
+
   useEffect(() => {
     if (!toast) return;
     const timer = window.setTimeout(() => setToast(""), 2600);
@@ -487,7 +505,7 @@ export function TaiseelHomeLoans({
                       <span>Location <b>*</b></span>
                       <select
                         value={draft.location}
-                        onChange={(event) => setDraft({ ...draft, location: event.target.value })}
+                        onChange={(event) => updateDraft("location", event.target.value)}
                       >
                         {RWANDA_DISTRICTS.map((district) => (
                           <option key={district} value={district} disabled={!ACCESSIBLE_DISTRICTS.has(district)}>
@@ -500,7 +518,7 @@ export function TaiseelHomeLoans({
                       <span>Credit score <b>*</b></span>
                       <select
                         value={draft.credit}
-                        onChange={(event) => setDraft({ ...draft, credit: event.target.value })}
+                        onChange={(event) => updateDraft("credit", event.target.value)}
                       >
                         {CREDIT_SCORE_OPTIONS.map((credit) => <option key={credit}>{credit}</option>)}
                       </select>
@@ -510,10 +528,13 @@ export function TaiseelHomeLoans({
                       <div className={styles.inputWrap}>
                         <span>RWF</span>
                         <input
+                          type="text"
                           inputMode="numeric"
+                          autoComplete="off"
                           value={draft.income}
-                          onChange={(event) => setDraft({ ...draft, income: event.target.value })}
-                          onBlur={() => setDraft({ ...draft, income: numberFromInput(draft.income).toLocaleString("en-US") })}
+                          onChange={(event) => updateDraft("income", event.target.value)}
+                          onBlur={(event) => commitNumericDraft("income", event.currentTarget.value)}
+                          onKeyDown={handleNumericFieldKeyDown}
                           aria-invalid={Boolean(formErrors.income)}
                         />
                         <small>/year</small>
@@ -526,10 +547,13 @@ export function TaiseelHomeLoans({
                       <div className={styles.inputWrap}>
                         <span>RWF</span>
                         <input
+                          type="text"
                           inputMode="numeric"
+                          autoComplete="off"
                           value={draft.down}
-                          onChange={(event) => setDraft({ ...draft, down: event.target.value })}
-                          onBlur={() => setDraft({ ...draft, down: numberFromInput(draft.down).toLocaleString("en-US") })}
+                          onChange={(event) => updateDraft("down", event.target.value)}
+                          onBlur={(event) => commitNumericDraft("down", event.currentTarget.value)}
+                          onKeyDown={handleNumericFieldKeyDown}
                           aria-invalid={Boolean(formErrors.down)}
                         />
                       </div>
@@ -543,10 +567,13 @@ export function TaiseelHomeLoans({
                       <div className={styles.inputWrap}>
                         <span>RWF</span>
                         <input
+                          type="text"
                           inputMode="numeric"
+                          autoComplete="off"
                           value={draft.debt}
-                          onChange={(event) => setDraft({ ...draft, debt: event.target.value })}
-                          onBlur={() => setDraft({ ...draft, debt: numberFromInput(draft.debt).toLocaleString("en-US") })}
+                          onChange={(event) => updateDraft("debt", event.target.value)}
+                          onBlur={(event) => commitNumericDraft("debt", event.currentTarget.value)}
+                          onKeyDown={handleNumericFieldKeyDown}
                           aria-invalid={Boolean(formErrors.debt)}
                         />
                         <small>/month</small>
