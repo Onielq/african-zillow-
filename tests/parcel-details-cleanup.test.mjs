@@ -88,7 +88,7 @@ test("buyer checks connect offer insights and payment estimates to Rwanda parcel
   assert.match(styles, /taxSource/);
 });
 
-test("address search is limited to the four supported Rwanda pilot districts"test("address search is limited to the four supported Rwanda pilot districts", async () => {
+test("address search is limited to the four supported Rwanda pilot districts", async () => {
   const route = await read("src/app/api/geography/areas/search/route.ts");
   const experience = await read("src/components/map/MapExperience.tsx");
   assert.match(route, /PILOT_DISTRICTS = new Set\(\["gasabo", "kicukiro", "nyarugenge", "bugesera"\]\)/);
