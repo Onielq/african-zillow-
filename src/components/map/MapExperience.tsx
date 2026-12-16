@@ -4497,7 +4497,7 @@ export function MapExperience() {
                   </li>
                 </ul>
                 <ParcelPropertyTax
-                  key={selectedArea.upi ?? selectedArea.name + "-" + (selectedArea.parcelSizeM2 ?? "unknown")}
+                  key={(selectedArea.upi ?? selectedArea.name) + "-" + (selectedArea.parcelSizeM2 ?? "unknown") + "-" + (selectedArea.parcelSizeSource ?? "unknown")}
                   district={selectedArea.district}
                   parcelAreaM2={selectedArea.parcelSizeM2 ?? null}
                   parcelAreaSource={selectedArea.parcelSizeSource ?? null}
