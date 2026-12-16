@@ -239,10 +239,10 @@ export function TaiseelHomeLoans({
         profile?.annualRate ?? BNR_WEIGHTED_AVERAGE_LENDING_RATE,
         profile?.termYears ?? DEFAULT_TERM_YEARS
       );
-  const insuranceMonthlyRwf = 0;
+  const insuranceMonthlyRwf = isLand ? 0 : null;
   const monthlyTotalRwf = monthlyPrincipalAndInterestRwf === null
     ? null
-    : monthlyPrincipalAndInterestRwf + (tax.monthlyRwf ?? 0) + insuranceMonthlyRwf;
+    : monthlyPrincipalAndInterestRwf + (tax.monthlyRwf ?? 0) + (insuranceMonthlyRwf ?? 0);
   const monthlyTaxKnown = tax.monthlyRwf !== null;
 
   const affordability = useMemo(() => {
@@ -340,7 +340,7 @@ export function TaiseelHomeLoans({
         return {
           downPercent,
           down,
-          monthly: monthlyPi + (tax.monthlyRwf ?? 0) + insuranceMonthlyRwf
+          monthly: monthlyPi + (tax.monthlyRwf ?? 0) + (insuranceMonthlyRwf ?? 0)
         };
       });
 
@@ -550,7 +550,7 @@ export function TaiseelHomeLoans({
             <small className={styles.paymentNote}>
               {isLand
                 ? "No home insurance is applied to land."
-                : "Insurance is set to RWF 0 until a real insurer quote is supplied."}
+                : "Insurance is not estimated until a real insurer quote is supplied."}
               {!monthlyTaxKnown ? " Property tax is not included in the monthly total." : ""}
             </small>
           </div>
@@ -617,7 +617,7 @@ export function TaiseelHomeLoans({
               value: formatRwf(insuranceMonthlyRwf),
               detail: isLand
                 ? "Land does not receive a home-insurance charge in this calculator."
-                : "No insurance premium has been provided by an insurer, so no premium is invented or included."
+                : "No insurance premium has been provided by an insurer, so the value is unavailable and excluded from the total."
             }
           ].map((item) => {
             const isOpen = openBreakdown.includes(item.key);
