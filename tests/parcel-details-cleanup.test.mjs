@@ -25,7 +25,7 @@ test("parcel details keep wetland zoning in planning restrictions without a dupl
   assert.match(route, /MapServer\/106/);
   assert.match(route, /wet_name/);
   assert.match(route, /planningPayloads\.flatMap/);
-  assert.match(experience, /Estimated land value/);
+  assert.ok(component.includes("Estimated land value (parcel only)"));
 });
 
 test("nearby access includes main roads, fuel stations and only precise project locations", async () => {
