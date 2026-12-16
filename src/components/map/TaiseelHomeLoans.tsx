@@ -129,7 +129,7 @@ function loanPrincipalForPayment(monthlyPaymentRwf: number, annualRate: number, 
 }
 
 function isLandProperty(propertyType: string | null | undefined): boolean {
-  if (!propertyType?.trim()) return true;
+  if (!propertyType?.trim()) return false;
   const kind = propertyType.toLocaleLowerCase("en");
   if (/(house|home|apartment|flat|townhouse|villa|building|office|warehouse|retail unit|shop)/i.test(kind) &&
       !/(vacant|bare|undeveloped)/i.test(kind)) return false;
@@ -306,7 +306,7 @@ export function TaiseelHomeLoans({
   listingPriceRwf,
   estimatedPriceRwf,
   parcelAreaSqm = null,
-  propertyType = "land",
+  propertyType = null,
   districtName = null,
   sectorName = null,
   cellName = null,
