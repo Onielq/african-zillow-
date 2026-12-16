@@ -277,11 +277,14 @@ export function TaiseelHomeLoans({
     );
   }
 
-  const comparisonRows = [5, 10, 20, 25].map((downPercent) => {
-    const down = LIST_PRICE * downPercent / 100;
-    const monthly = paymentFactor(6.99) * (LIST_PRICE - down) + 452;
-    return { downPercent, down, monthly };
-  });
+  const comparisonRows = priceReferenceRwf === null
+    ? []
+    : [5, 10, 20, 25].map((downPercent) => {
+        const referencePriceUsd = priceReferenceRwf / FX;
+        const down = referencePriceUsd * downPercent / 100;
+        const monthly = paymentFactor(6.99) * (referencePriceUsd - down) + 452;
+        return { downPercent, down, monthly };
+      });
 
   const modalContent = modal
     ? createPortal(
@@ -596,7 +599,9 @@ export function TaiseelHomeLoans({
           </button>
           {showComparison && (
             <div className={styles.comparisonRows}>
-              {comparisonRows.map((row) => (
+              {comparisonRows.length === 0 ? (
+                <p>No parcel price or estimate is available for this comparison.</p>
+              ) : comparisonRows.map((row) => (
                 <div key={row.downPercent}>
                   <span>{row.downPercent}% down ({formatRwf(row.down)})</span>
                   <strong>{formatRwf(row.monthly, 100)}/mo</strong>
