@@ -4500,6 +4500,7 @@ export function MapExperience() {
                   key={selectedArea.upi ?? selectedArea.name + "-" + (selectedArea.parcelSizeM2 ?? "unknown")}
                   district={selectedArea.district}
                   parcelAreaM2={selectedArea.parcelSizeM2 ?? null}
+                  parcelAreaSource={selectedArea.parcelSizeSource ?? null}
                 />
               </section>
               </>
