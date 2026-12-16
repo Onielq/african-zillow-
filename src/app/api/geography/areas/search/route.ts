@@ -32,6 +32,7 @@ type SearchAddress = {
   kind: "address";
   name: string;
   displayName: string;
+  district: string;
   latitude: number;
   longitude: number;
   sourceLabel: string;
@@ -678,6 +679,7 @@ type NominatimResult = {
   display_name?: string;
   lat?: string;
   lon?: string;
+  address?: Record<string, string | undefined>;
 };
 
 async function searchAddresses(query: string): Promise<SearchAddress[]> {
@@ -707,12 +709,22 @@ async function searchAddresses(query: string): Promise<SearchAddress[]> {
       const displayName = item.display_name?.trim();
       if (!displayName || !Number.isFinite(latitude) || !Number.isFinite(longitude)) return [];
       if (longitude < 28.7 || longitude > 31.05 || latitude < -2.95 || latitude > -1.0) return [];
+      const address = item.address ?? {};
+      const districtCandidates = [
+        address.city_district, address.county, address.district,
+        address.municipality, address.state_district
+      ].filter((value): value is string => Boolean(value));
+      const districtKey = districtCandidates.map(normalizeDistrictKey).find((value) => PILOT_DISTRICTS.has(value)) ??
+        [...PILOT_DISTRICTS].find((value) => displayName.toLowerCase().includes(value));
+      if (!districtKey) return [];
+      const district = districtKey[0].toUpperCase() + districtKey.slice(1);
       const name = displayName.split(",")[0]?.trim() || displayName;
       return [{
         id: "address-" + (item.osm_type ?? "place") + "-" + String(item.osm_id ?? displayName),
         kind: "address" as const,
         name,
         displayName,
+        district,
         latitude,
         longitude,
         sourceLabel: "OpenStreetMap Nominatim geocoding"
