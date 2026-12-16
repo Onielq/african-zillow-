@@ -48,8 +48,7 @@ import {
 import { BrandImage } from "@/components/directories/BrandImage";
 import { BuyerListingLookup, type BuyerListingRecord, type BuyerVerifiedParcelLink } from "@/components/map/BuyerListingLookup";
 import { BuyerListingEvidence } from "@/components/map/BuyerListingEvidence";
-import { ParcelPropertyTax } from "@/components/map/ParcelPropertyTax";
-import { ParcelBuyAbility } from "@/components/map/ParcelBuyAbility";
+import { TaiseelHomeLoansEmbed } from "@/components/map/TaiseelHomeLoansEmbed";
 import { ProjectReportModal } from "@/components/map/ProjectReportModal";
 import { websiteFaviconUrl } from "@/lib/brand-assets";
 import { gsap } from "gsap";
@@ -4491,25 +4490,8 @@ export function MapExperience() {
                   <li>{nearbyAccess?.status === "ready" && nearbyAccess.items.some((item) => item.category !== "Road access") ? <Check className="buyer-check-available" aria-label="Mapped" size={16} /> : <CircleHelp className="buyer-check-unverified" aria-label="Not verified" size={16} />}<span>Nearby services</span></li>
                   <li><CircleHelp className="buyer-check-unverified" aria-label="Not verified" size={16} /><span>Title &amp; encumbrances</span></li>
                   <li><CircleHelp className="buyer-check-unverified" aria-label="Not verified" size={16} /><span>Water &amp; power</span></li>
-                  <li className="buyer-check-tax" title="Tax depends on the parcel's legal use, local land rate, assessed property value and applicable exemptions.">
-                    <ReceiptText className="buyer-check-unverified" aria-hidden="true" size={16} />
-                    <span>Annual property tax<small>Rwanda Revenue Authority rules · estimate below</small></span>
-                    <strong>Estimate below</strong>
-                  </li>
                 </ul>
-                <ParcelPropertyTax
-                  key={(selectedArea.upi ?? selectedArea.name) + "-" + (selectedArea.parcelSizeM2 ?? "unknown") + "-" + (selectedArea.parcelSizeSource ?? "unknown")}
-                  district={selectedArea.district}
-                  parcelAreaM2={selectedArea.parcelSizeM2 ?? null}
-                  parcelAreaSource={selectedArea.parcelSizeSource ?? null}
-                  zoning={selectedArea.zoning ?? null}
-                  zoningStatus={selectedArea.zoningStatus ?? null}
-                />
-                <ParcelBuyAbility
-                  parcelName={selectedArea.name}
-                  estimatedValue={estimatedParcelValue}
-                  annualPropertyTax={null}
-                />
+                <TaiseelHomeLoansEmbed />
               </section>
               </>
             ) : (
