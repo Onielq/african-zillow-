@@ -404,7 +404,7 @@ export function TaiseelHomeLoans({
     const downRwf = numberFromInput(draft.down);
     const debtRwf = numberFromInput(draft.debt);
     const errors: Record<string, string> = {};
-    if (incomeRwf <= 0) errors.income = "Enter your annual income.";
+    if (incomeRwf <= 0) errors.income = "Enter your income amount.";
     if (downRwf < minimumDownPaymentRwf) {
       errors.down = "Down payment must be at least " + formatRwf(minimumDownPaymentRwf) + " (20% of the property price).";
     }
@@ -462,7 +462,7 @@ export function TaiseelHomeLoans({
 
   const comparisonRows = priceReferenceRwf === null
     ? []
-    : [5, 10, 20, 25].map((downPercent) => {
+    : [20, 25, 30, 40].map((downPercent) => {
         const down = priceReferenceRwf * downPercent / 100;
         const monthly = monthlyLoanPayment(priceReferenceRwf - down) +
           (tax.monthlyRwf ?? 0) + (monthlyInsuranceRwf ?? 0);
@@ -497,7 +497,7 @@ export function TaiseelHomeLoans({
             {modal === "form" ? (
               <>
                 <div className={styles.dialogBody}>
-                  <h4>Find homes in your budget</h4>
+                  <h4>Find property in your budget</h4>
                   <p className={styles.dialogIntro}>See a real-time view of what you can afford in today’s market.</p>
                   <p className={styles.requiredNote}><span>*</span> indicates a required field</p>
 
@@ -543,7 +543,7 @@ export function TaiseelHomeLoans({
                           onKeyDown={handleNumericFieldKeyDown}
                           aria-invalid={Boolean(formErrors.income)}
                         />
-                        <small>/year</small>
+                        <small>/{draft.incomeFrequency === "annual" ? "year" : draft.incomeFrequency === "monthly" ? "month" : "quarter"}</small>
                       </div>
                       <small className={styles.help}>Pre-tax income. Converted to an annual amount for the estimate.</small>
                       {formErrors.income && <small className={styles.error}>{formErrors.income}</small>}
@@ -598,8 +598,9 @@ export function TaiseelHomeLoans({
             ) : profile && payment ? (
               <>
                 <div className={styles.dialogBody}>
-                  <div className={styles.targetHeader}>Target home price</div>
+                  <div className={styles.targetHeader}>Target property price</div>
                   <div className={styles.targetPrice}>{formatRwf(payment.targetPriceRwf)}</div>
+                  {tax.monthlyRwf === null ? <p className={styles.paymentNote}>This affordability range excludes property tax because the verified parcel assessment is not connected.</p> : null}
                   <button className={styles.meaningButton} type="button" onClick={() => setShowMeaning(!showMeaning)}>
                     What this means
                   </button>
@@ -733,7 +734,7 @@ export function TaiseelHomeLoans({
             <div className={styles.abilityStatus}>
               {withinAbility ? <CircleCheck size={20} className={styles.abilityStatusSuccess} aria-hidden="true" /> : <Minus size={20} aria-hidden="true" />}
               <div>
-                <strong>{withinAbility ? "Within" : "Not within"} BuyAbility<sup>SM</sup></strong>
+                <strong>{abilityLabel} BuyAbility<sup>SM</sup></strong>
                 {withinAbility && payment && <small>Your max: {formatRwf(payment.maxPaymentRwf)}/mo</small>}
               </div>
               <button type="button" onClick={openResult}>Edit</button>
