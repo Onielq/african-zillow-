@@ -231,11 +231,12 @@ const ZONING_FILTER_DESCRIPTIONS: Record<string, string> = {
 // City of Kigali Zoning Regulations (15 August 2020). These standards apply
 // only to Kigali's governing plan and are not nationwide Rwanda rules.
 const KIGALI_ZONE_PLOT_RULES: Record<string, string> = {
-  R1: "New R1 plots: maximum 500 m². Plots below 300 m² follow R1A rules; this is not a universal 300 m² minimum.",
-  R1A: "Maximum plot size: 300 m².",
-  R2: "Rowhousing plots: maximum 200 m². Low-rise apartments are governed by density requirements rather than one universal plot-size range.",
-  R3: "Incremental single-family plots in new subdivision plans: maximum 100 m². Rowhousing: maximum 150 m². Multifamily development is governed by density requirements.",
-  R4: "Minimum plot size: 750 m². Plots below 750 m² follow R2 regulations."
+  R1: "Maximum plot 500 m² · FAR 0.5 · Density 10–15 DU/ha",
+  R1A: "Maximum plot 300 m² · FAR 1.0 · Density 20–30 DU/ha",
+  R1B: "Maximum plot 100 m² · FAR 1.2 · Density 40–70 DU/ha",
+  R2: "Maximum plot 120 m² · FAR 1.4 · Density 70–100 DU/ha",
+  R3: "Maximum plot 100 m² (single-family) / 150 m² (rowhousing) · FAR 1.2 · Density 70–100 DU/ha",
+  R4: "Minimum plot 750 m² · FAR 1.8 · Density 80–120 DU/ha"
 };
 
 function formatFilterAmount(value: number, currency: "RWF" | "USD"): string {
@@ -4381,56 +4382,34 @@ export function MapExperience() {
                   </div>
                 </section>
               </div>
-              <section className="parcel-planning-panel" aria-label="Planning and restrictions">
+              <section className="parcel-zoning-summary" aria-label="Zoning">
                 <div className="parcel-section-heading">
-                  <div>
-                    <span>ZONING / PLANNING DESIGNATION</span>
-                    <strong>Planning & restrictions</strong>
-                  </div>
-                  <span>{selectedArea.zoningStatus === "found" ? "Mapped record" : "Evidence status"}</span>
+                  <strong>Zoning</strong>
                 </div>
                 {!selectedArea.upi ? (
-                  <p className="parcel-panel-message">Zoning cannot be checked because this parcel has no UPI.</p>
+                  <p className="parcel-panel-message">No parcel UPI is available for the zoning lookup.</p>
                 ) : selectedArea.zoningStatus === "loading" || !selectedArea.zoningStatus ? (
-                  <p className="parcel-panel-message" role="status">Checking the published planning layers…</p>
+                  <p className="parcel-panel-message" role="status">Loading zoning…</p>
                 ) : selectedArea.zoningStatus === "found" && selectedArea.zoning?.length ? (
                   <div className="parcel-zone-list">
-                    {selectedArea.zoning.map((zone, index) => (
-                      <article className="parcel-zone-item" key={(zone.code ?? zone.name) + "-" + index}>
-                        <strong>{zoningEntryLabel(zone)}</strong>
-                        {zone.wetlandName ? <p><b>Wetland overlay</b> {zone.wetlandName}</p> : null}
-                        {zone.condition?.trim() ? <p><b>Conditions</b> {zone.condition}</p> : null}
-                        {zone.prohibited?.trim() ? <p><b>Prohibited</b> {zone.prohibited}</p> : null}
-                        {zone.buffer?.trim() ? <p><b>Buffer / setback</b> {zone.buffer}</p> : null}
-                        {!zone.condition?.trim() && !zone.prohibited?.trim() && !zone.buffer?.trim() ? (
-                          <p>Detailed conditions, prohibited uses and buffers were not supplied in this source record. Check the governing plan.</p>
-                        ) : null}
-                        {selectedArea.province?.toLowerCase().includes("kigali") && zone.code && KIGALI_ZONE_PLOT_RULES[zone.code] ? (
-                          <p><b>Kigali plot rule</b> {KIGALI_ZONE_PLOT_RULES[zone.code]}</p>
-                        ) : null}
-                      </article>
-                    ))}
-                    {selectedArea.zoning.some((zone) => zone.sourceListsMultipleCodes) ? (
-                      <p className="parcel-panel-message">Multiple mapped designations are recorded together in the source. Confirm which designation and conditions apply with the planning authority.</p>
-                    ) : selectedArea.zoning.length > 1 ? (
-                      <p className="parcel-panel-message">Multiple mapped planning areas intersect this parcel. This map cannot decide which rule takes precedence.</p>
-                    ) : null}
+                    {selectedArea.zoning.map((zone, index) => {
+                      const isKigaliDistrict = ["Gasabo", "Kicukiro", "Nyarugenge"].includes(selectedArea.district);
+                      const numericRule = isKigaliDistrict && zone.code
+                        ? KIGALI_ZONE_PLOT_RULES[zone.code.toUpperCase()]
+                        : null;
+                      return (
+                        <article className="parcel-zone-item" key={(zone.code ?? zone.name) + "-" + index}>
+                          <strong>{zoningEntryLabel(zone)}</strong>
+                          {numericRule ? <p className="parcel-zone-numeric-rule">{numericRule}</p> : null}
+                        </article>
+                      );
+                    })}
                   </div>
                 ) : selectedArea.zoningStatus === "not-covered" ? (
-                  <p className="parcel-panel-message">No zoning designation mapped for this parcel. This does not mean the land has no planning restrictions.</p>
+                  <p className="parcel-panel-message">No zoning designation is mapped for this parcel.</p>
                 ) : (
-                  <p className="parcel-panel-message">Planning data could not be confirmed from the connected source.</p>
+                  <p className="parcel-panel-message">Zoning data could not be retrieved.</p>
                 )}
-                <p className="parcel-risk-note">A zoning map is not a building permit. Confirm title, encumbrances, easements, road reserves and buildability with the relevant authorities before paying.</p>
-                <a className="parcel-source-link" href="https://www.lands.rw/land-use-and-mapping" rel="noreferrer" target="_blank">National Land Authority: land-use changes and rezoning ↗</a>
-                {selectedArea.zoningSource || typeof selectedArea.lastUpdatedOn === "number" ? (
-                  <small className="parcel-source-line">
-                    {selectedArea.zoningSource ? "Planning source: " + selectedArea.zoningSource : "Planning source not supplied"}
-                    {typeof selectedArea.lastUpdatedOn === "number"
-                      ? " · Last updated " + new Date(selectedArea.lastUpdatedOn).toLocaleDateString("en-RW")
-                      : " · Source update date not supplied"}
-                  </small>
-                ) : null}
               </section>
               <section className="parcel-access-panel" aria-label="Nearby places and road access">
                 <div className="parcel-section-heading">
@@ -4512,6 +4491,10 @@ export function MapExperience() {
                 <TaiseelHomeLoans
                   listingPriceRwf={homeLoanListingPriceRwf}
                   estimatedPriceRwf={estimatedParcelValue}
+                  parcelAreaSqm={selectedArea.parcelSizeM2 ?? (linkedBuyerListing?.plotAreaSqm ? Number(linkedBuyerListing.plotAreaSqm) : null)}
+                  propertyType={linkedBuyerListing?.propertyType ?? "land"}
+                  districtName={selectedArea.district}
+                  zoningDescription={(selectedArea.zoning ?? []).map((zone) => [zone.code, zone.name].filter(Boolean).join(" ")).join(" ")}
                 />
               </section>
               </>
