@@ -148,9 +148,6 @@ export function TaiseelHomeLoans() {
   const [openBreakdown, setOpenBreakdown] = useState<string[]>([]);
   const [showMeaning, setShowMeaning] = useState(false);
   const [toast, setToast] = useState("");
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => setMounted(true), []);
   useEffect(() => {
     if (!toast) return;
     const timer = window.setTimeout(() => setToast(""), 2600);
@@ -257,7 +254,7 @@ export function TaiseelHomeLoans() {
     return { downPercent, down, monthly };
   });
 
-  const modalContent = modal && mounted
+  const modalContent = modal
     ? createPortal(
         <div className={styles.backdrop} onMouseDown={(event) => {
           if (event.target === event.currentTarget) closeModal();
@@ -457,8 +454,6 @@ export function TaiseelHomeLoans() {
         document.body
       )
     : null;
-
-  const barTotal = 2327 + 305 + 147;
 
   return (
     <div className={styles.root}>
