@@ -51,7 +51,7 @@ type TaiseelHomeLoansProps = {
   zoningDescription?: string | null;
 };
 
-const OFFER_BASELINE_USD = 439900;
+// Offer strength is a strategy label only; no local comparable-sale model is connected.
 
 // Fixed Rwanda planning assumptions. No rate or term input is shown to buyers.
 const ANNUAL_INTEREST_RATE = 12;
@@ -77,15 +77,15 @@ const RWANDA_DISTRICTS = [
 const ACCESSIBLE_DISTRICTS = new Set(["Gasabo", "Kicukiro", "Nyarugenge", "Bugesera"]);
 
 const OFFER_STRENGTHS = {
-  Strong: { multiplier: 438000 / OFFER_BASELINE_USD, chance: "Over 90% chance of a winning offer", tone: "strong" },
-  Competitive: { multiplier: 436000 / OFFER_BASELINE_USD, chance: "Over 70% chance of a winning offer", tone: "medium" },
-  Moderate: { multiplier: 432000 / OFFER_BASELINE_USD, chance: "Over 50% chance of a winning offer", tone: "medium" },
-  Weak: { multiplier: 425000 / OFFER_BASELINE_USD, chance: "Less than 30% chance of a winning offer", tone: "low" }
+  Strong: { tone: "strong", description: "Strong offer strategy selected. Local comparable-sale evidence is not connected." },
+  Competitive: { tone: "medium", description: "Competitive offer strategy selected. Local comparable-sale evidence is not connected." },
+  Moderate: { tone: "medium", description: "Moderate offer strategy selected. Local comparable-sale evidence is not connected." },
+  Weak: { tone: "low", description: "Cautious offer strategy selected. Local comparable-sale evidence is not connected." }
 };
 type OfferStrength = keyof typeof OFFER_STRENGTHS;
 
 function numberFromInput(value: string) {
-  return Number(value.replace(/[^\\d.]/g, "")) || 0;
+  return Number(value.replace(/[^\\d]/g, "")) || 0;
 }
 
 function formatRwf(valueRwf: number | null | undefined, step = 1) {
@@ -123,11 +123,11 @@ function isLandProperty(propertyType: string | null | undefined) {
 
 function getLandTaxBand(districtName: string, zoningDescription: string) {
   const zone = zoningDescription.toLocaleLowerCase("en");
-  if (/afforestation|forest|agricultur|livestock|\\bfarm\\b|\\baf\\b/.test(zone)) {
+  if (/afforestation|forest|agricultur|livestock|\bfarm\b|\baf\b/.test(zone)) {
     return { min: 0, max: 0.4, midpoint: 0.2, use: "agricultural" };
   }
-  const commercial = /\\bc[1-9]\\b|commercial|retail|office|warehouse|industrial|\\bi[1-9]\\b|open space|recreation|public facility/.test(zone);
-  const residential = /\\br[1-4]a?\\b|residential|house|home|apartment|flat|villa/.test(zone);
+  const commercial = /\bc[1-9]\b|commercial|retail|office|warehouse|industrial|\bi[1-9]\b|open space|recreation|public facility/.test(zone);
+  const residential = /\br[1-4]a?\b|residential|house|home|apartment|flat|villa/.test(zone);
   const isKigali = districtName === "Gasabo" || districtName === "Kicukiro" || districtName === "Nyarugenge";
   if (isKigali) {
     if (commercial) return { min: 20, max: 80, midpoint: 50, use: "commercial / industrial / open space" };
@@ -164,19 +164,14 @@ function estimatePropertyTax({
       };
     }
     const band = getLandTaxBand(districtName, zoningDescription);
-    const taxableArea = band.use === "agricultural"
-      ? Math.max(0, parcelAreaSqm - 20_000)
-      : parcelAreaSqm;
-    const annualRwf = taxableArea * band.midpoint;
     return {
-      monthlyRwf: annualRwf / 12,
-      annualRwf,
+      monthlyRwf: null,
+      annualRwf: null,
       label: "Property tax",
-      note: band.use === "agricultural"
-        ? "Land tax estimate uses " + band.midpoint.toLocaleString("en-RW") + " RWF/m²/year. The first 20,000 m² of qualifying agricultural, livestock or forestry land is excluded."
-        : "Land tax estimate for " + districtName + " uses " + band.midpoint.toLocaleString("en-RW") +
-          " RWF/m²/year, the midpoint of the published planning band (" + band.min + "–" + band.max +
-          " RWF/m²/year) for " + band.use + " land. The actual rate is set by the District Council or City of Kigali and the local area class."
+      note: "The registered parcel area is " + parcelAreaSqm.toLocaleString("en-RW") +
+        " m². Rwanda's land rate is set by the District Council or City of Kigali for the parcel's location and use (RWF " +
+        band.min + "–" + band.max + "/m²/year). The parcel-specific land tax rate is not connected, so no amount is estimated." +
+        (band.use === "agricultural" ? " The first 20,000 m² of qualifying agricultural or livestock land is exempt." : "")
     };
   }
 
@@ -198,7 +193,7 @@ function estimatePropertyTax({
     monthlyRwf: annualRwf / 12,
     annualRwf,
     label: "Property tax",
-    note: (rate * 100).toFixed(2) + "% of the linked asking price or estimated value as a planning proxy for the market value of the building and related plot. RRA's final assessment may differ."
+    note: (rate * 100).toFixed(2) + "% of the linked asking price or estimated value as a planning proxy for the market value of the building and related plot. Owner-occupied dwelling exemptions and multi-storey residential reductions are not applied because those details are not connected. Confirm the assessment with RRA."
   };
 }
 
@@ -331,9 +326,7 @@ export function TaiseelHomeLoans({
       ? estimatedPriceRwf
       : null;
   const priceReferenceLabel = hasListingPrice ? "List price" : "Estimated price";
-  const currentOfferPriceRwf = priceReferenceRwf === null
-    ? null
-    : priceReferenceRwf * currentOffer.multiplier;
+  const currentOfferPriceRwf = priceReferenceRwf;
   const minimumDownPaymentRwf = priceReferenceRwf === null
     ? 0
     : priceReferenceRwf * MINIMUM_DOWN_PAYMENT_RATIO;
@@ -432,24 +425,24 @@ export function TaiseelHomeLoans({
   function updateTargetPayment(value: string) {
     setTargetPaymentInput(value);
     if (!profile) return;
-    setProfile({ ...profile, targetPaymentRwf: numberFromInput(value) });
+    setProfile((current) => current ? { ...current, targetPaymentRwf: numberFromInput(value) } : current);
   }
 
   function updateDownPayment(value: string) {
     setDownPaymentInput(value);
     if (!profile) return;
-    setProfile({ ...profile, downPaymentRwf: Math.max(numberFromInput(value), minimumDownPaymentRwf) });
+    setProfile((current) => current ? { ...current, downPaymentRwf: Math.max(numberFromInput(value), minimumDownPaymentRwf) } : current);
   }
 
   function updateSlider(value: number) {
     if (!profile || !payment) return;
     const targetPrice = Math.min(
       payment.maxPriceRwf,
-      minimumDownPaymentRwf + (payment.maxPriceRwf - minimumDownPaymentRwf) * (value / 1000)
+      payment.downPaymentRwf + (payment.maxPriceRwf - payment.downPaymentRwf) * (value / 1000)
     );
     const targetPrincipal = Math.max(0, targetPrice - payment.downPaymentRwf);
     const nextPayment = monthlyLoanPayment(targetPrincipal) + (tax.monthlyRwf ?? 0) + (monthlyInsuranceRwf ?? 0);
-    setProfile({ ...profile, targetPaymentRwf: nextPayment });
+    setProfile((current) => current ? { ...current, targetPaymentRwf: nextPayment } : current);
     setTargetPaymentInput(formatRwfInput(nextPayment));
   }
 
@@ -643,7 +636,7 @@ export function TaiseelHomeLoans({
                           onBlur={() => {
                             const minimum = Math.max(numberFromInput(downPaymentInput), minimumDownPaymentRwf);
                             setDownPaymentInput(formatRwfInput(minimum));
-                            if (profile) setProfile({ ...profile, downPaymentRwf: minimum });
+                            setProfile((current) => current ? { ...current, downPaymentRwf: minimum } : current);
                           }}
                         />
                       </div>
@@ -664,7 +657,7 @@ export function TaiseelHomeLoans({
                     <div><span>Estimated maximum property price</span><strong>{formatRwf(payment.maxPriceRwf)}</strong></div>
                     <div><span>Interest rate assumption</span><strong>{ANNUAL_INTEREST_RATE}%</strong></div>
                     <div><span>Loan period</span><strong>{LOAN_TERM_YEARS} years</strong></div>
-                    <button className={styles.primaryButton} type="button" onClick={() => setToast("Pre-qualification is a demo. Nothing was submitted.")}>
+                    <button className={styles.primaryButton} type="button" onClick={() => setToast("Lender pre-qualification is not connected yet.")}>
                       Get pre-qualified
                     </button>
                   </div>
@@ -677,7 +670,7 @@ export function TaiseelHomeLoans({
                   }}>
                     Save preferences
                   </button>
-                  <p className={styles.privacyNote}>We’ll store your data according to the Taiseel Home Loans privacy policy.</p>
+                  <p className={styles.privacyNote}>Your inputs update this property estimate in the current page. No lender application is submitted.</p>
                 </footer>
               </>
             ) : null}
@@ -719,7 +712,7 @@ export function TaiseelHomeLoans({
               {currentOfferPriceRwf === null ? "Not available" : formatRwfMillions(currentOfferPriceRwf) + "+"}
             </div>
             <span className={styles.chance + " " + styles[currentOffer.tone]}>
-              {priceReferenceRwf === null ? "No parcel price or estimate is available." : currentOffer.chance}
+              {priceReferenceRwf === null ? "No parcel price or estimate is available." : currentOffer.description}
             </span>
             <div className={styles.abilityStatus}>
               {withinAbility ? <CircleCheck size={20} className={styles.abilityStatusSuccess} aria-hidden="true" /> : <Minus size={20} aria-hidden="true" />}
@@ -731,9 +724,9 @@ export function TaiseelHomeLoans({
             </div>
             <div className={styles.poweredBy}>
               <span>Powered by <strong>Taiseel Home Loans</strong></span>
-              <span>NMLS #10287</span>
+              <span>Planning estimate · not a lender approval</span>
             </div>
-            <button className={styles.outlineButton} type="button" onClick={() => setToast("Agent advice request sent (demo).")}>
+            <button className={styles.outlineButton} type="button" onClick={() => setToast("Agent advice is not connected yet.")}>
               Get advice from an agent
             </button>
           </div>
@@ -751,11 +744,11 @@ export function TaiseelHomeLoans({
       <section className={styles.marketValue} aria-labelledby="marketValueHeading">
         <h3 id="marketValueHeading">Estimated market value</h3>
         <div className={styles.marketValueGrid}>
-          <div><span>Zestimate®</span><strong>RWF --</strong></div>
-          <div><span>Estimated sales range</span><strong>RWF -- – RWF --</strong></div>
-          <div><span>Rent Zestimate®</span><strong>RWF --/mo</strong></div>
+          <div><span>Current reference price</span><strong>{priceReferenceRwf === null ? "Unavailable" : formatRwfMillions(priceReferenceRwf)}</strong></div>
+          <div><span>Verified sales range</span><strong>Unavailable</strong></div>
+          <div><span>Rent estimate</span><strong>Unavailable</strong></div>
         </div>
-        <p>Find assessor information on the county website.</p>
+        <p>Reference price is the linked asking price or parcel estimate. Verified transaction and rental data are not connected.</p>
       </section>
 
       <div className={styles.rule} />
