@@ -77,6 +77,9 @@ test("buyer checks connect offer insights and payment estimates to Rwanda parcel
   assert.match(component, /0\.005/);
   assert.match(component, /0\.003/);
   assert.match(component, /0\.001/);
+  assert.match(component, /residentialFloors/);
+  assert.match(component, /4\+.*0\.1%/);
+  assert.match(component, /3 floors.*0\.25%/);
   assert.match(component, /Compare down payment options/);
   assert.match(component, /Rwanda Revenue Authority/);
   assert.doesNotMatch(component, /<iframe|NMLS|Arizona|439900|FX =|1460|Over 90% chance|Zestimate®|3 days on market/);
