@@ -7175,6 +7175,62 @@ input {
   font-size: var(--text-compact);
   font-weight: 650;
 }
+.parcel-buyer-checks .buyer-check-tax {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.parcel-buyer-checks .buyer-check-tax strong {
+  color: var(--ink);
+  font-size: var(--text-compact);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.parcel-buyer-checks .buyer-check-tax span {
+  display: grid;
+  gap: 2px;
+}
+.parcel-buyer-checks .buyer-check-tax span small {
+  color: var(--ink-secondary);
+  font-size: 11px;
+  font-weight: 500;
+}
+.parcel-tax-details {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--border);
+  padding-top: 7px;
+  color: var(--ink-secondary);
+  font-size: var(--text-compact);
+}
+.parcel-tax-details summary {
+  color: var(--ink);
+  cursor: pointer;
+  font-weight: 650;
+}
+.parcel-tax-details > div {
+  display: grid;
+  gap: 6px;
+  padding-top: 8px;
+  line-height: 1.45;
+}
+.parcel-tax-details p {
+  margin: 0;
+}
+.parcel-tax-details b {
+  color: var(--ink);
+}
+.parcel-tax-details a {
+  width: fit-content;
+  color: var(--ink);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .buyer-check-available {
   flex: 0 0 auto;
   color: #16804a;

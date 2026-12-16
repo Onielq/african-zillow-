@@ -54,3 +54,24 @@ test("parcel viewport boundaries are paginated without a single-response cap", a
   assert.match(mapView, /uniqueParcelFeatures/);
   assert.match(mapView, /feature\.properties\?\.upi/);
 });
+
+test("buyer checks show a district-rate land tax range and RRA rules", async () => {
+  const experience = await read("src/components/map/MapExperience.tsx");
+  assert.match(experience, /Annual land tax/);
+  assert.match(experience, /selectedArea\.parcelSizeM2 \* 80/);
+  assert.match(experience, /RWF 0–80\/m²/);
+  assert.match(experience, /0\.5% residential, 0\.3% commercial, and 0\.1% industrial/);
+  assert.match(experience, /20,000 m²/);
+  assert.match(experience, /31 December/);
+  assert.match(experience, /RRA_Tax_Handbook_2025_Final\.pdf/);
+});
+
+test("address search is limited to the four supported Rwanda pilot districts", async () => {
+  const route = await read("src/app/api/geography/areas/search/route.ts");
+  const experience = await read("src/components/map/MapExperience.tsx");
+  assert.match(route, /PILOT_DISTRICTS = new Set\(\["gasabo", "kicukiro", "nyarugenge", "bugesera"\]\)/);
+  assert.match(route, /countrycodes", "rw"/);
+  assert.match(route, /if \(!districtKey\) return \[\]/);
+  assert.match(route, /district,/);
+  assert.match(experience, /\.district \+ " District · " \+/);
+});
