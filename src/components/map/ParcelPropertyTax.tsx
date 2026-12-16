@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AlertCircle, CheckCircle2, Info, ReceiptText } from "lucide-react";
+import { AlertCircle, CheckCircle2, ReceiptText } from "lucide-react";
 import styles from "./parcel-property-tax.module.css";
 
 type Zone = {
