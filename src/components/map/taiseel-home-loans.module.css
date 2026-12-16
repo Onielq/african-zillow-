@@ -878,3 +878,52 @@
     to { opacity: 1; transform: scale(1); }
   }
 }
+
+
+/* Rwanda-specific source and estimate disclosures. */
+.marketNote {
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.paymentNote {
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.taxToggleNote {
+  padding: 7px 8px;
+  border-radius: var(--radius-control);
+  background: var(--surface-muted);
+  color: var(--ink-secondary);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.taxToggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: var(--ink-secondary);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.taxToggle input {
+  flex: 0 0 auto;
+  margin: 1px 0 0;
+  accent-color: var(--brand);
+}
+
+.taxSource {
+  width: fit-content;
+  color: var(--brand);
+  font-size: 10px;
+  font-weight: 680;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
