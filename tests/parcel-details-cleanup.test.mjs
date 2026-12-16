@@ -154,3 +154,14 @@ test("BuyAbility does not invent a land-tax midpoint when the District Council r
   const component = await read("src/components/map/TaiseelHomeLoans.tsx");
   assert.match(component, /parcel-specific land tax rate is not connected/);
 });
+
+
+test("BuyAbility normalizes income periods and clamps target payments to the monthly limit", async () => {
+  const component = await read("src/components/map/TaiseelHomeLoans.tsx");
+  assert.match(component, /incomeFrequency === "monthly" \? 12/);
+  assert.match(component, /incomeFrequency === "quarterly" \? 4/);
+  assert.match(component, /Math\.min\(requested, payment\.maxPaymentRwf\)/);
+  assert.match(component, /payment\.downPaymentRwf \+ \(payment\.maxPriceRwf - payment\.downPaymentRwf\)/);
+  assert.match(component, /\[20, 25, 30, 40\]\.map/);
+  assert.match(component, /const abilityLabel = !saved/);
+});
