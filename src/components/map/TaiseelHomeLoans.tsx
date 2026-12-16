@@ -486,7 +486,7 @@ export function TaiseelHomeLoans() {
                 </button>
               ))}
             </div>
-            <p className={styles.listPrice}>List price: <strong>{{Math.round(LIST_PRICE * FX / 1000000).toLocaleString("en-US")}M</strong></p>
+            <p className={styles.listPrice}>List price: <strong>RWF {Math.round(LIST_PRICE * FX / 1000000).toLocaleString("en-US")}M</strong></p>
             <div className={styles.offerAmount}>
               RWF {Math.round(currentOffer.amount * FX / 1000000).toLocaleString("en-US")}M+
             </div>
