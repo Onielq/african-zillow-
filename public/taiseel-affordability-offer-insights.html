@@ -346,7 +346,6 @@ function upd(fromSlider){const c=calc(P),pos=c.maxP?Math.min(1,c.tp/c.maxP*1.05)
 $('#tp').textContent=fm(c.tp);$('#cl').textContent=fm(c.close);$('#mxl').textContent='Max: RWF '+(c.maxP*FX/1e9).toFixed(2)+'B';
 $('#fill').style.width=pos+'%';$('#mk').style.left=pos+'%';if(!fromSlider)$('#rg').value=pos*10;
 $('#rMP').textContent=fm(c.maxP);$('#rMY').textContent=fm(c.maxPay,100)+'/mo';$('#rR').textContent=c.r.toFixed(2)+'%';$('#rA').textContent=(c.r+.9).toFixed(2)+'%';$('#rP').textContent=fm(c.pts)+' (2 points)';if(saved)paintStat()}
-$('#lpv').textContent='RWF '+Math.round(LIST*FX/1e6)+'M';
 /* Payment breakdown. Tax rate is still a placeholder (see TAX_RATE note above). Amounts in USD inside, shown in RWF. */
 const B={price:LIST,pct:20,rate:6.99,yrs:30,mi:true,ins:null,hoa:0,ut:false,w:0,g:0,i:0,e:0};
 const COL=['#1b2a85','#b5401f','#5a00b8','#2a45d6','#44796a','#9b0a2e'],NM=['Principal & interest','Mortgage insurance','Property taxes','Home insurance','HOA fees','Utilities'];
