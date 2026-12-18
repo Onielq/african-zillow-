@@ -923,9 +923,9 @@ export function TaiseelHomeLoans({
       <section className={styles.marketValue} aria-labelledby="marketValueHeading">
         <h3 id="marketValueHeading">Estimated market value</h3>
         <div className={styles.marketValueGrid}>
-          <div><span>Zestimate</span><strong>{isValidRwfPrice(estimatedPriceRwf) ? formatRwfMillions(estimatedPriceRwf) : "RWF --"}</strong></div>
+          <div><span>Zestimate®</span><strong>{isValidRwfPrice(estimatedPriceRwf) ? formatRwfMillions(estimatedPriceRwf) : "RWF --"}</strong></div>
           <div><span>Estimated sales range</span><strong>RWF -- – RWF --</strong></div>
-          <div><span>Rent Zestimate</span><strong>RWF --/mo</strong></div>
+          <div><span>Rent Zestimate®</span><strong>RWF --/mo</strong></div>
         </div>
       </section>
 
@@ -939,7 +939,7 @@ export function TaiseelHomeLoans({
         <h3 id="buyAbilityPaymentHeading">BuyAbility<sup>SM</sup> payment</h3>
         <div className={styles.paymentGrid}>
           <div className={styles.paymentSummary}>
-            <span className={styles.mutedLabel}>Estimated payment</span>
+            <span className={styles.mutedLabel}>Est. payment</span>
             <strong className={styles.monthlyPayment}>
               {monthlyPaymentTotalRwf !== null
                 ? formatRwf(monthlyPaymentTotalRwf) + "/mo"
@@ -1056,9 +1056,15 @@ export function TaiseelHomeLoans({
                           <label>Down payment <input type="number" min="0" max="100" value={breakdown.downPercent} onChange={(event) => setBreakdown((current) => ({ ...current, downPercent: Math.min(100, Math.max(0, Number(event.target.value) || 0)) }))} />%</label>
                           <label>Loan program <select value={breakdown.loanYears} onChange={(event) => setBreakdown((current) => ({ ...current, loanYears: Number(event.target.value) }))}><option value="30">30-year fixed</option><option value="20">20-year fixed</option><option value="15">15-year fixed</option></select></label>
                           <label>Interest rate <input type="number" min="0" step="0.01" value={breakdown.interestRate} onChange={(event) => setBreakdown((current) => ({ ...current, interestRate: Math.max(0, Number(event.target.value) || 0) }))} />%</label>
+                          <button className={styles.marketAbout} type="button" onClick={() => setToast("Current Rwanda lender rates are not connected in this build.")}>See current rates</button>
                         </>
                       )}
-                      {item.key === "mortgageInsurance" && <label className={styles.breakdownCheck}><input type="checkbox" checked={breakdown.includeMortgageInsurance} onChange={(event) => setBreakdown((current) => ({ ...current, includeMortgageInsurance: event.target.checked }))} /> Include mortgage insurance</label>}
+                      {item.key === "mortgageInsurance" && (
+                        <>
+                          <label className={styles.breakdownCheck}><input type="checkbox" checked={breakdown.includeMortgageInsurance} onChange={(event) => setBreakdown((current) => ({ ...current, includeMortgageInsurance: event.target.checked }))} /> Include mortgage insurance</label>
+                          <p>Mortgage insurance may be required for down payments below 20%. A Rwanda lender rate is not connected, so no amount is included.</p>
+                        </>
+                      )}
                       {item.key === "tax" && (
                         <>
                           <p>{tax.note}</p>
@@ -1075,11 +1081,22 @@ export function TaiseelHomeLoans({
                           )}
                         </>
                       )}
-                      {item.key === "insurance" && !isLand && <label>Home insurance <input inputMode="numeric" value={formatRwfInput(breakdown.homeInsuranceAnnualRwf)} onChange={(event) => setBreakdown((current) => ({ ...current, homeInsuranceAnnualRwf: numberFromInput(event.target.value) }))} /> /year</label>}
-                      {item.key === "hoa" && <label>HOA fees <input inputMode="numeric" value={formatRwfInput(breakdown.hoaMonthlyRwf)} onChange={(event) => setBreakdown((current) => ({ ...current, hoaMonthlyRwf: numberFromInput(event.target.value) }))} /> /month</label>}
+                      {item.key === "insurance" && !isLand && (
+                        <>
+                          <label>Home insurance <input inputMode="numeric" value={formatRwfInput(breakdown.homeInsuranceAnnualRwf)} onChange={(event) => setBreakdown((current) => ({ ...current, homeInsuranceAnnualRwf: numberFromInput(event.target.value) }))} /> /year</label>
+                          <p>Home insurance protects the building and property. Enter the annual premium amount.</p>
+                        </>
+                      )}
+                      {item.key === "hoa" && (
+                        <>
+                          <label>HOA fees <input inputMode="numeric" value={formatRwfInput(breakdown.hoaMonthlyRwf)} onChange={(event) => setBreakdown((current) => ({ ...current, hoaMonthlyRwf: numberFromInput(event.target.value) }))} /> /month</label>
+                          <p>Monthly shared-property or homeowners association fees.</p>
+                        </>
+                      )}
                       {item.key === "utilities" && (
                         <>
                           <label className={styles.breakdownCheck}><input type="checkbox" checked={breakdown.utilitiesIncluded} onChange={(event) => setBreakdown((current) => ({ ...current, utilitiesIncluded: event.target.checked }))} /> Include utilities in payment</label>
+                          <p>Enter monthly water, gas, internet and electricity costs.</p>
                           {(["waterMonthlyRwf", "gasMonthlyRwf", "internetMonthlyRwf", "electricityMonthlyRwf"] as const).map((field) => (
                             <label key={field}>{({ waterMonthlyRwf: "Water/Sewer", gasMonthlyRwf: "Gas", internetMonthlyRwf: "Internet", electricityMonthlyRwf: "Electric" })[field]} <input inputMode="numeric" value={formatRwfInput(breakdown[field])} onChange={(event) => setBreakdown((current) => ({ ...current, [field]: numberFromInput(event.target.value) }))} /> /month</label>
                           ))}
@@ -1091,6 +1108,7 @@ export function TaiseelHomeLoans({
               );
             });
           })()}
+          <p>All calculations are estimates and provided for information only. Actual amounts may vary.</p>
         </div>
       </section>
 
