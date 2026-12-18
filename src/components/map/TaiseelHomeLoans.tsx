@@ -70,7 +70,7 @@ export function TaiseelHomeLoans({
       shadow.replaceChildren();
 
       const style = document.createElement("style");
-      style.textContent = (parsed.querySelector("style")?.textContent ?? "") + `
+      style.textContent = (parsed.querySelector("style")?.textContent ?? "").replaceAll(":root", ":host") + `
         :host{display:block;width:100%;min-width:0;max-width:100%;container-type:inline-size;color-scheme:light}
         .source-page{display:block;width:100%;min-width:0;margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-wrap:anywhere}
         @container (max-width:860px){
