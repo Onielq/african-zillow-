@@ -348,6 +348,9 @@
 .paymentBar span:nth-child(1) { background: #263d35; }
 .paymentBar span:nth-child(2) { background: #5b8a70; }
 .paymentBar span:nth-child(3) { background: #aac6b4; }
+.paymentBar span:nth-child(4) { background: #2a45d6; }
+.paymentBar span:nth-child(5) { background: #44796a; }
+.paymentBar span:nth-child(6) { background: #9b0a2e; }
 
 .paymentLine {
   display: flex;
