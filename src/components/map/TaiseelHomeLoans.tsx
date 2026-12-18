@@ -19,7 +19,7 @@ export function TaiseelHomeLoans({
   districtName = "Gasabo",
   zoningDescription = ""
 }: TaiseelHomeLoansProps) {
-  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const mountRef = useRef<HTMLDivElement>(null);
   const [loaded, setLoaded] = useState(false);
 
   const parcel = useMemo<ParcelPayload>(() => {
@@ -46,29 +46,73 @@ export function TaiseelHomeLoans({
   }, [parcelAreaSqm, propertyType, districtName, zoningDescription]);
 
   useEffect(() => {
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
+
+    async function mountSuppliedSource() {
+      const host = mountRef.current;
+      if (!host) return;
+
+      const response = await fetch("/taiseel-affordability-offer-insights.html");
+      if (!response.ok) throw new Error("Could not load the supplied BuyAbility HTML.");
+      const html = await response.text();
+      if (cancelled) return;
+
+      const parsed = new DOMParser().parseFromString(html, "text/html");
+      const shadow = host.shadowRoot ?? host.attachShadow({ mode: "open" });
+      shadow.replaceChildren();
+
+      const style = document.createElement("style");
+      style.textContent = parsed.querySelector("style")?.textContent ?? "";
+      shadow.appendChild(style);
+
+      const page = document.createElement("div");
+      page.innerHTML = parsed.body.innerHTML;
+      shadow.appendChild(page);
+
+      const originalScript = parsed.querySelector("script")?.textContent ?? "";
+      const scopedScript = originalScript
+        .replaceAll("document.querySelector(", "root.querySelector(")
+        .replaceAll("document.querySelectorAll(", "root.querySelectorAll(")
+        .replaceAll("document.getElementById(", "root.getElementById(")
+        .replaceAll("document.addEventListener(", "root.addEventListener(")
+        .replaceAll("document.body.style.overflow", "root.host.ownerDocument.body.style.overflow");
+      const run = new Function("root", scopedScript) as (root: ShadowRoot) => void;
+      run(shadow);
+
+      const view = window as Window & { setParcel?: (value: ParcelPayload) => void };
+      const previous = view.setParcel;
+      const setParcel = (value: ParcelPayload) => {
+        const child = view as Window & { setParcel?: (value: ParcelPayload) => void };
+        child.setParcel?.(value);
+      };
+      view.setParcel = setParcel;
+      setParcel(parcel);
+      setLoaded(true);
+      cleanup = () => {
+        if (view.setParcel === setParcel) {
+          if (previous) view.setParcel = previous;
+          else delete view.setParcel;
+        }
+        host.ownerDocument.body.style.overflow = "";
+      };
+    }
+
+    mountSuppliedSource().catch(error => {
+      if (!cancelled) console.error("BuyAbility mount failed:", error);
+    });
+
+    return () => {
+      cancelled = true;
+      cleanup?.();
+    };
+  }, []);
+
+  useEffect(() => {
     if (!loaded) return;
-    const child = iframeRef.current?.contentWindow as
-      | (Window & { setParcel?: (value: ParcelPayload) => void })
-      | null
-      | undefined;
-    child?.setParcel?.(parcel);
+    const view = window as Window & { setParcel?: (value: ParcelPayload) => void };
+    view.setParcel?.(parcel);
   }, [loaded, parcel]);
 
-  return (
-    <iframe
-      ref={iframeRef}
-      title="Offer Insights and BuyAbility"
-      src="/taiseel-affordability-offer-insights.html"
-      onLoad={() => setLoaded(true)}
-      style={{
-        display: "block",
-        width: "100%",
-        minWidth: 0,
-        height: "min(82vh, 880px)",
-        minHeight: "600px",
-        border: 0,
-        background: "#ffffff"
-      }}
-    />
-  );
+  return <div ref={mountRef} style={{ width: "100%", minWidth: 0 }} />;
 }
