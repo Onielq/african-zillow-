@@ -160,7 +160,7 @@ test("Offer Insights derives price bands from the selected Rwanda property refer
   assert.doesNotMatch(component, /chance of a winning offer|90% chance of a winning offer/);
 });
 
-test("BuyAbility does not invent US market facts, lender identifiers or offer-win probabilities", async () => {
+test("Offer Insights keeps US sample facts out and discloses illustrative chance labels", async () => {
   const component = await read("src/components/map/TaiseelHomeLoans.tsx");
   assert.doesNotMatch(component, /57103|Zestimate|NMLS #10287|OFFER_BASELINE_USD/);
   assert.match(component, /Verified local comparable sales/);
