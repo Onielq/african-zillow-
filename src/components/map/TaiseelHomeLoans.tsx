@@ -77,8 +77,6 @@ const RWANDA_DISTRICTS = [
   "Rwamagana"
 ];
 
-const ACCESSIBLE_DISTRICTS = new Set(["Gasabo", "Kicukiro", "Nyarugenge", "Bugesera"]);
-
 // Offer price bands preserve the ratios in the supplied reference HTML.
 // They are price-position guides, not predictions or acceptance probabilities.
 const OFFER_STRENGTHS = {
@@ -330,7 +328,7 @@ export function TaiseelHomeLoans({
   const [profile, setProfile] = useState<Profile | null>(null);
   const [saved, setSaved] = useState(false);
   const [modal, setModal] = useState<ModalView>(null);
-  const initialDistrict = ACCESSIBLE_DISTRICTS.has(districtName ?? "") ? districtName! : "Gasabo";
+  const initialDistrict = RWANDA_DISTRICTS.includes(districtName ?? "") ? districtName! : "Gasabo";
   const [draft, setDraft] = useState<FormValues>(() =>
     defaultFormValues(initialDistrict, isValidRwfPrice(listingPriceRwf)
       ? listingPriceRwf * MINIMUM_DOWN_PAYMENT_RATIO
@@ -446,8 +444,8 @@ export function TaiseelHomeLoans({
     : currentPrincipalAndInterestRwf + tax.monthlyRwf + breakdownHomeInsuranceMonthlyRwf +
       breakdown.hoaMonthlyRwf + breakdownUtilitiesMonthlyRwf;
   const payment = useMemo(() => profile
-    ? calculate(profile, priceReferenceRwf, tax.monthlyRwf, monthlyInsuranceRwf ?? 0)
-    : null, [profile, priceReferenceRwf, tax.monthlyRwf, monthlyInsuranceRwf]);
+    ? calculate(profile, priceReferenceRwf, tax.monthlyRwf, breakdownHomeInsuranceMonthlyRwf)
+    : null, [profile, priceReferenceRwf, tax.monthlyRwf, breakdownHomeInsuranceMonthlyRwf]);
   const withinAbility = Boolean(
     saved && payment && priceReferenceRwf !== null &&
     priceReferenceRwf <= payment.maxPriceRwf
@@ -511,7 +509,7 @@ export function TaiseelHomeLoans({
     };
     setProfile(nextProfile);
     setSaved(false);
-    const initial = calculate(nextProfile, priceReferenceRwf, tax.monthlyRwf, monthlyInsuranceRwf ?? 0);
+    const initial = calculate(nextProfile, priceReferenceRwf, tax.monthlyRwf, breakdownHomeInsuranceMonthlyRwf);
     setTargetPaymentInput(formatRwfInput(initial.targetPaymentRwf));
     setDownPaymentInput(formatRwfInput(downRwf));
     setModal("result");
@@ -749,16 +747,15 @@ export function TaiseelHomeLoans({
                     </button>
                   </div>
 
-                  <div className={styles.offerDetails}>
-                    <h4>Calculation assumptions</h4>
-                    <div><span>Maximum monthly payment</span><strong>{formatRwf(payment.maxPaymentRwf)}/mo</strong></div>
-                    <div><span>Estimated maximum property price</span><strong>{formatRwf(payment.maxPriceRwf)}</strong></div>
-                    <div><span>Interest rate assumption</span><strong>{ANNUAL_INTEREST_RATE}%</strong></div>
-                    <div><span>Loan period</span><strong>{LOAN_TERM_YEARS} years</strong></div>
-                    <div><span>Closing costs</span><strong>Not connected</strong></div>
-                    <div><span>APR / lender points</span><strong>Not connected</strong></div>
-                    <p className={styles.paymentNote}>Credit score is collected for context. It does not change the rate because no Rwanda lender-specific underwriting model is connected.</p>
-                    <button className={styles.primaryButton} type="button" onClick={() => setToast("Lender pre-qualification is not connected yet.")}>
+                          <div className={styles.offerDetails}>
+                    <h4>What Taiseel Home Loans could offer</h4>
+                    <div><span>Max home price</span><strong>{formatRwf(payment.maxPriceRwf)}</strong></div>
+                    <div><span>Max payment</span><strong>{formatRwf(payment.maxPaymentRwf)}/mo</strong></div>
+                    <div><span>Loan option</span><strong>{LOAN_TERM_YEARS} Year Fixed</strong></div>
+                    <div><span>Your est. interest rate</span><strong>{ANNUAL_INTEREST_RATE}%</strong></div>
+                    <div><span>APR</span><strong>Not connected</strong></div>
+                    <div><span>Points</span><strong>Not connected</strong></div>
+                    <button className={styles.primaryButton} type="button" onClick={() => setToast("Pre-qualification is not connected. Nothing was submitted.")}>
                       Get pre-qualified
                     </button>
                   </div>
@@ -818,11 +815,6 @@ export function TaiseelHomeLoans({
             <span className={styles.chance + " " + styles[currentOffer.tone]}>
               {priceReferenceRwf === null ? "A linked reference price is required." : currentOffer.label}
             </span>
-            <p className={styles.offerNote}>
-              {offerPriceGuide === null
-                ? "Add a linked asking price or parcel estimate to calculate an offer range."
-                : `${offerPriceGuide.description}. The chance labels are illustrative guidance from the supplied reference, not measured Rwanda market probabilities.`}
-            </p>
             <div className={styles.abilityStatus}>
               {withinAbility ? <CircleCheck size={22} className={styles.abilityStatusSuccess} aria-hidden="true" /> : <Minus size={22} aria-hidden="true" />}
               <div>
