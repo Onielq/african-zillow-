@@ -426,17 +426,25 @@ export function TaiseelHomeLoans({
       homeInsuranceAnnualRwf: monthlyInsuranceRwfForPrice(priceReferenceRwf, resolvedPropertyType) ?? 0
     }));
   }, [priceReferenceRwf, resolvedPropertyType]);
-  const currentDownPaymentRwf = Math.max(
-    profile?.downPaymentRwf ?? minimumDownPaymentRwf,
-    minimumDownPaymentRwf
-  );
-  const currentPrincipalAndInterestRwf = priceReferenceRwf === null
+  const breakdownPriceRwf = breakdown.homePriceRwf || priceReferenceRwf;
+  const breakdownDownPaymentRwf = breakdownPriceRwf === null
+    ? 0
+    : breakdownPriceRwf * breakdown.downPercent / 100;
+  const currentPrincipalAndInterestRwf = breakdownPriceRwf === null
     ? null
-    : monthlyLoanPayment(Math.max(0, priceReferenceRwf - currentDownPaymentRwf));
-  const monthlyPaymentTotalRwf = currentPrincipalAndInterestRwf === null ||
-      tax.monthlyRwf === null || monthlyInsuranceRwf === null
+    : monthlyLoanPayment(
+        Math.max(0, breakdownPriceRwf - breakdownDownPaymentRwf),
+        breakdown.interestRate,
+        breakdown.loanYears
+      );
+  const breakdownHomeInsuranceMonthlyRwf = isLand ? 0 : breakdown.homeInsuranceAnnualRwf / 12;
+  const breakdownUtilitiesMonthlyRwf = breakdown.utilitiesIncluded
+    ? breakdown.waterMonthlyRwf + breakdown.gasMonthlyRwf + breakdown.internetMonthlyRwf + breakdown.electricityMonthlyRwf
+    : 0;
+  const monthlyPaymentTotalRwf = currentPrincipalAndInterestRwf === null || tax.monthlyRwf === null
     ? null
-    : currentPrincipalAndInterestRwf + tax.monthlyRwf + monthlyInsuranceRwf;
+    : currentPrincipalAndInterestRwf + tax.monthlyRwf + breakdownHomeInsuranceMonthlyRwf +
+      breakdown.hoaMonthlyRwf + breakdownUtilitiesMonthlyRwf;
   const payment = useMemo(() => profile
     ? calculate(profile, priceReferenceRwf, tax.monthlyRwf, monthlyInsuranceRwf ?? 0)
     : null, [profile, priceReferenceRwf, tax.monthlyRwf, monthlyInsuranceRwf]);
@@ -878,15 +886,18 @@ export function TaiseelHomeLoans({
             </strong>
             <div className={styles.paymentBar} aria-label="Payment composition">
               <span style={{ flex: currentPrincipalAndInterestRwf ?? 0.001 }} />
+              <span style={{ flex: 0.001 }} />
               <span style={{ flex: tax.monthlyRwf ?? 0.001 }} />
-              <span style={{ flex: monthlyInsuranceRwf ?? 0.001 }} />
+              <span style={{ flex: breakdownHomeInsuranceMonthlyRwf || 0.001 }} />
+              <span style={{ flex: breakdown.hoaMonthlyRwf || 0.001 }} />
+              <span style={{ flex: breakdownUtilitiesMonthlyRwf || 0.001 }} />
             </div>
             <div className={styles.paymentLine}><span>Principal &amp; interest</span><strong>{formatRwf(currentPrincipalAndInterestRwf)}</strong></div>
-            <div className={styles.paymentLine}><span>Property tax</span><strong>{formatRwf(tax.monthlyRwf)}</strong></div>
-            <div className={styles.paymentLine}><span>Home insurance</span><strong>{formatRwf(monthlyInsuranceRwf)}</strong></div>
-            <p className={styles.paymentNote}>{isLand
-              ? "Land has no home-insurance charge. Property tax is calculated by parcel area and its location / land-use rate band."
-              : "Home insurance uses a 0.15% annual planning estimate. Building tax uses the linked value and property use."}</p>
+            <div className={styles.paymentLine}><span>Mortgage insurance</span><strong>{breakdown.includeMortgageInsurance && breakdown.downPercent < 20 ? "Not connected" : "RWF 0"}</strong></div>
+            <div className={styles.paymentLine}><span>Property taxes</span><strong>{formatRwf(tax.monthlyRwf)}</strong></div>
+            <div className={styles.paymentLine}><span>Home insurance</span><strong>{isLand ? "N/A" : formatRwf(breakdownHomeInsuranceMonthlyRwf)}</strong></div>
+            <div className={styles.paymentLine}><span>HOA fees</span><strong>{formatRwf(breakdown.hoaMonthlyRwf)}</strong></div>
+            <div className={styles.paymentLine}><span>Utilities</span><strong>{breakdown.utilitiesIncluded ? formatRwf(breakdownUtilitiesMonthlyRwf) : "Not included"}</strong></div>
             {tax.monthlyRwf === null ? <p className={styles.paymentNote}>The total excludes property tax because the required parcel area or property value is missing.</p> : null}
           </div>
 
@@ -955,7 +966,6 @@ export function TaiseelHomeLoans({
               { key: "hoa", label: "HOA fees", value: breakdown.hoaMonthlyRwf, detail: "Monthly homeowners association or shared-property fees." },
               { key: "utilities", label: "Utilities", value: utilities, detail: breakdown.utilitiesIncluded ? "Included utilities are added to the monthly estimate." : "Utilities are not included in the monthly estimate." }
             ];
-            const total = rows.reduce((sum, item) => sum + (item.value ?? 0), 0);
             return rows.map((item) => {
               const isOpen = openBreakdown.includes(item.key);
               return (
