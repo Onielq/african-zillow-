@@ -173,7 +173,7 @@ aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 24px);align-self:s
 <div>
 <div class="lbl">Choose an offer strength</div>
 <div class="pills" id="pills"></div>
-<div class="lp">List price: <span id="lpv"></span></div>
+
 <div class="amt" id="amt"></div>
 <div class="chance" id="chance"></div>
 <div class="bastat" id="stat"></div>
@@ -242,7 +242,7 @@ aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 24px);align-self:s
 const $=s=>document.querySelector(s),fm=(u,st=1000)=>'RWF '+(Math.round(u*FX/st)*st).toLocaleString('en-US'),num=s=>+String(s).replace(/[^\d.]/g,'')||0;
 const mo=u=>fm(u,100)+'/mo';
 let EST_PAY=2791; /* USD/mo shown as Est. payment (P&I 2327 + taxes 305 + insurance 147) */
-let LIST=439900;const FX=1460,toR=u=>Math.round(u*FX),MIN_DOWN=2190000; /* USD→RWF rate used for display; math runs in USD internally */
+let LIST=439900,HAS_PARCEL_PRICE=false;const FX=1460,toR=u=>Math.round(u*FX),MIN_DOWN=2190000; /* USD→RWF rate used for display; math runs in USD internally */
 const RATES={'Below 580':9.4,'580 - 619':8.6,'620 - 659':7.9,'660 - 719':7.38,'720 - 759':7.0,'760+':6.75};
 const STATES='Alabama,Alaska,Arizona,Arkansas,California,Colorado,Connecticut,Delaware,District of Columbia,Florida,Georgia,Hawaii,Idaho,Illinois,Indiana,Iowa,Kansas,Kentucky,Louisiana,Maine,Maryland,Massachusetts,Michigan,Minnesota,Mississippi,Missouri,Montana,Nebraska,Nevada,New Hampshire,New Jersey,New Mexico,New York,North Carolina,North Dakota,Ohio,Oklahoma,Oregon,Pennsylvania,Rhode Island,South Carolina,South Dakota,Tennessee,Texas,Utah,Vermont,Virginia,Washington,West Virginia,Wisconsin,Wyoming'.split(',');
 const DEF={loc:'Arizona',credit:'660 - 719',income:30000,down:89800,debt:200,tpay:null}; /* USD equivalents of RWF 43,800,000 a year / 131,108,000 down / 292,000 a month in debt */
@@ -266,7 +266,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');cl
 document.addEventListener('click',e=>{const a=e.target.closest('[data-t]');if(a){e.preventDefault();toast(a.dataset.t)}});
 /* Offer insights */
 const OFFERS={Strong:[438000,null,'Over 90% chance of a winning offer',''],Competitive:[433000,438000,'70% to 90% chance of a winning offer',''],Moderate:[427000,433000,'50% to 70% chance of a winning offer','mid'],Weak:[null,427000,'Under 50% chance of a winning offer','low']};
-function paintOffer(){$('#pills').innerHTML=Object.keys(OFFERS).map(k=>`<button class="pill" data-s="${k}" aria-pressed="${k===strength}">${k}</button>`).join('');const o=OFFERS[strength],M=u=>Math.round(u*FX/1e6).toLocaleString('en-US')+'M';$('#amt').textContent=o[1]===null?'RWF '+M(o[0])+'+':o[0]===null?'Less than RWF '+M(o[1]):'RWF '+M(o[0])+'\u2013'+M(o[1]);$('#chance').textContent=o[2];$('#chance').className='chance '+o[3]}
+function paintOffer(){$('#pills').innerHTML=Object.keys(OFFERS).map(k=>`<button class="pill" data-s="${k}" aria-pressed="${k===strength}">${k}</button>`).join('');$('#amt').textContent=HAS_PARCEL_PRICE?'RWF '+Math.round(LIST*FX/1e6).toLocaleString('en-US')+'M':'RWF --';const o=OFFERS[strength];$('#chance').textContent=o[2];$('#chance').className='chance '+o[3]}
 $('#pills').onclick=e=>{const b=e.target.closest('[data-s]');if(b){strength=b.dataset.s;paintOffer()}};
 $('#about').onclick=()=>toast('Offer Insights compares an offer with the list price and local market conditions.');
 let promoOff=false;
@@ -378,7 +378,7 @@ else if(id==='bI')B.ins=u;else if(id==='bH')B.hoa=u;else if(id==='bU')B.ut=e.tar
 sync(id)});
 $('#accs').addEventListener('focusout',()=>sync(null));
 sync(null);
-window.setParcel=p=>{Object.assign(PROP,p);if(p.rate==null&&p.district&&DRATE[p.district]!=null)PROP.rate=DRATE[p.district];if(Number.isFinite(p.priceRwf)&&p.priceRwf>0){LIST=p.priceRwf/FX;B.price=LIST;$('#lpv').textContent='RWF '+Math.round(p.priceRwf/1e6)+'M';}sync(null);paintOffer();paintStat()};
+window.setParcel=p=>{Object.assign(PROP,p);if(p.rate==null&&p.district&&DRATE[p.district]!=null)PROP.rate=DRATE[p.district];HAS_PARCEL_PRICE=Number.isFinite(p.priceRwf)&&p.priceRwf>0;if(HAS_PARCEL_PRICE){LIST=p.priceRwf/FX;B.price=LIST;}sync(null);paintOffer();paintStat()};
 paintOffer();paintStat();
 /* Live thousands separators: commas appear while typing, caret stays put */
 const LIVE=new Set(['fIn','fDn','fDb','iT','iD','bP','bD','bI','bH','bW','bG','bN','bE','bS']);
