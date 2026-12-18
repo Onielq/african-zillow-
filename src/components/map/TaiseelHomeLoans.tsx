@@ -346,6 +346,7 @@ export function TaiseelHomeLoans({
   const [showComparison, setShowComparison] = useState(false);
   const [openBreakdown, setOpenBreakdown] = useState<string[]>([]);
   const [showMeaning, setShowMeaning] = useState(false);
+  const [infoKey, setInfoKey] = useState<string | null>(null);
   const [toast, setToast] = useState("");
   const [breakdown, setBreakdown] = useState({
     homePriceRwf: 0,
@@ -393,7 +394,7 @@ export function TaiseelHomeLoans({
   useEffect(() => {
     if (!modal) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setModal(null);
+      if (event.key === "Escape") { setModal(null); setInfoKey(null); }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -574,6 +575,33 @@ export function TaiseelHomeLoans({
         return { downPercent, down, monthly };
       });
 
+  const infoCopy: Record<string, { title: string; body: string }> = {
+    income: { title: "Annual income", body: "Your total yearly income before taxes. It is divided by 12 to get monthly income. The maximum payment estimate is 50% of monthly income, minus monthly debt. The starting target is 28% of monthly income." },
+    debt: { title: "Monthly debt", body: "Your total monthly loan, credit-card and other debt payments. These reduce the amount available for a monthly property payment." },
+    targetPayment: { title: "Target payment", body: "The monthly amount you choose to spend. The estimate uses the selected home price, down payment, interest rate, loan term and connected Rwanda property-tax estimate." },
+    downPayment: { title: "Down payment", body: "The amount you pay upfront toward the property price, before financing the remaining balance." },
+    closingCosts: { title: "Closing costs", body: "Additional costs paid to complete a property purchase. A verified Rwanda lender and transaction-fee estimate is not connected, so no amount is shown." },
+    interestRate: { title: "Your estimated interest rate", body: "The current planning calculation uses a 12% annual interest-rate assumption. This is not a lender quote or an approval." },
+    apr: { title: "What is APR?", body: "Annual Percentage Rate expresses the cost of borrowing, including interest and certain loan fees. A Rwanda lender-specific APR is not connected." }
+  };
+  const infoModalContent = infoKey && infoCopy[infoKey]
+    ? createPortal(
+        <div className={styles.backdrop} onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setInfoKey(null);
+        }}>
+          <section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="homeLoanInfoTitle">
+            <header className={styles.dialogHeader}>
+              <span />
+              <h3 id="homeLoanInfoTitle">{infoCopy[infoKey].title}</h3>
+              <button className={styles.closeButton} type="button" aria-label="Close" onClick={() => setInfoKey(null)}><X size={17} /></button>
+            </header>
+            <div className={styles.dialogBody}><p>{infoCopy[infoKey].body}</p></div>
+          </section>
+        </div>,
+        document.body
+      )
+    : null;
+
   const modalContent = modal
     ? createPortal(
         <div className={styles.backdrop} onMouseDown={(event) => {
@@ -626,7 +654,7 @@ export function TaiseelHomeLoans({
                       </select>
                     </label>
                     <label className={styles.field}>
-                      <span>Annual income <b>*</b></span>
+                      <span>Annual income <b>*</b> <button className={styles.infoButton} type="button" aria-label="About annual income" onClick={() => setInfoKey("income")}><Info size={13} /></button></span>
                       <div className={styles.inputWrap}>
                         <span>RWF</span>
                         <input
@@ -665,7 +693,7 @@ export function TaiseelHomeLoans({
                       {formErrors.down && <small className={styles.error}>{formErrors.down}</small>}
                     </label>
                     <label className={styles.field}>
-                      <span>Monthly debt <b>*</b></span>
+                      <span>Monthly debt <b>*</b> <button className={styles.infoButton} type="button" aria-label="About monthly debt" onClick={() => setInfoKey("debt")}><Info size={13} /></button></span>
                       <div className={styles.inputWrap}>
                         <span>RWF</span>
                         <input
@@ -694,7 +722,7 @@ export function TaiseelHomeLoans({
             ) : profile && payment ? (
               <>
                 <div className={styles.dialogBody}>
-                  <div className={styles.targetHeader}>Target property price</div>
+                  <div className={styles.targetHeader}>Target home price</div>
                   <div className={styles.targetPrice}>{formatRwf(payment.targetPriceRwf)}</div>
                   {tax.monthlyRwf === null ? <p className={styles.paymentNote}>This affordability range includes an upper-bound property-tax estimate using the statutory maximum land rate; the actual assessment may be lower.</p> : null}
                   <button className={styles.meaningButton} type="button" onClick={() => setShowMeaning(!showMeaning)}>
@@ -723,7 +751,7 @@ export function TaiseelHomeLoans({
 
                   <div className={styles.resultInputs}>
                     <label className={styles.field}>
-                      <span>Target payment</span>
+                      <span>Target payment <button className={styles.infoButton} type="button" aria-label="About target payment" onClick={() => setInfoKey("targetPayment")}><Info size={13} /></button></span>
                       <div className={styles.inputWrap}>
                         <span>RWF</span>
                         <input
@@ -741,7 +769,7 @@ export function TaiseelHomeLoans({
                       </div>
                     </label>
                     <label className={styles.field}>
-                      <span>Down payment</span>
+                      <span>Down payment <button className={styles.infoButton} type="button" aria-label="About down payment" onClick={() => setInfoKey("downPayment")}><Info size={13} /></button></span>
                       <div className={styles.inputWrap}>
                         <span>RWF</span>
                         <input
@@ -755,8 +783,12 @@ export function TaiseelHomeLoans({
                           }}
                         />
                       </div>
-                      <small className={styles.help}>At least {minimumDownPaymentRwf > 0 ? formatRwf(minimumDownPaymentRwf) : "20% of the selected property price"}.</small>
+                      <small className={styles.help}>At least {minimumDownPaymentRwf > 0 ? formatRwf(minimumDownPaymentRwf) : "3% of the selected property price"}.</small>
                     </label>
+                    <div className={styles.resultRow}>
+                      <span>Est. closing costs <button className={styles.infoButton} type="button" aria-label="About closing costs" onClick={() => setInfoKey("closingCosts")}><Info size={13} /></button></span>
+                      <strong>Not connected</strong>
+                    </div>
                     <div className={styles.resultRow}>
                       <span>Monthly maximum payment</span>
                       <strong>{formatRwf(payment.maxPaymentRwf)}/mo</strong>
@@ -771,8 +803,8 @@ export function TaiseelHomeLoans({
                     <div><span>Max home price</span><strong>{formatRwf(payment.maxPriceRwf)}</strong></div>
                     <div><span>Max payment</span><strong>{formatRwf(payment.maxPaymentRwf)}/mo</strong></div>
                     <div><span>Loan option</span><strong>{LOAN_TERM_YEARS} Year Fixed</strong></div>
-                    <div><span>Your est. interest rate</span><strong>{ANNUAL_INTEREST_RATE}%</strong></div>
-                    <div><span>APR</span><strong>Not connected</strong></div>
+                    <div><span>Your est. interest rate <button className={styles.infoButton} type="button" aria-label="About interest rate" onClick={() => setInfoKey("interestRate")}><Info size={13} /></button></span><strong>{ANNUAL_INTEREST_RATE}%</strong></div>
+                    <div><span>APR <button className={styles.infoButton} type="button" aria-label="About APR" onClick={() => setInfoKey("apr")}><Info size={13} /></button></span><strong>Not connected</strong></div>
                     <div><span>Points</span><strong>Not connected</strong></div>
                     <button className={styles.primaryButton} type="button" onClick={() => setToast("Pre-qualification is not connected. Nothing was submitted.")}>
                       Get pre-qualified
@@ -1032,6 +1064,7 @@ export function TaiseelHomeLoans({
         </div>
       </section>
 
+      {infoModalContent}
       {modalContent}
       {toast && <div className={styles.toast} role="status">{toast}</div>}
     </div>
