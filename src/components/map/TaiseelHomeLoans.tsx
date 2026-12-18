@@ -194,13 +194,17 @@ function estimatePropertyTax({
   parcelAreaSqm,
   propertyType,
   districtName,
-  zoningDescription
+  zoningDescription,
+  landTaxRateRwf,
+  buildingTaxRatePercent
 }: {
   referencePriceRwf: number | null;
   parcelAreaSqm: number | null;
   propertyType: string;
   districtName: string;
   zoningDescription: string;
+  landTaxRateRwf?: number;
+  buildingTaxRatePercent?: number;
 }): PropertyTaxEstimate {
   if (parcelAreaSqm === null || !Number.isFinite(parcelAreaSqm) || parcelAreaSqm <= 0) {
     return {
@@ -212,8 +216,9 @@ function estimatePropertyTax({
   }
 
   const band = getLandTaxBand(districtName, zoningDescription);
+  const appliedLandRate = Math.min(80, Math.max(0, landTaxRateRwf ?? band.max));
   const agriculturalExempt = band.use === "agricultural" && parcelAreaSqm <= 20_000;
-  const landTaxAnnualRwf = agriculturalExempt ? 0 : parcelAreaSqm * band.max;
+  const landTaxAnnualRwf = agriculturalExempt ? 0 : parcelAreaSqm * appliedLandRate;
 
   if (isLandProperty(propertyType)) {
     const annualRwf = landTaxAnnualRwf;
@@ -224,8 +229,8 @@ function estimatePropertyTax({
       note: agriculturalExempt
         ? "Qualifying agricultural, livestock or forestry land of 2 hectares or less is exempt under Rwanda's immovable-property tax law."
         : "Upper-bound planning estimate: " + parcelAreaSqm.toLocaleString("en-RW") +
-          " m² × RWF " + band.max + "/m²/year. The District Council or City of Kigali sets the actual rate between RWF " +
-          band.min + " and " + band.max + "/m²/year, so the real tax may be lower. The monthly figure spreads the annual tax over 12 months."
+          " m² × RWF " + appliedLandRate + "/m²/year. The District Council or City of Kigali sets the actual rate between RWF " +
+          band.min + " and " + band.max + "/m²/year. The monthly figure spreads the annual tax over 12 months."
     };
   }
 
@@ -239,17 +244,16 @@ function estimatePropertyTax({
   }
 
   const kind = propertyType.toLocaleLowerCase("en");
-  const rate = /industrial|factory/.test(kind) ? 0.001
-    : /commercial|office|retail|warehouse|shop/.test(kind) ? 0.003
-      : 0.005;
+  const rate = (buildingTaxRatePercent ?? (/industrial|factory/.test(kind) ? 0.1
+    : /commercial|office|retail|warehouse|shop/.test(kind) ? 0.3 : 0.5)) / 100;
   const buildingTaxAnnualRwf = referencePriceRwf * rate;
   const annualRwf = landTaxAnnualRwf + buildingTaxAnnualRwf;
   return {
     monthlyRwf: annualRwf / 12,
     annualRwf,
     label: "Property tax",
-    note: "Upper-bound planning estimate combines the standard " + (rate * 100).toFixed(2) +
-      "% building rate with the maximum land rate of RWF " + band.max + "/m²/year. The actual District Council land rate may be lower. This estimate does not apply the one-family primary-dwelling building exemption or the reduced rates for residential buildings with three or more floors. The asking/estimated price is used as a proxy for taxable market value. The monthly figure spreads annual tax over 12 months."
+    note: "Estimate combines the " + (rate * 100).toFixed(2) +
+      "% building rate with the land rate of RWF " + appliedLandRate + "/m²/year. The estimate does not apply the one-family primary-dwelling building exemption or the reduced rates for residential buildings with three or more floors. The asking/estimated price is used as a proxy for taxable market value. The monthly figure spreads annual tax over 12 months."
   };
 }
 
@@ -357,6 +361,12 @@ export function TaiseelHomeLoans({
     internetMonthlyRwf: 0,
     electricityMonthlyRwf: 0
   });
+  const [taxParcelAreaSqm, setTaxParcelAreaSqm] = useState(parcelAreaSqm ?? 0);
+  const [taxLandRateRwf, setTaxLandRateRwf] = useState(80);
+  const [buildingTaxRatePercent, setBuildingTaxRatePercent] = useState(
+    /industrial|factory/i.test(propertyType ?? "") ? 0.1
+      : /commercial|office|retail|warehouse|shop/i.test(propertyType ?? "") ? 0.3 : 0.5
+  );
 
   function updateDraft(field: keyof FormValues, value: string) {
     setDraft((current) => ({ ...current, [field]: value }));
@@ -406,12 +416,21 @@ export function TaiseelHomeLoans({
   const activeZoningDescription = zoningDescription ?? "";
   const tax = useMemo(() => estimatePropertyTax({
     referencePriceRwf: priceReferenceRwf,
-    parcelAreaSqm,
+    parcelAreaSqm: taxParcelAreaSqm,
     propertyType: resolvedPropertyType,
     districtName: activeDistrict,
-    zoningDescription: activeZoningDescription
-  }), [priceReferenceRwf, parcelAreaSqm, resolvedPropertyType, activeDistrict, activeZoningDescription]);
+    zoningDescription: activeZoningDescription,
+    landTaxRateRwf: taxLandRateRwf,
+    buildingTaxRatePercent
+  }), [priceReferenceRwf, taxParcelAreaSqm, resolvedPropertyType, activeDistrict, activeZoningDescription, taxLandRateRwf, buildingTaxRatePercent]);
   const isLand = isLandProperty(resolvedPropertyType);
+  useEffect(() => {
+    setTaxParcelAreaSqm(parcelAreaSqm ?? 0);
+  }, [parcelAreaSqm]);
+  useEffect(() => {
+    setBuildingTaxRatePercent(/industrial|factory/i.test(resolvedPropertyType) ? 0.1
+      : /commercial|office|retail|warehouse|shop/i.test(resolvedPropertyType) ? 0.3 : 0.5);
+  }, [resolvedPropertyType]);
   const monthlyInsuranceRwf = isLand
     ? 0
     : priceReferenceRwf === null
@@ -978,7 +997,22 @@ export function TaiseelHomeLoans({
                         </>
                       )}
                       {item.key === "mortgageInsurance" && <label className={styles.breakdownCheck}><input type="checkbox" checked={breakdown.includeMortgageInsurance} onChange={(event) => setBreakdown((current) => ({ ...current, includeMortgageInsurance: event.target.checked }))} /> Include mortgage insurance</label>}
-                      {item.key === "tax" && <p>{tax.note}</p>}
+                      {item.key === "tax" && (
+                        <>
+                          <p>{tax.note}</p>
+                          {isLand ? (
+                            <>
+                              <label>Plot size <input inputMode="decimal" value={String(taxParcelAreaSqm)} onChange={(event) => setTaxParcelAreaSqm(Math.max(0, Number(event.target.value) || 0))} /> sqm</label>
+                              <label>Rate per sqm <input inputMode="decimal" min="0" max="80" value={taxLandRateRwf} onChange={(event) => setTaxLandRateRwf(Math.min(80, Math.max(0, Number(event.target.value) || 0)))} /> RWF/year</label>
+                            </>
+                          ) : (
+                            <>
+                              <label>Home price <strong>{formatRwf(priceReferenceRwf)}</strong></label>
+                              <label>Tax rate <input inputMode="decimal" min="0" max="0.5" step="0.1" value={buildingTaxRatePercent} onChange={(event) => setBuildingTaxRatePercent(Math.max(0, Number(event.target.value) || 0))} />%</label>
+                            </>
+                          )}
+                        </>
+                      )}
                       {item.key === "insurance" && !isLand && <label>Home insurance <input inputMode="numeric" value={formatRwfInput(breakdown.homeInsuranceAnnualRwf)} onChange={(event) => setBreakdown((current) => ({ ...current, homeInsuranceAnnualRwf: numberFromInput(event.target.value) }))} /> /year</label>}
                       {item.key === "hoa" && <label>HOA fees <input inputMode="numeric" value={formatRwfInput(breakdown.hoaMonthlyRwf)} onChange={(event) => setBreakdown((current) => ({ ...current, hoaMonthlyRwf: numberFromInput(event.target.value) }))} /> /month</label>}
                       {item.key === "utilities" && (
