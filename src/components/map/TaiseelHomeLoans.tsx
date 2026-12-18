@@ -950,7 +950,7 @@ export function TaiseelHomeLoans({
             {profile && payment && monthlyPaymentTotalRwf !== null && (() => {
               const gapRwf = Math.round(payment.targetPaymentRwf - monthlyPaymentTotalRwf);
               return (
-                <div className={styles.targetStatus}>
+                <div className={styles.targetStatus + (gapRwf < 0 ? " " + styles.targetStatusOver : "")}>
                   <strong>{gapRwf === 0 ? "On target" : gapRwf > 0 ? "Under target" : "Over target"}</strong>
                   {gapRwf !== 0 && <span>by {formatRwf(Math.abs(gapRwf), 100)}/mo</span>}
                 </div>
