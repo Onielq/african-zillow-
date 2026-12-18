@@ -71,24 +71,20 @@ export function TaiseelHomeLoans({
 
       const style = document.createElement("style");
       style.textContent = (parsed.querySelector("style")?.textContent ?? "").replaceAll(":root", ":host") + `
-        :host{display:block;width:100%;min-width:0;max-width:100%;container-type:inline-size;color-scheme:light}
-        .source-page{display:block;width:100%;min-width:0;margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-wrap:anywhere}
-        @container (max-width:860px){
-          .rail{display:none}
-          main{margin-left:0!important;padding:0 16px 110px!important;width:100%!important;max-width:none!important}
-          .cols{grid-template-columns:minmax(0,1fr)!important;width:100%!important}
-          aside{position:static!important;margin-top:0!important}
-          .oi,.pg{grid-template-columns:minmax(0,1fr)!important;gap:28px!important}
-          .emv{grid-template-columns:minmax(0,1fr)!important}
+        :host{
+          --bg:#fff;--sf:#f1f4fa;--tx:#2a2a33;--mu:#5d6475;--ln:#d6dce9;
+          --bl:#0041d9;--lk:#1a5fd1;--blt:#e8efff;--navy:#2b3a8c;
+          --gr:#86d65c;--gri:#16300c;--bd:#c5cddd;
+          display:block;width:100%;min-width:0;max-width:100%;color-scheme:light;
         }
-        @container (max-width:520px){
-          .g2{grid-template-columns:minmax(0,1fr)!important}
-          .mbody{padding:18px}
-          .mb{padding:10px}
-          .box .r2 .inp{width:200px}
-          .tp{font-size:30px}
-          .tgt{flex-direction:column}
+        :host:not([data-theme="light"]){
+          --bg:#fff;--sf:#f1f4fa;--tx:#2a2a33;--mu:#5d6475;--ln:#d6dce9;
+          --bl:#0041d9;--lk:#1a5fd1;--blt:#e8efff;--navy:#2b3a8c;
+          --gr:#86d65c;--gri:#16300c;--bd:#c5cddd;color-scheme:light;
         }
+        .source-page{display:block;width:100%;min-width:0;margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+        @container (max-width:860px){.source-page{zoom:.8;width:125%}}
+        @container (max-width:520px){.source-page{zoom:.68;width:147.058824%}}
       `;
       shadow.appendChild(style);
 
