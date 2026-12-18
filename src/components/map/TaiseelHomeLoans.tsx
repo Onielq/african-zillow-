@@ -80,8 +80,14 @@ export function TaiseelHomeLoans({
           aside{position:static!important;margin-top:0!important}
           .oi,.pg{grid-template-columns:minmax(0,1fr)!important;gap:28px!important}
           .emv{grid-template-columns:minmax(0,1fr)!important}
+        }
+        @container (max-width:520px){
           .g2{grid-template-columns:minmax(0,1fr)!important}
-          .box .r2 .inp{width:min(200px,100%)}
+          .mbody{padding:18px}
+          .mb{padding:10px}
+          .box .r2 .inp{width:200px}
+          .tp{font-size:30px}
+          .tgt{flex-direction:column}
         }
       `;
       shadow.appendChild(style);
