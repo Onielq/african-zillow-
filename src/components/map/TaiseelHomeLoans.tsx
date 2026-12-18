@@ -399,13 +399,6 @@ export function TaiseelHomeLoans({
       ? estimatedPriceRwf
       : null;
   const priceReferenceLabel = hasListingPrice ? "List price" : "Estimated price";
-  useEffect(() => {
-    setBreakdown((current) => ({
-      ...current,
-      homePriceRwf: priceReferenceRwf ?? 0,
-      homeInsuranceAnnualRwf: monthlyInsuranceRwfForPrice(priceReferenceRwf, resolvedPropertyType) ?? 0
-    }));
-  }, [priceReferenceRwf, resolvedPropertyType]);
   const offerPriceGuide = getOfferPriceGuide(priceReferenceRwf, offerStrength);
   const minimumDownPaymentRwf = priceReferenceRwf === null
     ? 0
@@ -426,6 +419,13 @@ export function TaiseelHomeLoans({
     : priceReferenceRwf === null
       ? null
       : priceReferenceRwf * HOME_INSURANCE_ANNUAL_RATE / 12;
+  useEffect(() => {
+    setBreakdown((current) => ({
+      ...current,
+      homePriceRwf: priceReferenceRwf ?? 0,
+      homeInsuranceAnnualRwf: monthlyInsuranceRwfForPrice(priceReferenceRwf, resolvedPropertyType) ?? 0
+    }));
+  }, [priceReferenceRwf, resolvedPropertyType]);
   const currentDownPaymentRwf = Math.max(
     profile?.downPaymentRwf ?? minimumDownPaymentRwf,
     minimumDownPaymentRwf
