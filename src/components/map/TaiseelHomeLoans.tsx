@@ -77,23 +77,15 @@ export function TaiseelHomeLoans({
         .replaceAll("document.getElementById(", "root.getElementById(")
         .replaceAll("document.addEventListener(", "root.addEventListener(")
         .replaceAll("document.body.style.overflow", "root.host.ownerDocument.body.style.overflow");
-      const run = new Function("root", scopedScript) as (root: ShadowRoot) => void;
-      run(shadow);
+      const script = document.createElement("script");
+      script.textContent = `const root = document.currentScript.getRootNode();\\n${scopedScript}`;
+      shadow.appendChild(script);
 
       const view = window as Window & { setParcel?: (value: ParcelPayload) => void };
-      const previous = view.setParcel;
-      const setParcel = (value: ParcelPayload) => {
-        const child = view as Window & { setParcel?: (value: ParcelPayload) => void };
-        child.setParcel?.(value);
-      };
-      view.setParcel = setParcel;
-      setParcel(parcel);
+      view.setParcel?.(parcel);
       setLoaded(true);
       cleanup = () => {
-        if (view.setParcel === setParcel) {
-          if (previous) view.setParcel = previous;
-          else delete view.setParcel;
-        }
+        delete view.setParcel;
         host.ownerDocument.body.style.overflow = "";
       };
     }
