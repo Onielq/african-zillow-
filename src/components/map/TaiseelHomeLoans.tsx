@@ -29,11 +29,11 @@ export function TaiseelHomeLoans({
     const isBuilding = /(house|home|apartment|flat|townhouse|villa|building|office|warehouse|retail unit|shop|residential|commercial|industrial)/i.test(typeText)
       && !/(vacant|bare|undeveloped)/i.test(typeText);
     const zone = (zoningDescription ?? "").toLocaleLowerCase("en");
-    const use = /(afforestation|forest|agricultur|livestock|\\baf\\b)/i.test(zone)
+    const use = /(afforestation|forest|agricultur|livestock|\\baf\\b|\\bf5\\b)/i.test(zone)
       ? "agricultural"
       : /(industrial|factory|\\bi[1-9]\\b)/i.test(zone)
         ? "industrial"
-        : /(commercial|retail|office|warehouse|shop|\\bc[1-9]\\b|\\bca\\b)/i.test(zone)
+        : /(commercial|retail|office|warehouse|shop|\\bc[1-4]\\b|\\bca\\b)/i.test(zone)
           ? "commercial"
           : "residential";
 
@@ -44,7 +44,11 @@ export function TaiseelHomeLoans({
       district: districtName || "Gasabo",
       status: parcelAreaSqm != null && parcelAreaSqm > 0 ? "Unverified" : "Missing",
       year: 2026,
-      priceRwf: listingPriceRwf && listingPriceRwf > 0 ? listingPriceRwf : estimatedPriceRwf && estimatedPriceRwf > 0 ? estimatedPriceRwf : 0
+      priceRwf: listingPriceRwf && listingPriceRwf > 0
+        ? listingPriceRwf
+        : estimatedPriceRwf && estimatedPriceRwf > 0
+          ? estimatedPriceRwf
+          : 0
     };
   }, [listingPriceRwf, estimatedPriceRwf, parcelAreaSqm, propertyType, districtName, zoningDescription]);
 
@@ -67,22 +71,23 @@ export function TaiseelHomeLoans({
 
       const style = document.createElement("style");
       style.textContent = (parsed.querySelector("style")?.textContent ?? "") + `
-        :host{display:block;width:100%;min-width:0;max-width:100%;color-scheme:light}
-        .rail{display:none!important}
-        main{margin:0!important;padding:0 0 24px!important;width:100%!important;max-width:none!important}
-        .cols{display:block!important;width:100%!important}
-        .cols>div{width:100%!important;min-width:0!important}
-        .cols>aside{display:none!important}
-        .st{font-size:clamp(21px,4vw,28px)!important;margin:22px 0 16px!important}
-        .oi,.pg{grid-template-columns:minmax(0,1fr)!important;gap:18px!important}
-        .mk-card{padding:18px!important}
-        .mb .modal{max-width:min(640px,calc(100vw - 28px))}
-        @media(min-width:900px){.oi,.pg{grid-template-columns:minmax(0,1.2fr) minmax(240px,.8fr)!important}}
-        @media(max-width:520px){main{padding:0 0 18px!important}.pills{gap:6px}.pill{font-size:13px;padding:6px 10px}.amt{font-size:28px}.mk-card p{font-size:15px}}
+        :host{display:block;width:100%;min-width:0;max-width:100%;container-type:inline-size;color-scheme:light}
+        .source-page{display:block;width:100%;min-width:0;margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-wrap:anywhere}
+        @container (max-width:860px){
+          .rail{display:none}
+          main{margin-left:0!important;padding:0 16px 110px!important;width:100%!important;max-width:none!important}
+          .cols{grid-template-columns:minmax(0,1fr)!important;width:100%!important}
+          aside{position:static!important;margin-top:0!important}
+          .oi,.pg{grid-template-columns:minmax(0,1fr)!important;gap:28px!important}
+          .emv{grid-template-columns:minmax(0,1fr)!important}
+          .g2{grid-template-columns:minmax(0,1fr)!important}
+          .box .r2 .inp{width:min(200px,100%)}
+        }
       `;
       shadow.appendChild(style);
 
       const page = document.createElement("div");
+      page.className = "source-page";
       page.innerHTML = parsed.body.innerHTML;
       shadow.appendChild(page);
 
@@ -94,14 +99,18 @@ export function TaiseelHomeLoans({
         .replaceAll("document.addEventListener(", "root.addEventListener(")
         .replaceAll("document.body.style.overflow", "root.host.ownerDocument.body.style.overflow");
       const script = document.createElement("script");
-      script.textContent = `const root = document.currentScript.getRootNode();\\n${scopedScript}`;
+      script.textContent = `const root = document.currentScript.getRootNode();\n${scopedScript}`;
       shadow.appendChild(script);
 
       const view = window as Window & { setParcel?: (value: ParcelPayload) => void };
-      view.setParcel?.(parcel);
+      if (typeof view.setParcel !== "function") {
+        throw new Error("The supplied BuyAbility calculator did not initialise.");
+      }
+      const setParcel = view.setParcel;
+      setParcel(parcel);
       setLoaded(true);
       cleanup = () => {
-        delete view.setParcel;
+        if (view.setParcel === setParcel) delete view.setParcel;
         host.ownerDocument.body.style.overflow = "";
       };
     }
