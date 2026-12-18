@@ -926,6 +926,10 @@ export function TaiseelHomeLoans({
         </div>
       </section>
 
+      <button className={styles.marketAbout} type="button" onClick={() => setToast("District assessor information is not connected in this build.")}>
+        Find assessor info on the district website
+      </button>
+
       <div className={styles.rule} />
 
       <section className={styles.paymentSection} aria-labelledby="buyAbilityPaymentHeading">
