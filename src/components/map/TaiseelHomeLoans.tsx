@@ -309,13 +309,13 @@ function calculate(
   };
 }
 
-function defaultFormValues(location: string, minimumDownPaymentRwf: number): FormValues {
+function defaultFormValues(location: string, initialDownPaymentRwf: number): FormValues {
   return {
     location,
     credit: "660 - 719",
     income: "",
     incomeFrequency: "annual",
-    down: minimumDownPaymentRwf > 0 ? formatRwfInput(minimumDownPaymentRwf) : "",
+    down: initialDownPaymentRwf > 0 ? formatRwfInput(initialDownPaymentRwf) : "",
     debt: "0"
   };
 }
@@ -335,9 +335,9 @@ export function TaiseelHomeLoans({
   const initialDistrict = RWANDA_DISTRICTS.includes(districtName ?? "") ? districtName! : "Gasabo";
   const [draft, setDraft] = useState<FormValues>(() =>
     defaultFormValues(initialDistrict, isValidRwfPrice(listingPriceRwf)
-      ? listingPriceRwf * MINIMUM_DOWN_PAYMENT_RATIO
+      ? listingPriceRwf * 0.2
       : isValidRwfPrice(estimatedPriceRwf)
-        ? estimatedPriceRwf * MINIMUM_DOWN_PAYMENT_RATIO
+        ? estimatedPriceRwf * 0.2
         : 0)
   );
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
@@ -482,7 +482,7 @@ export function TaiseelHomeLoans({
       incomeFrequency: profile.incomeFrequency,
       down: formatRwfInput(Math.max(profile.downPaymentRwf, minimumDownPaymentRwf)),
       debt: formatRwfInput(profile.monthlyDebtRwf)
-    } : defaultFormValues(initialDistrict, minimumDownPaymentRwf));
+    } : defaultFormValues(initialDistrict, priceReferenceRwf === null ? 0 : priceReferenceRwf * 0.2));
     setFormErrors({});
     setModal("form");
   }
@@ -1040,6 +1040,7 @@ export function TaiseelHomeLoans({
                       {item.key === "principal" && (
                         <>
                           <label>Home price <input inputMode="numeric" value={formatRwfInput(price)} onChange={(event) => setBreakdown((current) => ({ ...current, homePriceRwf: numberFromInput(event.target.value) }))} /></label>
+                          <label>Down payment amount <input inputMode="numeric" value={formatRwfInput(down)} onChange={(event) => setBreakdown((current) => ({ ...current, downPercent: price > 0 ? Math.min(100, Math.max(0, numberFromInput(event.target.value) / price * 100)) : 0 }))} /></label>
                           <label>Down payment <input type="number" min="0" max="100" value={breakdown.downPercent} onChange={(event) => setBreakdown((current) => ({ ...current, downPercent: Math.min(100, Math.max(0, Number(event.target.value) || 0)) }))} />%</label>
                           <label>Loan program <select value={breakdown.loanYears} onChange={(event) => setBreakdown((current) => ({ ...current, loanYears: Number(event.target.value) }))}><option value="30">30-year fixed</option><option value="20">20-year fixed</option><option value="15">15-year fixed</option></select></label>
                           <label>Interest rate <input type="number" min="0" step="0.01" value={breakdown.interestRate} onChange={(event) => setBreakdown((current) => ({ ...current, interestRate: Math.max(0, Number(event.target.value) || 0) }))} />%</label>
