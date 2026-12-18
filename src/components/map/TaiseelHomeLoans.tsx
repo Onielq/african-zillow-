@@ -79,13 +79,42 @@ const RWANDA_DISTRICTS = [
 
 const ACCESSIBLE_DISTRICTS = new Set(["Gasabo", "Kicukiro", "Nyarugenge", "Bugesera"]);
 
+// Offer price bands preserve the ratios in the supplied reference HTML.
+// They are price-position guides, not predictions or acceptance probabilities.
 const OFFER_STRENGTHS = {
-  Strong: { tone: "strong", description: "Strong offer strategy selected. Local comparable-sale evidence is not connected." },
-  Competitive: { tone: "medium", description: "Competitive offer strategy selected. Local comparable-sale evidence is not connected." },
-  Moderate: { tone: "medium", description: "Moderate offer strategy selected. Local comparable-sale evidence is not connected." },
-  Weak: { tone: "low", description: "Cautious offer strategy selected. Local comparable-sale evidence is not connected." }
+  Strong: { tone: "strong", label: "Higher offer band" },
+  Competitive: { tone: "medium", label: "Competitive offer band" },
+  Moderate: { tone: "medium", label: "Moderate offer band" },
+  Weak: { tone: "low", label: "Lower offer band" }
 };
 type OfferStrength = keyof typeof OFFER_STRENGTHS;
+
+const OFFER_PRICE_BANDS: Record<OfferStrength, {
+  minimumRatio: number | null;
+  maximumRatio: number | null;
+  description: string;
+}> = {
+  Strong: {
+    minimumRatio: 438_000 / 439_900,
+    maximumRatio: null,
+    description: `At least ${(438_000 / 439_900 * 100).toFixed(2)}% of the reference price`
+  },
+  Competitive: {
+    minimumRatio: 433_000 / 439_900,
+    maximumRatio: 438_000 / 439_900,
+    description: `${(433_000 / 439_900 * 100).toFixed(2)}%–${(438_000 / 439_900 * 100).toFixed(2)}% of the reference price`
+  },
+  Moderate: {
+    minimumRatio: 427_000 / 439_900,
+    maximumRatio: 433_000 / 439_900,
+    description: `${(427_000 / 439_900 * 100).toFixed(2)}%–${(433_000 / 439_900 * 100).toFixed(2)}% of the reference price`
+  },
+  Weak: {
+    minimumRatio: null,
+    maximumRatio: 427_000 / 439_900,
+    description: `Below ${(427_000 / 439_900 * 100).toFixed(2)}% of the reference price`
+  }
+};
 
 function numberFromInput(value: string) {
   return Number(value.replace(/[^\d]/g, "")) || 0;
@@ -113,6 +142,18 @@ function formatRwfMillions(amountRwf: number) {
 
 function isValidRwfPrice(value: number | null | undefined): value is number {
   return typeof value === "number" && Number.isFinite(value) && value > 0;
+}
+
+function getOfferPriceGuide(referencePriceRwf: number | null, strength: OfferStrength) {
+  if (!isValidRwfPrice(referencePriceRwf)) return null;
+  const band = OFFER_PRICE_BANDS[strength];
+  const roundRwf = (value: number) => Math.round(value / 1_000) * 1_000;
+  return {
+    minimumRwf: band.minimumRatio === null ? null : roundRwf(referencePriceRwf * band.minimumRatio),
+    maximumRwf: band.maximumRatio === null ? null : roundRwf(referencePriceRwf * band.maximumRatio),
+    description: band.description,
+    tone: OFFER_STRENGTHS[strength].tone
+  };
 }
 
 function isLandProperty(propertyType: string | null | undefined) {
@@ -340,7 +381,7 @@ export function TaiseelHomeLoans({
       ? estimatedPriceRwf
       : null;
   const priceReferenceLabel = hasListingPrice ? "List price" : "Estimated price";
-  const currentOfferPriceRwf = priceReferenceRwf;
+  const offerPriceGuide = getOfferPriceGuide(priceReferenceRwf, offerStrength);
   const minimumDownPaymentRwf = priceReferenceRwf === null
     ? 0
     : priceReferenceRwf * MINIMUM_DOWN_PAYMENT_RATIO;
@@ -375,8 +416,8 @@ export function TaiseelHomeLoans({
     ? calculate(profile, priceReferenceRwf, tax.monthlyRwf, monthlyInsuranceRwf ?? 0)
     : null, [profile, priceReferenceRwf, tax.monthlyRwf, monthlyInsuranceRwf]);
   const withinAbility = Boolean(
-    saved && payment && monthlyPaymentTotalRwf !== null &&
-    monthlyPaymentTotalRwf <= payment.maxPaymentRwf
+    saved && payment && priceReferenceRwf !== null &&
+    priceReferenceRwf <= payment.maxPriceRwf
   );
   const abilityLabel = !saved ? "Set up BuyAbility"
     : monthlyPaymentTotalRwf === null ? "Estimate incomplete"
@@ -742,17 +783,29 @@ export function TaiseelHomeLoans({
               ))}
             </div>
             <p className={styles.listPrice}>Reference price source: <strong>{priceReferenceLabel}</strong></p>
+            <span className={styles.mutedLabel}>Offer price guide</span>
             <div className={styles.offerAmount}>
-              {currentOfferPriceRwf === null ? "Not available" : formatRwfMillions(currentOfferPriceRwf)}
+              {offerPriceGuide === null
+                ? "Not available"
+                : offerPriceGuide.minimumRwf === null
+                  ? `Below ${formatRwfMillions(offerPriceGuide.maximumRwf!)}`
+                  : offerPriceGuide.maximumRwf === null
+                    ? `${formatRwfMillions(offerPriceGuide.minimumRwf)}+`
+                    : `${formatRwfMillions(offerPriceGuide.minimumRwf)} – ${formatRwfMillions(offerPriceGuide.maximumRwf)}`}
             </div>
             <span className={styles.chance + " " + styles[currentOffer.tone]}>
-              {priceReferenceRwf === null ? "No parcel price or estimate is available." : currentOffer.description}
+              {priceReferenceRwf === null ? "A linked reference price is required." : currentOffer.label}
             </span>
+            <p className={styles.offerNote}>
+              {offerPriceGuide === null
+                ? "Add a linked asking price or parcel estimate to calculate an offer range."
+                : `${offerPriceGuide.description}. This is a price-position guide, not a prediction that the seller will accept.`}
+            </p>
             <div className={styles.abilityStatus}>
               {withinAbility ? <CircleCheck size={20} className={styles.abilityStatusSuccess} aria-hidden="true" /> : <Minus size={20} aria-hidden="true" />}
               <div>
                 <strong>{abilityLabel} BuyAbility<sup>SM</sup></strong>
-                {withinAbility && payment && <small>Your max: {formatRwf(payment.maxPaymentRwf)}/mo</small>}
+                {withinAbility && payment && <small>Your max property price: {formatRwf(payment.maxPriceRwf)}</small>}
               </div>
               <button type="button" onClick={openResult}>Edit</button>
             </div>
