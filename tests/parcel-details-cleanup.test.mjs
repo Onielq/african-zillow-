@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -59,38 +60,107 @@ test("parcel viewport boundaries are paginated without a single-response cap", a
   assert.match(mapView, /feature\.properties\?\.upi/);
 });
 
-test("buyer checks mount the compact native home-loan calculator without a nested website", async () => {
+test("buyer checks load the supplied Offer Insights and BuyAbility HTML byte-for-byte", async () => {
   const experience = await read("src/components/map/MapExperience.tsx");
   const component = await read("src/components/map/TaiseelHomeLoans.tsx");
-  const styles = await read("src/components/map/taiseel-home-loans.module.css");
-  assert.match(experience, /<TaiseelHomeLoans\s/);
-  assert.match(experience, /listingPriceRwf=\{homeLoanListingPriceRwf\}/);
-  assert.match(experience, /import \{ TaiseelHomeLoans \}/);
-  assert.doesNotMatch(experience, /TaiseelHomeLoansEmbed|ParcelPropertyTax/);
-  assert.doesNotMatch(component, /<iframe|src="\/taiseel-home-loans\.html"/);
-  assert.match(component, /function formView|modal === "form"/);
-  assert.match(component, /function submitForm/);
-  assert.match(component, /function resView|modal === "result"/);
-  assert.match(component, /type="range"|type=\"range\"/);
-  assert.match(component, /Compare down payment options/);
-  assert.match(component, /listingPriceRwf/);
-  assert.match(component, /estimatedPriceRwf/);
-  assert.match(component, /priceReferenceRwf = hasListingPrice/);
-  assert.match(component, /priceReferenceLabel = hasListingPrice \? "List price" : "Estimated price"/);
-  assert.match(component, /const OFFER_PRICE_BANDS/);
-  assert.match(component, /Strong: \{[\s\S]*?minimumRatio: 438_000 \/ 439_900/);
-  assert.match(component, /referencePriceRwf \* band\.minimumRatio/);
-  assert.match(component, /priceReferenceRwf <= payment\.maxPriceRwf/);
-  assert.match(component, /offerPriceGuide\.description/);
-  assert.match(component, /chance labels are illustrative guidance from the supplied reference, not measured Rwanda market probabilities/);
-  assert.match(component, /Your max: \\{formatRwf\\(payment\\.maxPriceRwf\\)\\}/);
-  assert.doesNotMatch(component, /const LIST_PRICE =/);
-  assert.match(experience, /linkedBuyerListing\?\.listingType === "sale"/);
-  assert.match(experience, /homeLoanListingPriceRwf/);
-  assert.match(experience, /estimatedPriceRwf=\{estimatedParcelValue\}/);
-  assert.match(styles, /font-size: 12px/);
-  assert.match(styles, /font-size: 10px/);
-  assert.match(styles, /--surface|var\(--surface\)/);
+  const source = await read("public/taiseel-affordability-offer-insights.html");
+
+  assert.match(experience, /<TaiseelHomeLoans\\s/);
+  assert.match(experience, /listingPriceRwf=\\{homeLoanListingPriceRwf\\}/);
+  assert.match(experience, /estimatedPriceRwf=\\{estimatedParcelValue\\}/);
+  assert.match(component, /<iframe/);
+  assert.match(component, /src="\\/taiseel-affordability-offer-insights\\.html"/);
+  assert.equal(
+    createHash("sha256").update(source).digest("hex"),
+    "5b71319899ed53e91f45f78d317974b300b70fedac83c352fd26b198434cca93"
+  );
+  assert.match(source, /id="pills"/);
+  assert.match(source, /id="accs"/);
+});
+
+test("BuyAbility keeps the supplied source calculation model unchanged", async () => {
+  const source = await read("public/taiseel-affordability-offer-insights.html");
+  assert.match(source, /const MAX_DTI=\\.5,TARGET_SHARE=\\.28/);
+  assert.match(source, /const RATES=\\{['"]Below 580['"]:9\\.4/);
+  assert.match(source, /return r\\/\\(1-Math\\.pow\\(1\\+r,-360\\)\\)/);
+  assert.match(source, /MIN_DOWN=2190000/);
+  assert.match(source, /PMI_RATE=\\.0086/);
+});
+
+test("supplied BuyAbility inputs keep their original blur and keyboard handlers", async () => {
+  const source = await read("public/taiseel-affordability-offer-insights.html");
+  assert.match(source, /\\['fIn','fDn','fDb'\\]\\.forEach/);
+  assert.match(source, /el\\.onblur=\\(\\)=>/);
+  assert.match(source, /\\['iT','iD'\\]\\.forEach/);
+  assert.match(source, /document\\.addEventListener\\('keydown'/);
+  assert.match(source, /const LIVE=new Set\\(/);
+});
+
+test("supplied BuyAbility parses grouped RWF values using its original parser", async () => {
+  const source = await read("public/taiseel-affordability-offer-insights.html");
+  assert.match(source, /num=s=>\\+String\\(s\\)\\.replace\\(/);
+  assert.match(source, /replace\\(\\/\\[\\^\\d\\.\\]\\/g,''\\)/);
+});
+
+test("Offer Insights retains the exact offer buttons and price thresholds from the supplied HTML", async () => {
+  const source = await read("public/taiseel-affordability-offer-insights.html");
+  assert.match(source, /Strong:\\[438000,null/);
+  assert.match(source, /Competitive:\\[433000,438000/);
+  assert.match(source, /Moderate:\\[427000,433000/);
+  assert.match(source, /Weak:\\[null,427000/);
+  assert.match(source, /Over 90% chance of a winning offer/);
+  assert.match(source, /70% to 90% chance of a winning offer/);
+});
+
+test("Offer Insights preserves the supplied reference labels and market card", async () => {
+  const source = await read("public/taiseel-affordability-offer-insights.html");
+  assert.match(source, /Buyers market/);
+  assert.match(source, /3 days on market/);
+  assert.match(source, /Zestimate/);
+  assert.match(source, /Zillow Home Loans/);
+  assert.match(source, /NMLS #10287/);
+});
+
+test("supplied tax model receives parcel-specific land, building, use, area and district values", async () => {
+  const source = await read("public/taiseel-affordability-offer-insights.html");
+  const component = await read("src/components/map/TaiseelHomeLoans.tsx");
+  assert.match(source, /window\\.setParcel=p=>\\{Object\\.assign\\(PROP,p\\)/);
+  assert.match(source, /PROP\\.type==='land'/);
+  assert.match(source, /PROP\\.use==='agricultural'/);
+  assert.match(component, /type: isBuilding \\? "home" : "land"/);
+  assert.match(component, /sqm: parcelAreaSqm/);
+  assert.match(component, /district: districtName/);
+  assert.match(component, /use,/);
+});
+
+test("supplied BuyAbility form, result modal and six payment accordions remain present", async () => {
+  const source = await read("public/taiseel-affordability-offer-insights.html");
+  for (const id of ["mb", "mb2", "pills", "cust", "cmp", "accs"]) {
+    assert.ok(source.includes(`id="${id}"`), `missing original element id: ${id}`);
+  }
+  for (const label of [
+    "Principal &amp; interest",
+    "Mortgage insurance",
+    "Property taxes",
+    "Home insurance",
+    "HOA fees",
+    "Utilities"
+  ]) {
+    assert.ok(source.includes(label), `missing original payment category: ${label}`);
+  }
+  assert.match(source, /function formView\\(\\)/);
+  assert.match(source, /function resView\\(\\)/);
+  assert.match(source, /id="rg"/);
+  assert.match(source, /id="pq"/);
+});
+
+test("the selected parcel district and zoning still flow into the supplied parcel hook", async () => {
+  const experience = await read("src/components/map/MapExperience.tsx");
+  const component = await read("src/components/map/TaiseelHomeLoans.tsx");
+  assert.match(experience, /districtName=\\{selectedArea\\.district\\}/);
+  assert.match(experience, /zoningDescription=/);
+  assert.match(component, /districtName \\|\\| "Gasabo"/);
+  assert.match(component, /child\\?\\.setParcel\\?\\.\\(parcel\\)/);
 });
 
 test("address search is limited to the four supported Rwanda pilot districts", async () => {
