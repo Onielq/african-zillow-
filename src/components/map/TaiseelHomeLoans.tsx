@@ -29,11 +29,11 @@ export function TaiseelHomeLoans({
     const isBuilding = /(house|home|apartment|flat|townhouse|villa|building|office|warehouse|retail unit|shop|residential|commercial|industrial)/i.test(typeText)
       && !/(vacant|bare|undeveloped)/i.test(typeText);
     const zone = (zoningDescription ?? "").toLocaleLowerCase("en");
-    const use = /(afforestation|forest|agricultur|livestock|\\baf\\b|\\bf5\\b)/i.test(zone)
+    const use = /(afforestation|forest|agricultur|livestock|\baf\b|\bf5\b)/i.test(zone)
       ? "agricultural"
-      : /(industrial|factory|\\bi[1-9]\\b)/i.test(zone)
+      : /(industrial|factory|\bi[1-9]\b)/i.test(zone)
         ? "industrial"
-        : /(commercial|retail|office|warehouse|shop|\\bc[1-4]\\b|\\bca\\b)/i.test(zone)
+        : /(commercial|retail|office|warehouse|shop|\bc[1-4]\b|\bca\b)/i.test(zone)
           ? "commercial"
           : "residential";
 
