@@ -157,7 +157,8 @@ test("Offer Insights derives price bands from the selected Rwanda property refer
   assert.match(component, /minimumRwf: band\.minimumRatio === null/);
   assert.match(component, /maximumRwf: band\.maximumRatio === null/);
   assert.match(component, /chance labels are illustrative guidance from the supplied reference, not measured Rwanda market probabilities/);
-  assert.match(component, /Over 90% chance of a winning offer/);\n  assert.match(component, /70% to 90% chance of a winning offer/);
+  assert.match(component, /Over 90% chance of a winning offer/);
+  assert.match(component, /70% to 90% chance of a winning offer/);
 });
 
 test("Offer Insights keeps US sample facts out and discloses illustrative chance labels", async () => {
