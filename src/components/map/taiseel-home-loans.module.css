@@ -903,3 +903,175 @@
     to { opacity: 1; transform: scale(1); }
   }
 }
+
+
+/* Offer Insights follows the supplied reference layout while keeping all values
+   connected to the selected Rwanda parcel and the existing BuyAbility model. */
+.offerSection {
+  display: grid;
+  gap: 18px;
+}
+.sectionHeading h3 {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -.025em;
+}
+.offerLayout {
+  grid-template-columns: minmax(0, 1.2fr) minmax(190px, .8fr);
+  gap: 28px;
+}
+.offerMain {
+  gap: 10px;
+}
+.offerMain > .mutedLabel {
+  font-size: 14px;
+}
+.offerOptions {
+  gap: 8px;
+}
+.offerOption {
+  min-height: 37px;
+  padding: 7px 13px;
+  font-size: 13px !important;
+}
+.offerOption[aria-pressed="true"] {
+  border-width: 2px;
+  padding: 6px 12px;
+}
+.listPrice {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+.listPrice span {
+  color: var(--ink-secondary);
+  font-size: 11px;
+}
+.offerAmount {
+  font-size: clamp(25px, 3vw, 34px);
+  letter-spacing: -.04em;
+}
+.chance {
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+.offerNote {
+  font-size: 11px;
+  line-height: 1.5;
+}
+.abilityStatus {
+  min-height: 68px;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+}
+.abilityStatus strong {
+  font-size: 16px;
+}
+.abilityStatus small {
+  font-size: 12px;
+}
+.abilityStatus button {
+  font-size: 13px;
+}
+.setupPrompt {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.setupPrompt > svg {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  color: var(--brand);
+}
+.setupPrompt > div {
+  min-width: 0;
+}
+.setupPrompt strong {
+  display: block;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 760;
+}
+.setupPrompt p {
+  margin: 5px 0 12px;
+  color: var(--ink-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.setupPrompt button {
+  min-height: 39px;
+  padding: 8px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 730;
+}
+.poweredBy {
+  gap: 6px 12px;
+  padding-top: 2px;
+  font-size: 11px;
+}
+.poweredBy strong {
+  font-size: 13px;
+}
+.outlineButton {
+  min-height: 43px;
+  font-size: 14px !important;
+}
+.marketSummary {
+  gap: 14px;
+  padding: 22px;
+  border-radius: 17px;
+}
+.marketRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink-secondary);
+}
+.marketRow svg {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+}
+.marketSummary .marketRow strong {
+  font-size: 16px;
+  font-weight: 740;
+}
+.marketSummary p {
+  font-size: 13px;
+  line-height: 1.55;
+}
+.marketAbout {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+.marketAbout svg {
+  flex: 0 0 auto;
+}
+@media (max-width: 520px) {
+  .offerLayout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .marketSummary {
+    padding: 18px;
+  }
+}
