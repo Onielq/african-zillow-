@@ -87,6 +87,7 @@ export function TaiseelHomeLoans({
       // Render fixed popups in a body-level portal. The parcel panel is animated
       // with a transform, which otherwise traps position:fixed modal overlays.
       overlayHost = document.createElement("div");
+      overlayHost.id = `${mountId}-overlays`;
       overlayHost.style.position = "static";
       document.body.appendChild(overlayHost);
       const overlayRoot = overlayHost.attachShadow({ mode: "open" });
@@ -102,7 +103,7 @@ export function TaiseelHomeLoans({
         .replaceAll("document.body.style.overflow", "root.host.ownerDocument.body.style.overflow");
       const script = document.createElement("script");
       script.textContent = `const pageRoot = document.getElementById(${JSON.stringify(mountId)}).shadowRoot;
-      const overlayRoot = document.querySelector("body > div:last-of-type")?.shadowRoot;
+      const overlayRoot = document.getElementById(${JSON.stringify(`${mountId}-overlays`)}).shadowRoot;
       const root = {
         host: pageRoot.host,
         querySelector: selector => pageRoot.querySelector(selector) || overlayRoot.querySelector(selector),
