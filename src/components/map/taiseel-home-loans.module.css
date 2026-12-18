@@ -1088,3 +1088,36 @@
 .breakdownEditor input[type="checkbox"]{accent-color:var(--brand)}
 
 .formIllustration{display:block;width:210px;height:150px;max-width:100%;margin:4px auto 6px}
+
+
+.targetStatus{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:-7px 0 16px;font-size:14px}
+.targetStatus strong{padding:6px 13px;border-radius:999px;background:#44796a;color:#fff;font-size:14px}
+.targetStatus span{color:var(--ink-secondary)}
+.dialogHeader h3{font-size:20px}
+.dialogBody{padding:22px 24px 26px}
+.dialogBody>h4{font-size:20px}
+.dialogIntro,.requiredNote{font-size:14px}
+.formGrid{gap:17px 12px}
+.field{font-size:15px;gap:7px}
+.field select{height:44px;font-size:15px}
+.inputWrap{min-height:46px;font-size:14px}
+.inputWrap input{height:43px;font-size:15px}
+.inputWrap small{font-size:12px}
+.help,.error{font-size:12px}
+.primaryButton{min-height:47px;font-size:15px}
+.dialogFooter{padding:13px 18px}
+.targetHeader{font-size:16px}
+.targetPrice{font-size:32px}
+.meaningButton{font-size:13px}
+.meaningText{font-size:13px}
+.sliderLabels{font-size:12px}
+.resultInputs{padding:13px;gap:11px}
+.resultRow{font-size:14px}
+.offerDetails{padding:13px}
+.offerDetails h4{font-size:17px}
+.offerDetails>div{font-size:14px}
+.privacyNote{font-size:12px}
+.monthlyPayment{font-size:26px}
+.paymentSection>h3{font-size:22px}
+.breakdown h4,.knowAbility h4{font-size:18px}
+@media(max-width:520px){.dialogBody{padding:18px}.targetPrice{font-size:28px}.field{font-size:14px}.inputWrap input{font-size:14px}}
