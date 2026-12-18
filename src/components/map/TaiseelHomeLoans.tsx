@@ -227,8 +227,10 @@ function estimatePropertyTax({
       monthlyRwf: annualRwf / 12,
       annualRwf,
       label: "Property tax",
-      note: agriculturalExempt
-        ? "Qualifying agricultural, livestock or forestry land of 2 hectares or less is exempt under Rwanda's immovable-property tax law."
+      note: band.use === "agricultural"
+        ? agriculturalExempt
+          ? "Qualifying agricultural, livestock or forestry land of 2 hectares or less is exempt under Rwanda's immovable-property tax law."
+          : "The first 20,000 m² of qualifying agricultural, livestock or forestry land is exempt. The taxable " + taxableLandAreaSqm.toLocaleString("en-RW") + " m² is estimated at RWF " + appliedLandRate + "/m²/year."
         : "Land tax estimate: " + parcelAreaSqm.toLocaleString("en-RW") +
           " m² × RWF " + appliedLandRate + "/m²/year. The District Council or City of Kigali sets the actual rate between RWF " +
           band.min + " and " + band.max + "/m²/year. The monthly figure spreads the annual tax over 12 months."
@@ -254,7 +256,7 @@ function estimatePropertyTax({
     annualRwf,
     label: "Property tax",
     note: "Estimate combines the " + (rate * 100).toFixed(2) +
-      "% building rate with the land rate of RWF " + appliedLandRate + "/m²/year. The estimate does not apply the one-family primary-dwelling building exemption or the reduced rates for residential buildings with three or more floors. The asking/estimated price is used as a proxy for taxable market value. The monthly figure spreads annual tax over 12 months."
+      "% building rate with the land-tax component. " + (band.use === "agricultural" ? "The first 20,000 m² of qualifying agricultural land is exempt. " : "") + "The estimate does not apply the one-family primary-dwelling building exemption or the reduced rates for residential buildings with three or more floors. The asking/estimated price is used as a proxy for taxable market value. The monthly figure spreads annual tax over 12 months."
   };
 }
 
