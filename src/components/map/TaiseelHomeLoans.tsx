@@ -472,7 +472,7 @@ export function TaiseelHomeLoans({
       openForm();
       return;
     }
-    const result = calculate(profile, priceReferenceRwf, tax.monthlyRwf, monthlyInsuranceRwf ?? 0);
+    const result = calculate(profile, priceReferenceRwf, tax.monthlyRwf, breakdownHomeInsuranceMonthlyRwf);
     setTargetPaymentInput(formatRwfInput(result.targetPaymentRwf));
     setDownPaymentInput(formatRwfInput(result.downPaymentRwf));
     setShowMeaning(false);
@@ -535,7 +535,7 @@ export function TaiseelHomeLoans({
       payment.downPaymentRwf + (payment.maxPriceRwf - payment.downPaymentRwf) * (value / 1000)
     );
     const targetPrincipal = Math.max(0, targetPrice - payment.downPaymentRwf);
-    const nextPayment = monthlyLoanPayment(targetPrincipal) + (tax.monthlyRwf ?? 0) + (monthlyInsuranceRwf ?? 0);
+    const nextPayment = monthlyLoanPayment(targetPrincipal) + (tax.monthlyRwf ?? 0) + (breakdownHomeInsuranceMonthlyRwf ?? 0);
     setProfile((current) => current ? { ...current, targetPaymentRwf: nextPayment } : current);
     setTargetPaymentInput(formatRwfInput(nextPayment));
   }
@@ -872,8 +872,8 @@ export function TaiseelHomeLoans({
             <strong className={styles.monthlyPayment}>
               {monthlyPaymentTotalRwf !== null
                 ? formatRwf(monthlyPaymentTotalRwf) + "/mo"
-                : currentPrincipalAndInterestRwf !== null && monthlyInsuranceRwf !== null
-                  ? formatRwf(currentPrincipalAndInterestRwf + monthlyInsuranceRwf) + "/mo + tax"
+                : currentPrincipalAndInterestRwf !== null && breakdownHomeInsuranceMonthlyRwf !== null
+                  ? formatRwf(currentPrincipalAndInterestRwf + breakdownHomeInsuranceMonthlyRwf) + "/mo + tax"
                   : "RWF --"}
             </strong>
             <div className={styles.paymentBar} aria-label="Payment composition">
