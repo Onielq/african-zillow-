@@ -58,9 +58,9 @@ type TaiseelHomeLoansProps = {
 
 // Fixed Rwanda planning assumptions. No rate or term input is shown to buyers.
 const ANNUAL_INTEREST_RATE = 12;
-const LOAN_TERM_YEARS = 20;
-const PAYMENT_TO_INCOME_RATIO = 0.4;
-const MINIMUM_DOWN_PAYMENT_RATIO = 0.2;
+const LOAN_TERM_YEARS = 30;
+const PAYMENT_TO_INCOME_RATIO = 0.5;
+const MINIMUM_DOWN_PAYMENT_RATIO = 0.03;
 const HOME_INSURANCE_ANNUAL_RATE = 0.0015;
 
 const CREDIT_SCORE_OPTIONS = [
@@ -292,7 +292,7 @@ function calculate(
   const maxPriceRwf = downPaymentRwf + maxLoanRwf;
   const targetPaymentRwf = Math.min(
     maxPaymentRwf,
-    Math.max(0, profile.targetPaymentRwf ?? maxPaymentRwf * 0.68)
+    Math.max(0, profile.targetPaymentRwf ?? (profile.annualIncomeRwf / 12) * 0.28)
   );
   const targetLoanRwf = loanPrincipalForPayment(Math.max(0, targetPaymentRwf - knownMonthlyCosts));
   const targetPriceRwf = downPaymentRwf + targetLoanRwf;
@@ -485,7 +485,7 @@ export function TaiseelHomeLoans({
     const errors: Record<string, string> = {};
     if (incomeRwf <= 0) errors.income = "Enter your income amount.";
     if (downRwf < minimumDownPaymentRwf) {
-      errors.down = "Down payment must be at least " + formatRwf(minimumDownPaymentRwf) + " (20% of the property price).";
+      errors.down = "Down payment must be at least " + formatRwf(minimumDownPaymentRwf) + " (3% of the property price).";
     }
     if (!draft.debt.trim()) errors.debt = "Enter your monthly debt.";
     setFormErrors(errors);
@@ -644,7 +644,7 @@ export function TaiseelHomeLoans({
                         />
                       </div>
                       <small className={styles.help}>
-                        At least {minimumDownPaymentRwf > 0 ? formatRwf(minimumDownPaymentRwf) : "20% of the selected property price"}.
+                        At least {minimumDownPaymentRwf > 0 ? formatRwf(minimumDownPaymentRwf) : "3% of the selected property price"}.
                       </small>
                       {formErrors.down && <small className={styles.error}>{formErrors.down}</small>}
                     </label>
