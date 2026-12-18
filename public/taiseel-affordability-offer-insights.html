@@ -20,7 +20,7 @@ svg.ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-
 .rail{position:fixed;left:0;top:0;bottom:0;width:72px;background:var(--sf);display:flex;flex-direction:column;align-items:center;gap:22px;padding:16px 0;z-index:5;font-size:11px;font-weight:600}
 .rail div{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mu)}
 .rail div:first-child{margin-bottom:6px}
-main{margin-left:72px;padding:0 24px 120px;max-width:1312px}
+main{margin-left:72px;padding:0 24px 120px;max-width:1312px;zoom:.8}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:36px}
 h2.st{font-size:30px;letter-spacing:-.6px;margin:36px 0 22px;font-weight:800;line-height:1.15}
 h3{font-size:22px;margin:0 0 10px;font-weight:800;letter-spacing:-.3px}
@@ -82,7 +82,7 @@ aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 24px);align-self:s
 .ifn{font-size:14px;line-height:1.55;color:var(--mu);margin:0 0 10px}.iw{font-size:15px;line-height:1.5;color:#9a3b00;background:#fff1e6;border-radius:10px;padding:10px 14px;margin:0 0 14px}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .iw{color:#ffb98a;background:#3a2414}}:root[data-theme="dark"] .iw{color:#ffb98a;background:#3a2414}
 .mb{position:fixed;inset:0;background:rgba(15,22,40,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:30}.mb.show{display:flex}
-.modal{background:var(--bg);width:min(504px,90%);max-height:min(88vh,860px);transform:scale(.72);border-radius:22px;box-shadow:var(--sh);display:flex;flex-direction:column;overflow:hidden}
+.modal{background:var(--bg);width:min(504px,90%);max-height:min(88vh,860px);transform:scale(.9);border-radius:22px;box-shadow:var(--sh);display:flex;flex-direction:column;overflow:hidden}
 .mh{height:64px;border-bottom:1px solid var(--ln);position:relative;display:flex;align-items:center;justify-content:center;flex:none}
 .mh h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.4px}.mh sup{font-size:11px}
 .mh .x{position:absolute;right:16px;top:14px;border:0;background:none;font-size:30px;line-height:1;padding:0 6px;color:var(--tx)}
