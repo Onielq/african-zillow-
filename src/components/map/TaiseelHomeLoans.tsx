@@ -140,6 +140,10 @@ function formatRwfMillions(amountRwf: number) {
   return formatRwf(amountRwf);
 }
 
+function monthlyInsuranceRwfForPrice(price: number | null, propertyType: string) {
+  return price === null || isLandProperty(propertyType) ? 0 : price * HOME_INSURANCE_ANNUAL_RATE;
+}
+
 function isValidRwfPrice(value: number | null | undefined): value is number {
   return typeof value === "number" && Number.isFinite(value) && value > 0;
 }
@@ -341,6 +345,20 @@ export function TaiseelHomeLoans({
   const [openBreakdown, setOpenBreakdown] = useState<string[]>([]);
   const [showMeaning, setShowMeaning] = useState(false);
   const [toast, setToast] = useState("");
+  const [breakdown, setBreakdown] = useState({
+    homePriceRwf: 0,
+    downPercent: 20,
+    loanYears: 30,
+    interestRate: ANNUAL_INTEREST_RATE,
+    includeMortgageInsurance: true,
+    homeInsuranceAnnualRwf: 0,
+    hoaMonthlyRwf: 0,
+    utilitiesIncluded: false,
+    waterMonthlyRwf: 0,
+    gasMonthlyRwf: 0,
+    internetMonthlyRwf: 0,
+    electricityMonthlyRwf: 0
+  });
 
   function updateDraft(field: keyof FormValues, value: string) {
     setDraft((current) => ({ ...current, [field]: value }));
@@ -381,6 +399,13 @@ export function TaiseelHomeLoans({
       ? estimatedPriceRwf
       : null;
   const priceReferenceLabel = hasListingPrice ? "List price" : "Estimated price";
+  useEffect(() => {
+    setBreakdown((current) => ({
+      ...current,
+      homePriceRwf: priceReferenceRwf ?? 0,
+      homeInsuranceAnnualRwf: monthlyInsuranceRwfForPrice(priceReferenceRwf, resolvedPropertyType) ?? 0
+    }));
+  }, [priceReferenceRwf, resolvedPropertyType]);
   const offerPriceGuide = getOfferPriceGuide(priceReferenceRwf, offerStrength);
   const minimumDownPaymentRwf = priceReferenceRwf === null
     ? 0
@@ -517,7 +542,7 @@ export function TaiseelHomeLoans({
 
   const comparisonRows = priceReferenceRwf === null
     ? []
-    : [20, 25, 30, 40].map((downPercent) => {
+    : [5, 10, 20, 25].map((downPercent) => {
         const down = priceReferenceRwf * downPercent / 100;
         const monthly = monthlyLoanPayment(priceReferenceRwf - down) +
           (tax.monthlyRwf ?? 0) + (monthlyInsuranceRwf ?? 0);
@@ -916,22 +941,70 @@ export function TaiseelHomeLoans({
         <div className={styles.breakdown}>
           <h4>Payment breakdown</h4>
           <p>Explore the cost of this home by adjusting the details below.</p>
-          {[
-            { key: "principal", label: "Principal & interest", value: formatRwf(currentPrincipalAndInterestRwf), detail: "Calculated from the " + priceReferenceLabel.toLocaleLowerCase("en") + " less the down payment, at " + ANNUAL_INTEREST_RATE + "% over " + LOAN_TERM_YEARS + " years." },
-            { key: "tax", label: "Property tax", value: formatRwf(tax.monthlyRwf), detail: tax.note },
-            { key: "insurance", label: "Home insurance", value: formatRwf(monthlyInsuranceRwf), detail: isLand ? "No home-insurance charge is applied to undeveloped land." : "Planning estimate using a 0.15% annual private-dwelling insurance rate on the linked value. The final premium depends on the insurer's valuation and cover." }
-          ].map((item) => {
-            const isOpen = openBreakdown.includes(item.key);
-            return (
-              <div className={styles.accordion} key={item.key}>
-                <button type="button" aria-expanded={isOpen} onClick={() => toggleBreakdown(item.key)}>
-                  <strong>{item.label}</strong>
-                  <span>{item.value}<ChevronDown size={13} className={isOpen ? styles.rotated : ""} /></span>
-                </button>
-                {isOpen && <p>{item.detail}</p>}
-              </div>
-            );
-          })}
+          {(() => {
+            const price = breakdown.homePriceRwf || priceReferenceRwf || 0;
+            const down = price * breakdown.downPercent / 100;
+            const principal = Math.max(0, price - down);
+            const monthlyRate = breakdown.interestRate / 1200;
+            const months = breakdown.loanYears * 12;
+            const factor = Math.pow(1 + monthlyRate, months);
+            const principalInterest = principal <= 0 ? 0 : monthlyRate === 0
+              ? principal / months
+              : principal * monthlyRate * factor / (factor - 1);
+            const propertyTax = tax.monthlyRwf ?? 0;
+            const homeInsurance = isLand ? 0 : breakdown.homeInsuranceAnnualRwf / 12;
+            const mortgageInsurance = breakdown.includeMortgageInsurance && breakdown.downPercent < 20
+              ? null
+              : 0;
+            const utilities = breakdown.utilitiesIncluded
+              ? breakdown.waterMonthlyRwf + breakdown.gasMonthlyRwf + breakdown.internetMonthlyRwf + breakdown.electricityMonthlyRwf
+              : 0;
+            const rows = [
+              { key: "principal", label: "Principal & interest", value: principalInterest, detail: "Home price, down payment, loan program and interest rate." },
+              { key: "mortgageInsurance", label: "Mortgage insurance", value: mortgageInsurance, detail: mortgageInsurance === null ? "Mortgage insurance is not connected to a Rwanda lender or insurer. No amount is included in the estimated total." : "Not included." },
+              { key: "tax", label: "Property taxes", value: propertyTax, detail: tax.note },
+              { key: "insurance", label: "Home insurance", value: homeInsurance, detail: isLand ? "Not applicable for land." : "Enter the annual home-insurance amount below." },
+              { key: "hoa", label: "HOA fees", value: breakdown.hoaMonthlyRwf, detail: "Monthly homeowners association or shared-property fees." },
+              { key: "utilities", label: "Utilities", value: utilities, detail: breakdown.utilitiesIncluded ? "Included utilities are added to the monthly estimate." : "Utilities are not included in the monthly estimate." }
+            ];
+            const total = rows.reduce((sum, item) => sum + (item.value ?? 0), 0);
+            return rows.map((item) => {
+              const isOpen = openBreakdown.includes(item.key);
+              return (
+                <div className={styles.accordion} key={item.key}>
+                  <button type="button" aria-expanded={isOpen} onClick={() => toggleBreakdown(item.key)}>
+                    <strong>{item.label}</strong>
+                    <span>{item.value === null ? "Not connected" : item.key === "insurance" && isLand ? "N/A" : item.key === "utilities" && !breakdown.utilitiesIncluded ? "Not included" : formatRwf(item.value)}<ChevronDown size={13} className={isOpen ? styles.rotated : ""} /></span>
+                  </button>
+                  {isOpen && (
+                    <div className={styles.breakdownEditor}>
+                      <p>{item.detail}</p>
+                      {item.key === "principal" && (
+                        <>
+                          <label>Home price <input inputMode="numeric" value={formatRwfInput(price)} onChange={(event) => setBreakdown((current) => ({ ...current, homePriceRwf: numberFromInput(event.target.value) }))} /></label>
+                          <label>Down payment <input type="number" min="0" max="100" value={breakdown.downPercent} onChange={(event) => setBreakdown((current) => ({ ...current, downPercent: Math.min(100, Math.max(0, Number(event.target.value) || 0)) }))} />%</label>
+                          <label>Loan program <select value={breakdown.loanYears} onChange={(event) => setBreakdown((current) => ({ ...current, loanYears: Number(event.target.value) }))}><option value="30">30-year fixed</option><option value="20">20-year fixed</option><option value="15">15-year fixed</option></select></label>
+                          <label>Interest rate <input type="number" min="0" step="0.01" value={breakdown.interestRate} onChange={(event) => setBreakdown((current) => ({ ...current, interestRate: Math.max(0, Number(event.target.value) || 0) }))} />%</label>
+                        </>
+                      )}
+                      {item.key === "mortgageInsurance" && <label className={styles.breakdownCheck}><input type="checkbox" checked={breakdown.includeMortgageInsurance} onChange={(event) => setBreakdown((current) => ({ ...current, includeMortgageInsurance: event.target.checked }))} /> Include mortgage insurance</label>}
+                      {item.key === "tax" && <p>{tax.note}</p>}
+                      {item.key === "insurance" && !isLand && <label>Home insurance <input inputMode="numeric" value={formatRwfInput(breakdown.homeInsuranceAnnualRwf)} onChange={(event) => setBreakdown((current) => ({ ...current, homeInsuranceAnnualRwf: numberFromInput(event.target.value) }))} /> /year</label>}
+                      {item.key === "hoa" && <label>HOA fees <input inputMode="numeric" value={formatRwfInput(breakdown.hoaMonthlyRwf)} onChange={(event) => setBreakdown((current) => ({ ...current, hoaMonthlyRwf: numberFromInput(event.target.value) }))} /> /month</label>}
+                      {item.key === "utilities" && (
+                        <>
+                          <label className={styles.breakdownCheck}><input type="checkbox" checked={breakdown.utilitiesIncluded} onChange={(event) => setBreakdown((current) => ({ ...current, utilitiesIncluded: event.target.checked }))} /> Include utilities in payment</label>
+                          {(["waterMonthlyRwf", "gasMonthlyRwf", "internetMonthlyRwf", "electricityMonthlyRwf"] as const).map((field) => (
+                            <label key={field}>{({ waterMonthlyRwf: "Water/Sewer", gasMonthlyRwf: "Gas", internetMonthlyRwf: "Internet", electricityMonthlyRwf: "Electric" })[field]} <input inputMode="numeric" value={formatRwfInput(breakdown[field])} onChange={(event) => setBreakdown((current) => ({ ...current, [field]: numberFromInput(event.target.value) }))} /> /month</label>
+                          ))}
+                        </>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            });
+          })()}
         </div>
       </section>
 
