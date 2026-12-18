@@ -73,9 +73,8 @@ export function TaiseelHomeLoans({
 
       const style = document.createElement("style");
       style.textContent = (parsed.querySelector("style")?.textContent ?? "").replaceAll(":root", ":host") + `
-        :host{display:block;width:100%;min-width:0;max-width:100%;container-type:inline-size}
-        .source-page{display:block;width:100%;min-width:0;margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-        @container (max-width:900px){.source-page{zoom:.5;width:200%}}
+        :host{display:block;width:100%;min-width:0;max-width:100%}
+        .source-page{display:block;width:100%;min-width:0;max-width:100%;margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;zoom:1}
       `;
       shadow.appendChild(style);
 
@@ -83,6 +82,10 @@ export function TaiseelHomeLoans({
       page.className = "source-page";
       page.innerHTML = parsed.body.innerHTML;
       shadow.appendChild(page);
+
+      // Keep modal overlays outside the scaled calculator page so fixed popups
+      // are positioned against the viewport, not the parcel panel's scroll position.
+      page.querySelectorAll("#mb, #mb2, #toast").forEach(overlay => shadow.appendChild(overlay));
 
       const originalScript = parsed.querySelector("script")?.textContent ?? "";
       const scopedScript = originalScript
