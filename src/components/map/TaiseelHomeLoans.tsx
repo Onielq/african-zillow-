@@ -780,8 +780,7 @@ export function TaiseelHomeLoans({
               ))}
             </div>
             <p className={styles.listPrice}>
-              List price: <strong>{priceReferenceRwf === null ? "Unavailable" : formatRwfMillions(priceReferenceRwf)}</strong>
-              <span> · {priceReferenceLabel}</span>
+              {priceReferenceLabel}: <strong>{priceReferenceRwf === null ? "Unavailable" : formatRwfMillions(priceReferenceRwf)}</strong>
             </p>
             <div className={styles.offerAmount}>
               {offerPriceGuide === null
