@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 type TaiseelHomeLoansProps = {
   listingPriceRwf: number | null;
@@ -22,6 +22,7 @@ export function TaiseelHomeLoans({
   zoningDescription = ""
 }: TaiseelHomeLoansProps) {
   const mountRef = useRef<HTMLDivElement>(null);
+  const mountId = useId();
   const [loaded, setLoaded] = useState(false);
 
   const parcel = useMemo<ParcelPayload>(() => {
@@ -59,6 +60,7 @@ export function TaiseelHomeLoans({
     async function mountSuppliedSource() {
       const host = mountRef.current;
       if (!host) return;
+      host.id = mountId;
 
       const response = await fetch("/taiseel-affordability-offer-insights.html");
       if (!response.ok) throw new Error("Could not load the supplied BuyAbility HTML.");
@@ -90,7 +92,7 @@ export function TaiseelHomeLoans({
         .replaceAll("document.addEventListener(", "root.addEventListener(")
         .replaceAll("document.body.style.overflow", "root.host.ownerDocument.body.style.overflow");
       const script = document.createElement("script");
-      script.textContent = `const root = host.shadowRoot;\n${scopedScript}`;
+      script.textContent = `const root = document.getElementById(${JSON.stringify(mountId)}).shadowRoot;\n${scopedScript}`;
       shadow.appendChild(script);
 
       const view = window as Window & { setParcel?: (value: ParcelPayload) => void };
