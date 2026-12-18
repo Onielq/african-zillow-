@@ -14,8 +14,6 @@ type TaiseelHomeLoansProps = {
 type ParcelPayload = Record<string, string | number>;
 
 export function TaiseelHomeLoans({
-  listingPriceRwf,
-  estimatedPriceRwf,
   parcelAreaSqm = null,
   propertyType = "land",
   districtName = "Gasabo",
