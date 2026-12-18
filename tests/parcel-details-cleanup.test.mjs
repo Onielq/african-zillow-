@@ -83,7 +83,7 @@ test("buyer checks mount the compact native home-loan calculator without a neste
   assert.match(component, /priceReferenceRwf <= payment\.maxPriceRwf/);
   assert.match(component, /offerPriceGuide\.description/);
   assert.match(component, /chance labels are illustrative guidance from the supplied reference, not measured Rwanda market probabilities/);
-  assert.match(component, /Your max property price: \{formatRwf\(payment\.maxPriceRwf\)\}/);
+  assert.match(component, /Your max: \\{formatRwf\\(payment\\.maxPriceRwf\\)\\}/);
   assert.doesNotMatch(component, /const LIST_PRICE =/);
   assert.match(experience, /linkedBuyerListing\?\.listingType === "sale"/);
   assert.match(experience, /homeLoanListingPriceRwf/);
@@ -156,8 +156,8 @@ test("Offer Insights derives price bands from the selected Rwanda property refer
   assert.match(component, /getOfferPriceGuide\(priceReferenceRwf, offerStrength\)/);
   assert.match(component, /minimumRwf: band\.minimumRatio === null/);
   assert.match(component, /maximumRwf: band\.maximumRatio === null/);
-  assert.match(component, /price-position guide, not a prediction that the seller will accept/);
-  assert.doesNotMatch(component, /chance of a winning offer|90% chance of a winning offer/);
+  assert.match(component, /chance labels are illustrative guidance from the supplied reference, not measured Rwanda market probabilities/);
+  assert.match(component, /Over 90% chance of a winning offer/);\n  assert.match(component, /70% to 90% chance of a winning offer/);
 });
 
 test("Offer Insights keeps US sample facts out and discloses illustrative chance labels", async () => {
