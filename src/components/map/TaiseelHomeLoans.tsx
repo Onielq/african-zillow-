@@ -218,7 +218,8 @@ function estimatePropertyTax({
   const band = getLandTaxBand(districtName, zoningDescription);
   const appliedLandRate = Math.min(80, Math.max(0, landTaxRateRwf ?? band.max));
   const agriculturalExempt = band.use === "agricultural" && parcelAreaSqm <= 20_000;
-  const landTaxAnnualRwf = agriculturalExempt ? 0 : parcelAreaSqm * appliedLandRate;
+  const taxableLandAreaSqm = band.use === "agricultural" ? Math.max(0, parcelAreaSqm - 20_000) : parcelAreaSqm;
+  const landTaxAnnualRwf = taxableLandAreaSqm * appliedLandRate;
 
   if (isLandProperty(propertyType)) {
     const annualRwf = landTaxAnnualRwf;
