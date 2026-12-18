@@ -531,7 +531,7 @@ export function TaiseelHomeLoans({
       targetPaymentRwf: null
     };
     setProfile(nextProfile);
-    setSaved(false);
+    setSaved(true);
     const initial = calculate(nextProfile, priceReferenceRwf, tax.monthlyRwf, breakdownHomeInsuranceMonthlyRwf);
     setTargetPaymentInput(formatRwfInput(initial.targetPaymentRwf));
     setDownPaymentInput(formatRwfInput(downRwf));
@@ -740,7 +740,7 @@ export function TaiseelHomeLoans({
                 <div className={styles.dialogBody}>
                   <div className={styles.targetHeader}>Target home price</div>
                   <div className={styles.targetPrice}>{formatRwf(payment.targetPriceRwf)}</div>
-                  {tax.monthlyRwf === null ? <p className={styles.paymentNote}>This affordability range includes an upper-bound property-tax estimate using the statutory maximum land rate; the actual assessment may be lower.</p> : null}
+                  {tax.monthlyRwf === null ? <p className={styles.paymentNote}>Property tax is unavailable because the registered parcel area is missing.</p> : null}
                   <button className={styles.meaningButton} type="button" onClick={() => setShowMeaning(!showMeaning)}>
                     What this means
                   </button>
@@ -902,7 +902,7 @@ export function TaiseelHomeLoans({
             )}
             <div className={styles.poweredBy}>
               <span>Powered by <strong>Taiseel Home Loans</strong></span>
-              <span></span>
+              
             </div>
              
           </div>
@@ -976,7 +976,7 @@ export function TaiseelHomeLoans({
             </button>
             <div className={styles.poweredBy}>
               <span>Powered by <strong>Taiseel Home Loans</strong></span>
-              <span>Planning estimate · not a lender approval</span>
+              
             </div>
           </div>
         </div>
