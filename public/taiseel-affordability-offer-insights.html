@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Icons: Lucide (lucide.dev, ISC license), inlined as an SVG sprite. The Zillow Home Loans logo is a brand mark, not Lucide. -->
+<title>1712 E Ponderosa Dr, Sioux Falls, SD 57103 – Offer Insights & BuyAbility</title>
+<meta name="claude:search" content="Home detail page for a listed house priced around RWF 642M with Offer Insights, a BuyAbility affordability calculator in modal windows, a monthly payment breakdown, and small explainer popups for target payment, down payment, closing costs, interest rate and APR. Looks like a Zillow listing page. Also called affordability calculator or home loan budget tool.">
+<style>
+:root{--bg:#fff;--sf:#f1f4fa;--tx:#2a2a33;--mu:#5d6475;--ln:#d6dce9;--bl:#0041d9;--lk:#1a5fd1;--blt:#e8efff;--navy:#2b3a8c;--gr:#86d65c;--gri:#16300c;--sh:0 12px 48px rgba(10,20,50,.28);--bd:#c5cddd;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161c;--sf:#1f232d;--tx:#eceef4;--mu:#a3abbd;--ln:#363c4b;--bl:#4f7dff;--lk:#7c9fff;--blt:#1f2a4d;--navy:#7d8cf0;--bd:#4a5265;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14161c;--sf:#1f232d;--tx:#eceef4;--mu:#a3abbd;--ln:#363c4b;--bl:#4f7dff;--lk:#7c9fff;--blt:#1f2a4d;--navy:#7d8cf0;--bd:#4a5265;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 24px)}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}a{color:var(--lk)}
+.ic{width:24px;height:24px;flex:none}
+svg.ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rail{position:fixed;left:0;top:0;bottom:0;width:72px;background:var(--sf);display:flex;flex-direction:column;align-items:center;gap:22px;padding:16px 0;z-index:5;font-size:11px;font-weight:600}
+.rail div{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mu)}
+.rail div:first-child{margin-bottom:6px}
+main{margin-left:72px;padding:0 24px 120px;max-width:1312px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:36px}
+h2.st{font-size:30px;letter-spacing:-.6px;margin:36px 0 22px;font-weight:800;line-height:1.15}
+h3{font-size:22px;margin:0 0 10px;font-weight:800;letter-spacing:-.3px}
+.oi{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px}
+.lbl{font-size:16px;margin-bottom:12px}
+.pills{display:flex;gap:10px;flex-wrap:wrap}
+.pill{border:1.5px solid var(--bd);background:var(--bg);border-radius:22px;padding:6px 14px;font-weight:700;font-size:15px}
+.pill[aria-pressed="true"]{border:2.5px solid var(--bl);padding:5px 13px;background:var(--blt)}
+.lp{margin:22px 0 2px;color:var(--mu);font-size:15px}
+.amt{font-size:34px;font-weight:800;letter-spacing:-.8px;line-height:1.1}
+.chance{display:inline-block;margin:12px 0 16px;padding:7px 14px;border-radius:20px;background:var(--gr);color:var(--gri);font-weight:700;font-size:15px}
+.chance.mid{background:#f3cf5c}.chance.low{background:#f0a28f}
+.bastat{display:flex;align-items:center;gap:12px;border:1px solid var(--ln);border-radius:18px;padding:14px 16px;min-height:74px}
+.bastat .ic{width:32px;height:32px}
+.bastat b{font-size:19px;display:block;line-height:1.2;white-space:nowrap}.bastat small{display:block;margin-top:2px;font-size:14px;color:var(--mu);white-space:nowrap}
+.bastat .ed{margin-left:auto;background:none;border:0;color:var(--lk);font-weight:600;padding:6px 2px}
+.pw{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13px;color:var(--mu);margin:12px 0 16px;flex-wrap:wrap}
+.pw span{display:flex;align-items:center;gap:5px}.pw b{color:var(--tx);font-size:15px;letter-spacing:-.3px}
+.zl{width:18px;height:18px;color:var(--bl)}
+.obtn{width:100%;border:1.5px solid #9db6ea;background:var(--bg);color:var(--lk);border-radius:14px;padding:15px;font-weight:700;font-size:17px;display:flex;justify-content:center;align-items:center;gap:10px}
+.obtn:hover{background:var(--blt)}
+.mk-card{background:var(--sf);border-radius:18px;padding:26px 26px 22px;align-self:start}
+.mk-card .r{display:flex;gap:12px;align-items:center;font-size:20px;font-weight:700;margin-bottom:14px}
+.mk-card p{font-size:17px;line-height:1.55;margin:20px 0 22px}
+.dot{border-bottom:1.5px dashed currentColor;cursor:help}
+.ab{display:inline-flex;gap:8px;align-items:center;font-size:16px;font-weight:500;background:none;border:0;padding:0}
+.emv{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.emv div{background:var(--sf);border-radius:16px;padding:22px}.emv small{font-size:15px}.emv strong{display:block;font-size:26px;margin-top:6px}
+hr{border:0;border-top:1px solid var(--ln);margin:34px 0}
+.assess{font-size:16px;margin:32px 0 30px}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.pay{font-size:32px;font-weight:800;letter-spacing:-.8px;margin:2px 0 18px}
+.bar{display:flex;gap:3px;height:14px;margin-bottom:26px}.bar i{display:block;border-radius:8px}
+.c1{background:#262d5c}.c2{background:#2b3fb8}.c3{background:#2f64e6}
+.row{display:flex;align-items:center;gap:12px;font-size:19px;color:var(--mu);margin:18px 0}.row b{margin-left:auto;font-size:19px;color:var(--tx);font-weight:600}
+.row:before{content:"";width:12px;height:12px;border-radius:50%;background:currentColor;flex:none}
+.row.a:before{color:#262d5c}.row.b2:before{color:#2b3fb8}.row.c:before{color:#2f64e6}
+.know h3{font-size:22px;margin:24px 0 18px}.know p{font-size:19px;line-height:1.6;margin:0 0 26px;color:var(--tx)}
+.tst{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-6px 0 20px;font-size:18px}.tst b{padding:7px 16px;border-radius:20px;background:#44796a;color:#fff;font-size:17px}.tst.over b{background:#b4452b}
+.tgt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;background:var(--blt);border-radius:16px;padding:18px 20px;color:var(--mu);font-size:16px;margin-bottom:18px}.tgt b{color:var(--tx);margin-left:6px}
+.cmp{display:inline-flex;gap:8px;align-items:center;border:1.5px solid var(--ln);background:var(--bg);border-radius:20px;padding:7px 14px;font-weight:700;font-size:15px;color:var(--lk);margin-top:34px}
+.cmp .ic{width:18px;height:18px}
+.cmpbox{margin-top:12px;border:1px solid var(--ln);border-radius:14px;padding:6px 16px;max-width:520px}.cmpbox div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--ln)}.cmpbox div:last-child{border:0}
+.pb p{color:var(--mu);margin:0 0 14px;font-size:16px}
+.acc{border:1px solid var(--ln);border-radius:12px;margin-bottom:10px}
+.acc button{width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:0;padding:15px 16px;font-size:17px;font-weight:500}
+.acc button b{display:flex;align-items:center;gap:8px;font-weight:600}.acc .ic{transition:transform .2s}.acc.open .ic{transform:rotate(180deg)}
+.acc em{display:none;font-style:normal;padding:0 16px 15px;color:var(--mu);font-size:15px}.acc.open em{display:block}
+aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 24px);align-self:start;display:flex;flex-direction:column;gap:18px;margin-top:36px}
+.card{border:1px solid var(--ln);border-radius:18px;padding:22px;background:var(--bg)}
+.card small{color:var(--mu);font-size:14px}
+.tour{width:100%;border:0;background:var(--bl);color:#fff;border-radius:14px;padding:14px;font-weight:700;font-size:18px;line-height:1.25}.tour small{display:block;color:#dfe7ff;font-weight:500;font-size:14px}
+.ib{border:0;background:none;padding:0;display:inline-flex;color:var(--bl);cursor:pointer}
+.mb2{z-index:40}.mh.l{justify-content:flex-start;padding:0 64px 0 24px}.mh.l h2{font-size:20px;letter-spacing:-.2px;text-align:left}
+.mb2 .mbody{padding:22px 24px 26px}.ip{font-size:19px;line-height:1.5;margin:0 0 14px}
+.ibx{background:var(--sf);border-radius:10px;padding:8px 18px;margin:18px 0}
+.ir{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;font-size:18px}.ir small{display:block;color:var(--mu);font-size:14px;margin-top:2px}.ir b{font-weight:700;white-space:nowrap}
+.ir.t{border-top:1px solid var(--ln);margin-top:6px;padding-top:16px}.ir.m{color:var(--mu)}
+.ifn{font-size:14px;line-height:1.55;color:var(--mu);margin:0 0 10px}.iw{font-size:15px;line-height:1.5;color:#9a3b00;background:#fff1e6;border-radius:10px;padding:10px 14px;margin:0 0 14px}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .iw{color:#ffb98a;background:#3a2414}}:root[data-theme="dark"] .iw{color:#ffb98a;background:#3a2414}
+.mb{position:fixed;inset:0;background:rgba(15,22,40,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:30}.mb.show{display:flex}
+.modal{background:var(--bg);width:min(560px,100%);max-height:min(88vh,860px);border-radius:22px;box-shadow:var(--sh);display:flex;flex-direction:column;overflow:hidden}
+.mh{height:64px;border-bottom:1px solid var(--ln);position:relative;display:flex;align-items:center;justify-content:center;flex:none}
+.mh h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.4px}.mh sup{font-size:11px}
+.mh .x{position:absolute;right:16px;top:14px;border:0;background:none;font-size:30px;line-height:1;padding:0 6px;color:var(--tx)}
+.mh .edit{position:absolute;left:18px;top:19px;border:0;background:none;color:var(--lk);font-weight:700;font-size:17px;padding:0}
+.mbody{overflow:auto;padding:22px 30px;flex:1;min-height:0;overscroll-behavior:contain}
+.mf{padding:14px 22px 16px;flex:none;border-top:1px solid var(--ln)}
+.big{width:100%;height:54px;border:0;border-radius:14px;background:var(--bl);color:#fff;font-weight:800;font-size:18px}
+.big:hover{filter:brightness(1.1)}
+.priv{text-align:center;font-size:14px;color:var(--mu);margin:12px 0 0}
+.art{display:block;margin:4px auto 6px}
+.mbody h4{font-size:25px;letter-spacing:-.5px;margin:18px 0 10px}.mbody .sub{font-size:19px;line-height:1.5;margin:0 0 12px}.req{font-size:15px;color:var(--lk);margin:0 0 24px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px 18px;margin-bottom:22px}
+.fl label{display:flex;gap:6px;align-items:center;font-weight:700;font-size:16px;margin-bottom:8px}
+.fl label i{color:#d6232a;font-style:normal}.fl .ic{width:16px;height:16px;color:var(--bl)}
+.inp,.sel{position:relative;display:flex;align-items:center;height:56px;border:1px solid var(--bd);border-radius:12px;padding:0 16px;background:var(--bg);font-size:19px}
+.inp:focus-within,.sel:focus-within{border:2px solid var(--bl);padding:0 15px}
+.inp span{color:var(--mu)}.inp input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;color:inherit;padding:0 6px}
+.inp .s2{font-size:15px}.inp>span:first-child{font-size:.8em;font-weight:600}
+.sel select{appearance:none;width:100%;height:100%;border:0;background:none;font:inherit;color:inherit;outline:0}.sel .ic{position:absolute;right:12px;pointer-events:none}
+.fl small{display:block;font-size:14px;color:var(--mu);margin-top:6px}.fl.err .inp{border-color:#d6232a}.fl.err small{color:#d6232a}
+.tl{text-align:center;font-weight:700;font-size:20px}.tp{text-align:center;font-size:38px;font-weight:800;letter-spacing:-1.5px;margin:4px 0 8px}
+.wm{display:block;text-align:center;color:var(--tx);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.wmx{font-size:15px;color:var(--mu);text-align:center;margin:10px 0 0}
+.sl{margin:34px 4px 0;position:relative}.trk{position:relative;height:18px;border-radius:10px;background:var(--blt)}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:10px;background:linear-gradient(90deg,#3f9a4a,#8ccf88)}
+.mk{position:absolute;top:-14px;width:0;height:0;border:9px solid transparent;border-top:16px solid #23304a;border-bottom:0;transform:translateX(-50%)}
+.trk input{position:absolute;inset:-14px 0;width:100%;height:46px;opacity:0;cursor:pointer;margin:0}
+.lb{display:flex;justify-content:space-between;font-weight:700;font-size:16px;margin:12px 0 22px}
+.box{border:1px solid var(--ln);border-radius:16px;padding:6px 18px;margin-bottom:22px}
+.box .r2{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;font-size:18px}
+.box .r2 .inp{height:48px;width:250px;font-size:17px}.box .r2 .inp input{text-align:right}
+.box .r2 label{display:flex;gap:6px;align-items:center}.box .r2 .ic{width:16px;height:16px;color:var(--bl)}
+.box .r2.sh{background:var(--blt);margin:6px -10px;padding:14px 10px;border-radius:10px}
+.box .r2.dv{border-top:1px solid var(--ln);margin-top:4px}
+.box .ei{display:flex;gap:10px;align-items:center;color:var(--lk);font-weight:700;font-size:18px;background:none;border:0;padding:16px 0 12px}.box .ei .ic{width:20px}
+.box h5{font-size:19px;margin:16px 0 22px;font-weight:700}
+.box .r2 b{font-weight:600}.box .tight{padding:11px 0}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translateX(-50%);background:#202b3d;color:#fff;padding:12px 18px;border-radius:12px;display:none;z-index:50;max-width:calc(100% - 30px);text-align:center;font-size:15px}.toast.show{display:block}
+@media(max-width:1020px){.cols{grid-template-columns:1fr}aside{position:static;margin-top:0}}
+@media(max-width:860px){.rail{display:none}main{margin-left:0}.oi,.pg{grid-template-columns:1fr;gap:28px}.emv{grid-template-columns:1fr}main{padding:0 16px 110px}.mi{width:78px;font-size:11px}@media(max-width:520px){.g2{grid-template-columns:1fr}.mbody{padding:18px}.mb{padding:10px}.box .r2 .inp{width:200px}.tp{font-size:30px}.tgt{flex-direction:column}}}
+.dt{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none}
+.row.x:before{background:var(--c)}
+.acc .bd{display:none;padding:4px 16px 18px}.acc.open .bd{display:block}.acc .bd .fl{margin-bottom:16px}.acc .bd .g2{margin-bottom:6px}
+.tg{display:flex;gap:12px;align-items:center;font-size:18px;margin:6px 0 10px}.tg input{width:22px;height:22px;accent-color:var(--bl)}
+.r3{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;font-size:17px}.r3 .inp{width:140px;height:46px}.r3.t{border-top:1px solid var(--ln)}
+.acc .ifn{margin:6px 0 0}
+.unl{display:flex;gap:16px;align-items:flex-start;border:1px solid var(--ln);border-radius:18px;padding:20px}.unl .ic{width:44px;height:44px;color:var(--bl)}.unl b{font-size:20px;display:block}.unl p{margin:4px 0 14px;font-size:17px}
+.unl{position:relative;margin-top:14px;animation:pop .4s ease}.unl .x{position:absolute;top:6px;right:12px;border:0;background:none;font-size:26px;line-height:1;color:var(--mu);cursor:pointer}@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /> <path d="M8 13h.01" /> <path d="M12 13h.01" /> <path d="M16 13h.01" /> <path d="M8 17h.01" /> <path d="M12 17h.01" /> <path d="M16 17h.01" /></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" /></symbol>
+<symbol id="calc" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2" /> <line x1="8" x2="16" y1="6" y2="6" /> <line x1="16" x2="16" y1="14" y2="18" /> <path d="M16 10h.01" /> <path d="M12 10h.01" /> <path d="M8 10h.01" /> <path d="M12 14h.01" /> <path d="M8 14h.01" /> <path d="M12 18h.01" /> <path d="M8 18h.01" /></symbol>
+<symbol id="spark" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+<symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M8 12h8" /></symbol>
+<symbol id="pen" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" /></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /></symbol>
+<symbol id="share" viewBox="0 0 24 24"><path d="M12 2v13" /> <path d="m16 6-4-4-4 4" /> <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /></symbol>
+<symbol id="more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /> <circle cx="19" cy="12" r="1" /> <circle cx="5" cy="12" r="1" /></symbol>
+<symbol id="search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></symbol>
+<symbol id="plan" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="m9 14 2 2 4-4" /></symbol>
+<symbol id="inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /> <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11" /></symbol>
+<symbol id="zl" viewBox="0 0 24 24"><path d="M3 12l9-8 9 8h-3v7H6v-7z" fill="currentColor" stroke="none"/><path d="M8 15l8-3.5V9.5L8 13z" fill="var(--bg)" stroke="none"/></symbol>
+<symbol id="lockopen" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol></defs></svg>
+
+<nav class="rail" aria-label="Primary">
+<div><svg class="ic"><use href="#search"/></svg>Search</div>
+<div><svg class="ic"><use href="#bell"/></svg>Updates</div>
+<div><svg class="ic"><use href="#heart"/></svg>Favorites</div>
+<div><svg class="ic"><use href="#plan"/></svg>Plan</div>
+<div><svg class="ic"><use href="#inbox"/></svg>Inbox</div>
+</nav>
+
+
+
+<main>
+<div class="cols"><div>
+<section aria-labelledby="oih">
+<h2 class="st" id="oih">Offer Insights</h2>
+<div class="oi">
+<div>
+<div class="lbl">Choose an offer strength</div>
+<div class="pills" id="pills"></div>
+<div class="lp">List price: <span id="lpv"></span></div>
+<div class="amt" id="amt"></div>
+<div class="chance" id="chance"></div>
+<div class="bastat" id="stat"></div>
+<div class="pw"><span>Powered by <svg class="ic zl"><use href="#zl"/></svg><b>Zillow Home Loans</b></span><span>NMLS #10287</span></div>
+</div>
+<div class="mk-card">
+<div class="r"><svg class="ic"><use href="#house"/></svg>Buyers market</div>
+<div class="r"><svg class="ic"><use href="#cal"/></svg>3 days on market</div>
+<p>This home has been listed for fewer days than the median in 57103. A competitive offer may help you stand out in this buyers market.</p>
+<button class="ab" id="about"><svg class="ic" style="width:18px;height:18px;color:var(--tx)"><use href="#info"/></svg><span class="dot">About Offer Insights</span></button>
+</div>
+</div>
+</section>
+
+<hr>
+<section>
+<h2 class="st" style="margin-top:0">Estimated market value</h2>
+<div class="emv"><div><small class="dot">Zestimate®</small><strong>RWF --</strong></div><div><small class="dot">Estimated sales range</small><strong>RWF -- – RWF --</strong></div><div><small class="dot">Rent Zestimate®</small><strong>RWF --/mo</strong></div></div>
+</section>
+
+<p class="assess">Find assessor info on the <a href="#" data-t="County website link is not connected in this build.">county website</a></p>
+<hr style="margin-top:0">
+<section>
+<h2 class="st" style="margin-top:0">BuyAbility<sup style="font-size:13px">SM</sup> payment</h2>
+<div class="pg">
+<div>
+<div class="dot" style="display:inline-block;font-size:18px">Est. payment</div>
+<div class="pay" id="pT"></div>
+<div class="tst" id="tst" hidden></div>
+<div class="bar" id="bar" aria-hidden="true"></div>
+<div id="rows"></div>
+</div>
+<div class="know">
+<h3>Know your BuyAbility<sup style="font-size:11px">SM</sup></h3>
+<p>Tell us a few details to see if this home is a good fit for you.</p>
+<div class="tgt"><span>Your target <b id="tg">RWF --</b></span><span>Your max <b id="mx">RWF --</b></span></div>
+<button class="obtn" id="cust"><svg class="ic"><use href="#calc"/></svg>Customize with BuyAbility<sup style="font-size:10px">SM</sup></button>
+<div class="pw" style="margin-top:14px"><span>Powered by <svg class="ic zl"><use href="#zl"/></svg><b>Zillow Home Loans</b></span><span>NMLS #10287</span></div>
+</div>
+</div>
+<button class="cmp" id="cmp"><svg class="ic"><use href="#spark"/></svg>Compare down payment options</button>
+<div class="cmpbox" id="cmpbox" hidden></div>
+<div class="pb" style="margin-top:30px">
+<h3>Payment breakdown</h3>
+<p>Explore the cost of this home by adjusting the details below.</p>
+<div id="accs"></div><p class="ifn">All calculations are estimates and provided for information only. Actual amounts may vary.</p>
+</div>
+</section>
+</div>
+
+<aside>
+</aside>
+</div>
+</main>
+
+<div class="mb" id="mb"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+<div class="mh"><button class="edit" id="mEdit" hidden>Edit</button><h2 id="mt"></h2><button class="x" id="mx2" aria-label="Close">×</button></div>
+<div class="mbody" id="mbody"></div><div class="mf" id="mf"></div></div></div>
+<div class="mb mb2" id="mb2"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt2">
+<div class="mh l"><h2 id="mt2"></h2><button class="x" id="mx3" aria-label="Close">×</button></div>
+<div class="mbody" id="mbody2"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s),fm=(u,st=1000)=>'RWF '+(Math.round(u*FX/st)*st).toLocaleString('en-US'),num=s=>+String(s).replace(/[^\d.]/g,'')||0;
+const mo=u=>fm(u,100)+'/mo';
+let EST_PAY=2791; /* USD/mo shown as Est. payment (P&I 2327 + taxes 305 + insurance 147) */
+const LIST=439900,FX=1460,toR=u=>Math.round(u*FX),MIN_DOWN=2190000; /* USD→RWF rate used for display; math runs in USD internally */
+const RATES={'Below 580':9.4,'580 - 619':8.6,'620 - 659':7.9,'660 - 719':7.38,'720 - 759':7.0,'760+':6.75};
+const STATES='Alabama,Alaska,Arizona,Arkansas,California,Colorado,Connecticut,Delaware,District of Columbia,Florida,Georgia,Hawaii,Idaho,Illinois,Indiana,Iowa,Kansas,Kentucky,Louisiana,Maine,Maryland,Massachusetts,Michigan,Minnesota,Mississippi,Missouri,Montana,Nebraska,Nevada,New Hampshire,New Jersey,New Mexico,New York,North Carolina,North Dakota,Ohio,Oklahoma,Oregon,Pennsylvania,Rhode Island,South Carolina,South Dakota,Tennessee,Texas,Utah,Vermont,Virginia,Washington,West Virginia,Wisconsin,Wyoming'.split(',');
+const DEF={loc:'Arizona',credit:'660 - 719',income:30000,down:89800,debt:200,tpay:null}; /* USD equivalents of RWF 43,800,000 a year / 131,108,000 down / 292,000 a month in debt */
+let P=null,saved=false,strength='Strong',tt;
+/* Payment model. Amounts run in USD inside and are shown in RWF.
+   Max payment = half of monthly income, minus monthly debt. Target = 28% of monthly income, never above the max.
+   (Check: income 25,000/mo and debt 2,000 give max 10,500 and target 7,000, the Zillow example.)
+   Property tax and insurance rates are placeholders. Swap TAX_RATE for the real Rwanda property tax logic later. */
+const MAX_DTI=.5,TARGET_SHARE=.28,TAX_RATE=.00372,INS_RATE=.004,PMI_RATE=.0086;
+/* Parcel model. The parcel system sends type (land|home), use (residential|commercial|industrial|agricultural), sqm, district via setParcel(). Land: RWF 0-80 per sqm a year, set by the district council or City of Kigali (80 is a placeholder). Agricultural: first 20,000 sqm exempt. Home: 0.5% residential, 0.3% commercial, 0.1% industrial of market value. No home insurance on land. */
+const PROP={type:'land',use:'residential',sqm:700,rate:80,pct:null,district:'Kicukiro',status:'Unverified',year:2026},BLD={residential:.5,commercial:.3,industrial:.1,agricultural:.1},DRATE={},homePct=()=>PROP.pct??BLD[PROP.use]??.5;
+const taxYr=p=>PROP.type==='land'?(PROP.use==='agricultural'?Math.max(0,PROP.sqm-20000):PROP.sqm)*PROP.rate/FX:p*homePct()/100,insYr=p=>PROP.type==='land'?0:p*INS_RATE;
+const fac=r=>{r/=1200;return r/(1-Math.pow(1+r,-360))};
+const parts=(p,d,r)=>{const loan=Math.max(0,p-d),pi=fac(r)*loan,tax=taxYr(p)/12,ins=insYr(p)/12,pmi=loan>0&&d<p*.2?loan*PMI_RATE/12:0;return{loan,pi,tax,ins,pmi,tot:pi+tax+ins+pmi}};
+const pay=(p,d,r)=>parts(p,d,r).tot;
+function priceFor(pm,d,r){if(pay(d,d,r)>=pm)return d;let lo=d,hi=d+1e8;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(pay(m,d,r)<=pm)lo=m;else hi=m}return lo}
+function calc(p){const r=RATES[p.credit],mi=p.income/12,maxPay=Math.max(0,Math.round(mi*MAX_DTI-p.debt)),maxP=Math.max(p.down,Math.round(priceFor(maxPay,p.down,r)));
+const tpay=p.tpay??Math.min(maxPay,Math.round(mi*TARGET_SHARE/100)*100),tp=Math.min(maxP,Math.max(p.down,Math.round(priceFor(tpay,p.down,r))));
+return{r,maxPay,maxP,tpay,tp,close:Math.round(tp*.022/100)*100,pts:Math.round((maxP-p.down)*.011054/100)*100}}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-t]');if(a){e.preventDefault();toast(a.dataset.t)}});
+/* Offer insights */
+const OFFERS={Strong:[438000,null,'Over 90% chance of a winning offer',''],Competitive:[433000,438000,'70% to 90% chance of a winning offer',''],Moderate:[427000,433000,'50% to 70% chance of a winning offer','mid'],Weak:[null,427000,'Under 50% chance of a winning offer','low']};
+function paintOffer(){$('#pills').innerHTML=Object.keys(OFFERS).map(k=>`<button class="pill" data-s="${k}" aria-pressed="${k===strength}">${k}</button>`).join('');const o=OFFERS[strength],M=u=>Math.round(u*FX/1e6).toLocaleString('en-US')+'M';$('#amt').textContent=o[1]===null?'RWF '+M(o[0])+'+':o[0]===null?'Less than RWF '+M(o[1]):'RWF '+M(o[0])+'\u2013'+M(o[1]);$('#chance').textContent=o[2];$('#chance').className='chance '+o[3]}
+$('#pills').onclick=e=>{const b=e.target.closest('[data-s]');if(b){strength=b.dataset.s;paintOffer()}};
+$('#about').onclick=()=>toast('Offer Insights compares an offer with the list price and local market conditions.');
+let promoOff=false;
+function paintStat(){const el=$('#stat');el.className='bastat';let pr=$('#promo');if(!pr){pr=document.createElement('div');pr.id='promo';el.after(pr)}
+if(!P){el.innerHTML=`<svg class="ic" style="color:var(--navy)"><use href="#minus"/></svg><div><b>Not within BuyAbility<sup style="font-size:9px">SM</sup></b></div><button class="ed" id="edBA">Edit</button>`;$('#edBA').onclick=()=>openM('form');
+pr.innerHTML=promoOff?'':`<div class="unl"><button class="x" id="pX" aria-label="Close">\u00d7</button><svg class="ic"><use href="#lockopen"/></svg><div><b>Unlock more with BuyAbility<sup style="font-size:9px">SM</sup></b><p>Tell us a few details to get personalized offer insights.</p><button class="obtn" id="setBA">Set up BuyAbility<sup style="font-size:10px">SM</sup></button></div></div>`;
+if(!promoOff){$('#setBA').onclick=()=>openM('form');$('#pX').onclick=()=>{promoOff=true;paintStat()}}return}
+pr.innerHTML='';const c=calc(P),within=LIST<=c.maxP,t=$('#tst'),gap=Math.round(c.tpay-EST_PAY);
+el.innerHTML=`<svg class="ic"><use href="#check"/></svg><div><b>${within?'Within BuyAbility':'BuyAbility'}<sup style="font-size:9px">SM</sup>${within?'':' active'}</b><small>Your max: ${fm(c.maxP)}</small></div><button class="ed" id="edBA">Edit</button>`;$('#edBA').onclick=()=>openM('res');
+$('#tg').textContent=mo(c.tpay);$('#mx').textContent=mo(c.maxPay);
+t.hidden=false;t.className='tst'+(gap<0?' over':'');t.innerHTML=gap===0?'<b>On target</b>':`<b>${gap>0?'Under':'Over'} target</b><span>by ${fm(Math.abs(gap),100)}/mo</span>`}
+/* Page sections */
+$('#cust').onclick=()=>openM('form');
+document.querySelectorAll('.acc button').forEach(b=>b.onclick=()=>b.parentElement.classList.toggle('open'));
+$('#cmp').onclick=()=>{const bx=$('#cmpbox');bx.hidden=!bx.hidden;bx.innerHTML=[5,10,20,25].map(d=>{const dn=LIST*d/100;return`<div><span>${d}% down (${fm(dn)})</span><b>${fm(fac(B.rate)*(LIST-dn)+(taxYr(LIST)+insYr(LIST))/12,100)}/mo</b></div>`}).join('')};
+/* Modal */
+const mb=$('#mb');
+function openM(v){mb.classList.add('show');document.body.style.overflow='hidden';v==='res'&&P?resView():formView()}
+function closeM(){$('#mb2').classList.remove('show');mb.classList.remove('show');document.body.style.overflow=''}
+$('#mx2').onclick=closeM;mb.onclick=e=>{if(e.target===mb)closeM()};document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#mb2').classList.contains('show'))closeI();else closeM()}});
+$('#mEdit').onclick=formView;
+const sm='<sup>SM</sup>',I=(k)=>`<button type="button" class="ib" data-i="${k}" aria-label="More about this"><svg class="ic"><use href="#info"/></svg></button>`;
+/* Explainer popups. Numbers come from the same calc() the dashboard uses, so they always tie out. */
+const pc=x=>(Math.round(x*10)/10).toFixed(1)+'%';
+function brk(c){const x=parts(c.tp,P.down,c.r),pi=x.pi,tax=x.tax,ins=x.ins,pmi=x.pmi;return{loan:x.loan,pi,tax,ins,pmi,noPmi:x.pmi===0,tot:pi+tax+ins+pmi}}
+function infoHTML(k){const Q=P||DEF,c=calc(Q),dn=Q.down,dp=c.tp?dn/c.tp*100:0,R=(a,b,v,x)=>`<div class="ir${x?' '+x:''}"><span>${a}${b?`<small>${b}</small>`:''}</span><b>${v}</b></div>`;
+if(k==='income'){return['Annual income',`<p class="ip">Your total yearly income before taxes.</p><p class="ip">We divide it by 12 to get your monthly income. Your <b>max payment</b> is half of that, minus your monthly debt. Your starting <b>target</b> is 28% of it.</p>`]}
+if(k==='debt'){return['Monthly debt',`<p class="ip">Your total monthly loan, credit card and alimony payments.</p><p class="ip">These come out of what you can spend each month. More debt means a lower max payment.</p>`]}
+if(k==='tpay'){const b=brk(c);return['Target payment',`<p class="ip">The amount you tell us you feel comfortable spending per month.</p><div class="ibx">${R('Target payment','',mo(b.tot),'')}<div class="ir t"></div>${R('Principal and interest','30 Year Fixed, '+c.r.toFixed(3)+'%',mo(b.pi))}${R(PROP.type==='land'?'Land tax*':'Taxes*','',mo(b.tax))}${R('Homeowners insurance',PROP.type==='land'?'Not applicable for land':'',mo(b.ins))}${R('Private Mortgage Insurance (PMI)',b.noPmi?'Not needed with 20% or more down':'Applies with less than 20% down',mo(b.pmi))}</div><p class="ifn">${PROP.type==='land'?'*Land tax: RWF '+PROP.rate+' per sqm a year on '+PROP.sqm+' sqm. Your actual tax may differ.':'*Estimated from home value and property type. Your actual taxes and insurance may differ.'} This is the payment for a home at your target price, at your own rate. The page breakdown is for this listing at the market rate. PMI usually ends once you owe 80% or less of the home’s value.</p>`]}
+if(k==='down'){return['Down payment',`<p class="ip">A down payment is a percentage of the home price you pay upfront before you close.</p><div class="ibx">${R('Down payment',pc(dp)+' of '+fm(c.tp),fm(dn))}</div>${dp<3?'<p class="iw">Yours is under 3%. Most lenders will want more than that.</p>':''}<p class="ifn">Most lenders require at least 3% down.</p>`]}
+if(k==='close'){return['Closing costs',`<p class="ip">Most homes come with closing costs*: extra expenses to finalize your purchase, separate from your down payment.</p><p class="ip">Together, your down payment and closing costs make up your <b>total cash to close</b>: the full amount you’ll plan to have ready up front.</p><div class="ibx">${R('Down payment',pc(dp)+' of '+fm(c.tp),fm(dn))}${R('Closing costs',pc(c.tp?c.close/c.tp*100:0)+' of '+fm(c.tp),fm(c.close))}<div class="ir t"><span>Cash to close</span><b>${fm(dn+c.close)}</b></div></div><p class="ifn">*Closing costs may include origination and underwriting fees, third-party fees (such as appraisal, title, and recording), prepaid taxes and insurance, state transfer taxes, and other settlement charges. If the quoted rate includes points, the cost of those points is not in this estimate. Ask a loan officer what points would cost.</p>`]}
+if(k==='rate'){return['Your estimated interest rate',`<p class="ip">Zillow Home Loans mortgage interest rates are dependent on a number of factors, including credit score, down payment, and loan term. Interest rates updated daily as of 2AM UTC and includes up to two (2) buydown points of the loan amount on a conforming fixed-rate loan. The actual payment obligation may be greater.</p>`]}
+return['What is APR?',`<p class="ip">Annual Percentage Rate (APR) is a way of expressing the cost of a loan that includes the interest rate and loan-related fees, such as origination fees, points, and mortgage insurance.</p>`]}
+function info(k){const [t,h]=infoHTML(k);$('#mt2').textContent=t;$('#mbody2').innerHTML=h;$('#mb2').classList.add('show');$('#mbody2').scrollTop=0}
+function closeI(){$('#mb2').classList.remove('show')}
+$('#mx3').onclick=closeI;$('#mb2').onclick=e=>{if(e.target.id==='mb2')closeI()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){e.preventDefault();info(b.dataset.i)}});
+function formView(){const p=P||DEF;$('#mEdit').hidden=true;$('#mt').innerHTML='BuyAbility'+sm;
+$('#mbody').innerHTML=`<svg class="art" width="210" height="150" viewBox="0 0 210 150" aria-hidden="true"><circle cx="100" cy="82" r="58" fill="#f3e4e0"/><rect x="104" y="10" width="92" height="26" rx="13" fill="#1d1d24"/><text x="150" y="28" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">Within BuyAbility℠</text><path d="M112 36l-8 10 18-8z" fill="#1d1d24"/><path d="M52 132c0-34 14-52 36-52s30 20 30 52z" fill="#3e6c58"/><circle cx="78" cy="62" r="19" fill="#8a5a44"/><path d="M58 60c0-22 36-26 40-2-8-8-24-8-40 2z" fill="#2a1d1c"/><circle cx="62" cy="64" r="4" fill="#f2b84b"/><path d="M104 90l40-6 8 30-44 6z" fill="#f0b94a"/><rect x="106" y="62" width="52" height="34" rx="3" fill="#3c4a6b" transform="rotate(-8 106 62)"/><rect x="112" y="68" width="40" height="22" fill="#e9eefc" transform="rotate(-8 112 68)"/></svg>
+<h4>Find homes in your budget</h4><p class="sub">See a real-time view of what you can afford in today’s market.</p><p class="req" style="color:var(--mu);font-size:15px"><span style="color:#d6232a">*</span> indicates a required field</p>
+<div class="g2"><div class="fl"><label>Location <i>*</i></label><div class="sel"><select id="fLoc">${STATES.map(s=>`<option>${s}</option>`).join('')}</select><svg class="ic"><use href="#chev"/></svg></div></div>
+<div class="fl"><label>Credit score <i>*</i></label><div class="sel"><select id="fCr">${Object.keys(RATES).map(s=>`<option>${s}</option>`).join('')}</select><svg class="ic"><use href="#chev"/></svg></div></div></div>
+<div class="fl" style="margin-bottom:22px" id="gI"><label>Annual income <i>*</i> ${I('income')}</label><div class="inp"><span>RWF</span><input id="fIn" inputmode="numeric" value="${toR(p.income).toLocaleString('en-US')}"><span class="s2">/year</span></div><small id="eI">Pre-tax income</small></div>
+<div class="g2"><div class="fl" id="gD"><label>Down payment <i>*</i></label><div class="inp"><span>RWF</span><input id="fDn" inputmode="numeric" value="${toR(p.down).toLocaleString('en-US')}"></div><small id="eD">At least RWF 2,190,000</small></div>
+<div class="fl" id="gB"><label>Monthly debt <i>*</i> ${I('debt')}</label><div class="inp"><span>RWF</span><input id="fDb" inputmode="numeric" value="${toR(p.debt).toLocaleString('en-US')}"><span class="s2">/month</span></div><small>Loans, credit cards, alimony</small></div></div>`;
+$('#fLoc').value=p.loc;$('#fCr').value=p.credit;
+['fIn','fDn','fDb'].forEach(id=>{const el=$('#'+id);el.onblur=()=>{if(el.value.trim())el.value=num(el.value).toLocaleString('en-US')}});
+$('#mf').innerHTML=`<button class="big" id="go">Get your BuyAbility${sm}</button>`;
+$('#go').onclick=()=>{const inc=num($('#fIn').value)/FX,dn=num($('#fDn').value)/FX,db=num($('#fDb').value)/FX,dnR=num($('#fDn').value);let ok=true;
+const chk=(g,bad,msg,el,def)=>{$(g).classList.toggle('err',bad);if(el)$(el).textContent=bad?msg:def;if(bad)ok=false};
+chk('#gI',inc<=0||!$('#fIn').value.trim(),'Enter your annual income','#eI','Pre-tax income');
+chk('#gD',dnR<MIN_DOWN,'Down payment must be at least RWF 2,190,000','#eD','At least RWF 2,190,000');
+chk('#gB',!$('#fDb').value.trim(),'Enter your monthly debt',null);
+if(!ok){$('#mbody').scrollTo({top:9999,behavior:'smooth'});return}
+P={loc:$('#fLoc').value,credit:$('#fCr').value,income:inc,down:dn,debt:db,tpay:null};saved=true;paintStat();resView()}}
+function resView(){$('#mEdit').hidden=false;$('#mt').innerHTML='Your BuyAbility'+sm;const c=calc(P);
+$('#mbody').innerHTML=`<div class="tl">Target home price</div><div class="tp" id="tp"></div><a class="wm" id="wm" href="#">What this means</a><div class="wmx" id="wmx" hidden>Your target price is the home price your target payment and down payment support. Your max is the most Zillow Home Loans could offer.</div>
+<div class="sl"><div class="trk"><i class="fill" id="fill"></i><i class="mk" id="mk"></i><input type="range" id="rg" min="0" max="1000" aria-label="Target home price"></div><div class="lb"><span>RWF 0</span><span id="mxl"></span></div></div>
+<div class="box"><div class="r2"><label>Target payment ${I('tpay')}</label><div class="inp"><span>RWF</span><input id="iT" inputmode="numeric"><span class="s2">/mo</span></div></div>
+<div class="r2"><label>Down payment ${I('down')}</label><div class="inp"><span>RWF</span><input id="iD" inputmode="numeric"></div></div>
+<div class="r2 sh"><label class="dot" style="border:0">Est. closing costs ${I('close')}</label><span id="cl"></span></div>
+<button class="ei" id="ei"><svg class="ic"><use href="#pen"/></svg>Edit your info</button></div>
+<div class="box"><h5>What Zillow Home Loans could offer</h5>
+<div class="r2 tight"><span>Max home price</span><b id="rMP"></b></div><div class="r2 tight"><span>Max payment</span><b id="rMY"></b></div>
+<div class="r2 tight dv"><span>Loan option</span><b>30 Year Fixed</b></div><div class="r2 tight"><label>Your est. interest rate ${I('rate')}</label><b id="rR"></b></div>
+<div class="r2 tight"><label>APR ${I('apr')}</label><b id="rA"></b></div><div class="r2 tight"><span>Points</span><b id="rP"></b></div>
+<button class="big" id="pq" style="margin:10px 0 14px">Get pre-qualified</button></div>`;
+$('#iT').value=toR(c.tpay).toLocaleString('en-US');$('#iD').value=toR(P.down).toLocaleString('en-US');upd();
+$('#mf').innerHTML=`<button class="big" id="sv">Save preferences</button><p class="priv">We’ll store your data according to the <a href="#" data-t="Privacy policy is not connected in this build.">Zillow Home Loans privacy policy</a></p>`;
+$('#wm').onclick=e=>{e.preventDefault();$('#wmx').hidden=!$('#wmx').hidden};
+$('#ei').onclick=formView;$('#pq').onclick=()=>toast('Pre-qualification is a demo. Nothing was submitted.');
+$('#iT').oninput=e=>{P.tpay=num(e.target.value)/FX;upd()};$('#iD').oninput=e=>{P.down=Math.max(0,num(e.target.value)/FX);upd()};
+['iT','iD'].forEach(id=>$('#'+id).onblur=e=>{e.target.value=num(e.target.value).toLocaleString('en-US')});
+$('#rg').oninput=e=>{const c=calc(P),pr=Math.min(c.maxP,e.target.value/1000/1.05*c.maxP);P.tpay=Math.max(0,pay(pr,P.down,c.r));$('#iT').value=toR(P.tpay).toLocaleString('en-US');upd(true)};
+$('#sv').onclick=()=>{saved=true;paintStat();closeM();toast('BuyAbility preferences saved.')}}
+function upd(fromSlider){const c=calc(P),pos=c.maxP?Math.min(1,c.tp/c.maxP*1.05)*100:0;
+$('#tp').textContent=fm(c.tp);$('#cl').textContent=fm(c.close);$('#mxl').textContent='Max: RWF '+(c.maxP*FX/1e9).toFixed(2)+'B';
+$('#fill').style.width=pos+'%';$('#mk').style.left=pos+'%';if(!fromSlider)$('#rg').value=pos*10;
+$('#rMP').textContent=fm(c.maxP);$('#rMY').textContent=fm(c.maxPay,100)+'/mo';$('#rR').textContent=c.r.toFixed(2)+'%';$('#rA').textContent=(c.r+.9).toFixed(2)+'%';$('#rP').textContent=fm(c.pts)+' (2 points)';if(saved)paintStat()}
+$('#lpv').textContent='RWF '+Math.round(LIST*FX/1e6)+'M';
+/* Payment breakdown. Tax rate is still a placeholder (see TAX_RATE note above). Amounts in USD inside, shown in RWF. */
+const B={price:LIST,pct:20,rate:6.99,yrs:30,mi:true,ins:null,hoa:0,ut:false,w:0,g:0,i:0,e:0};
+const COL=['#1b2a85','#b5401f','#5a00b8','#2a45d6','#44796a','#9b0a2e'],NM=['Principal & interest','Mortgage insurance','Property taxes','Home insurance','HOA fees','Utilities'];
+const g=id=>document.getElementById(id),rf=u=>Math.round(u*FX).toLocaleString('en-US'),UT={bW:'w',bG:'g',bN:'i',bE:'e'};
+const AC=(i,b)=>`<div class="acc" id="ac${i}"><button><b><i class="dt" style="background:${COL[i]}"></i>${NM[i].replace('&','&amp;')}</b><span style="display:flex;gap:8px;align-items:center"><i id="h${i}" style="font-style:normal;font-weight:700"></i><svg class="ic"><use href="#chev"/></svg></span></button><div class="bd">${b}</div></div>`;
+const IN=(id,p,x)=>`<div class="inp">${p?`<span>${p}</span>`:''}<input id="${id}" inputmode="decimal">${x?`<span class="s2">${x}</span>`:''}</div>`,FL=(l,h)=>`<div class="fl"><label>${l}</label>${h}</div>`;
+$('#accs').innerHTML=AC(0,FL('Home price',IN('bP','RWF'))+FL('Down payment','<div class="g2">'+IN('bD','RWF')+IN('bC','','%')+'</div>')+'<div class="g2">'+FL('Loan program','<div class="sel"><select id="bY"><option value="30">30-year fixed</option><option value="20">20-year fixed</option><option value="15">15-year fixed</option></select><svg class="ic"><use href="#chev"/></svg></div>')+FL('Interest rate',IN('bR','','%'))+'</div><a href="#" data-t="Current rates are not connected in this build.">See current rates</a>')
++AC(1,'<label class="tg"><input type="checkbox" id="bM" checked>Include mortgage insurance</label><p class="ifn">Mortgage insurance is usually required for down payments below 20%.</p>')
++AC(2,'<div id="tL"><p class="ifn" id="tN"></p><div class="r3"><b>Plot size</b>'+IN('bS','','sqm')+'</div><div class="r3"><b>x rate per sqm</b>'+IN('bL','RWF','/yr')+'</div></div><div id="tH"><p class="ifn">Buildings are taxed on market value: 0.5% residential, 0.3% commercial, 0.1% industrial. Verify with local taxing authorities.</p><div class="r3"><b>Home price</b><span id="tP"></span></div><div class="r3"><b>x tax rate</b>'+IN('bT','','%')+'</div></div><div class="r3 t"><b>Estimated amount</b><span id="tY"></span></div>')
++AC(3,'<div id="iL"><p class="ifn">Not applicable for land. Home insurance applies to houses and buildings.</p></div><div id="iH">'+IN('bI','RWF','/year')+'<p class="ifn">Most lenders require homeowners insurance, which protects your home and property.</p></div>')
++AC(4,IN('bH','RWF','/mo')+'<p class="ifn">Some properties require monthly HOA dues to cover common amenities or services.</p>')
++AC(5,'<label class="tg"><input type="checkbox" id="bU">Include utilities in payment</label><div class="g2">'+FL('Water/Sewer',IN('bW','RWF','/mo'))+FL('Gas',IN('bG','RWF','/mo'))+FL('Internet',IN('bN','RWF','/mo'))+FL('Electric',IN('bE','RWF','/mo'))+'</div>');
+document.querySelectorAll('.acc button').forEach(b=>b.onclick=()=>b.parentElement.classList.toggle('open'));
+function sync(skip){const dn=B.price*B.pct/100,loan=B.price-dn,r=B.rate/1200,n=B.yrs*12;
+const v=[r?loan*r/(1-Math.pow(1+r,-n)):loan/n,B.mi&&B.pct<20?loan*PMI_RATE/12:0,taxYr(B.price)/12,(PROP.type==='land'?0:(B.ins??B.price*INS_RATE))/12,B.hoa,B.ut?B.w+B.g+B.i+B.e:0];
+EST_PAY=v.reduce((a,b)=>a+b,0);
+v.forEach((x,i)=>g('h'+i).textContent=(i===4&&!x)||(i===3&&PROP.type==='land')?'N/A':i===5&&!B.ut?'Not included':fm(x,100));
+const F={bP:rf(B.price),bD:rf(dn),bC:+B.pct.toFixed(2),bR:B.rate.toFixed(3),bT:homePct().toFixed(2),bS:PROP.sqm,bL:PROP.rate,bI:rf(B.ins??B.price*INS_RATE),bH:rf(B.hoa),bW:rf(B.w),bG:rf(B.g),bN:rf(B.i),bE:rf(B.e)};
+for(const k in F)if(k!==skip)g(k).value=F[k];
+g('bY').value=B.yrs;g('bM').checked=B.mi;g('bU').checked=B.ut;g('tP').textContent=fm(B.price);g('tY').textContent=fm(taxYr(B.price),100)+'/year';const ld=PROP.type==='land';g('tN').textContent='Land tax is charged per square metre. Rwanda allows RWF 0 to 80 per sqm a year, set by the district council or City of Kigali. District: '+PROP.district+'. The rate is a placeholder until the parcel system sends the real one.'+(PROP.use==='agricultural'?' The first 20,000 sqm of agricultural land are exempt.':'')+' Tax status: '+PROP.status+'. Tax year: '+PROP.year+'.';g('tL').hidden=!ld;g('tH').hidden=ld;g('iL').hidden=!ld;g('iH').hidden=ld;
+const on=v.map((x,i)=>x>0&&!(i===5&&!B.ut)?i:-1).filter(i=>i>=0);
+g('bar').innerHTML=on.map(i=>`<i style="flex:${v[i]};background:${COL[i]}"></i>`).join('');
+g('rows').innerHTML=on.map(i=>`<div class="row x" style="--c:${COL[i]}">${NM[i].replace('&','&amp;')}:<b>${fm(v[i],100)}</b></div>`).join('');
+$('#pT').textContent=mo(EST_PAY);paintStat()}
+$('#accs').addEventListener('input',e=>{const id=e.target.id,x=e.target.value,u=num(x)/FX;
+if(id==='bP')B.price=Math.max(1,u);else if(id==='bD')B.pct=Math.min(100,u/B.price*100);else if(id==='bC')B.pct=Math.min(100,num(x));
+else if(id==='bR')B.rate=num(x);else if(id==='bY')B.yrs=+x;else if(id==='bM')B.mi=e.target.checked;else if(id==='bT')PROP.pct=num(x);else if(id==='bS')PROP.sqm=num(x);else if(id==='bL')PROP.rate=num(x);else if(id==='bK')PROP.type=x;
+else if(id==='bI')B.ins=u;else if(id==='bH')B.hoa=u;else if(id==='bU')B.ut=e.target.checked;else if(UT[id])B[UT[id]]=u;
+sync(id)});
+$('#accs').addEventListener('focusout',()=>sync(null));
+sync(null);
+window.setParcel=p=>{Object.assign(PROP,p);if(p.rate==null&&p.district&&DRATE[p.district]!=null)PROP.rate=DRATE[p.district];sync(null)};
+paintOffer();paintStat();
+/* Live thousands separators: commas appear while typing, caret stays put */
+const LIVE=new Set(['fIn','fDn','fDb','iT','iD','bP','bD','bI','bH','bW','bG','bN','bE','bS']);
+document.addEventListener('input',e=>{const el=e.target;if(!el||!LIVE.has(el.id)||e.isComposing)return;
+const v=el.value,pos=el.selectionStart==null?v.length:el.selectionStart;
+let before=v.slice(0,pos).replace(/\D/g,'').length;
+const raw=v.replace(/\D/g,''),d=raw.replace(/^0+(?=\d)/,'');before=Math.max(0,before-(raw.length-d.length));
+const out=d.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+if(out===v)return;el.value=out;
+let i=0,n=0;while(i<out.length&&n<before){if(/\d/.test(out[i]))n++;i++}
+try{el.setSelectionRange(i,i)}catch(_){}},true);
+</script>
+</body>
+</html>
