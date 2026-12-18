@@ -14,6 +14,8 @@ type TaiseelHomeLoansProps = {
 type ParcelPayload = Record<string, string | number>;
 
 export function TaiseelHomeLoans({
+  listingPriceRwf,
+  estimatedPriceRwf,
   parcelAreaSqm = null,
   propertyType = "land",
   districtName = "Gasabo",
@@ -42,9 +44,9 @@ export function TaiseelHomeLoans({
       district: districtName || "Gasabo",
       status: parcelAreaSqm != null && parcelAreaSqm > 0 ? "Unverified" : "Missing",
       year: 2026,
-      priceRwf: 0
+      priceRwf: listingPriceRwf && listingPriceRwf > 0 ? listingPriceRwf : estimatedPriceRwf && estimatedPriceRwf > 0 ? estimatedPriceRwf : 0
     };
-  }, [parcelAreaSqm, propertyType, districtName, zoningDescription]);
+  }, [listingPriceRwf, estimatedPriceRwf, parcelAreaSqm, propertyType, districtName, zoningDescription]);
 
   useEffect(() => {
     let cancelled = false;
