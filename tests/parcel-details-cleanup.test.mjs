@@ -77,7 +77,13 @@ test("buyer checks mount the compact native home-loan calculator without a neste
   assert.match(component, /estimatedPriceRwf/);
   assert.match(component, /priceReferenceRwf = hasListingPrice/);
   assert.match(component, /priceReferenceLabel = hasListingPrice \? "List price" : "Estimated price"/);
-  assert.match(component, /currentOfferPriceRwf = priceReferenceRwf/);
+  assert.match(component, /const OFFER_PRICE_BANDS/);
+  assert.match(component, /Strong: \{[\s\S]*?minimumRatio: 438_000 \/ 439_900/);
+  assert.match(component, /referencePriceRwf \* band\.minimumRatio/);
+  assert.match(component, /priceReferenceRwf <= payment\.maxPriceRwf/);
+  assert.match(component, /offerPriceGuide\.description/);
+  assert.match(component, /price-position guide, not a prediction/);
+  assert.match(component, /Your max property price: \{formatRwf\(payment\.maxPriceRwf\)\}/);
   assert.doesNotMatch(component, /const LIST_PRICE =/);
   assert.match(experience, /linkedBuyerListing\?\.listingType === "sale"/);
   assert.match(experience, /homeLoanListingPriceRwf/);
@@ -142,6 +148,16 @@ test("BuyAbility numeric fields keep their values on blur and Enter without shri
 test("BuyAbility parses grouped RWF values as integers", async () => {
   const component = await read("src/components/map/TaiseelHomeLoans.tsx");
   assert.ok(component.includes("value.replace(/[^\\d]/g, \"\")"));
+});
+
+test("Offer Insights derives price bands from the selected Rwanda property reference price", async () => {
+  const component = await read("src/components/map/TaiseelHomeLoans.tsx");
+  assert.match(component, /OFFER_PRICE_BANDS/);
+  assert.match(component, /getOfferPriceGuide\(priceReferenceRwf, offerStrength\)/);
+  assert.match(component, /minimumRwf: band\.minimumRatio === null/);
+  assert.match(component, /maximumRwf: band\.maximumRatio === null/);
+  assert.match(component, /price-position guide, not a prediction that the seller will accept/);
+  assert.doesNotMatch(component, /chance of a winning offer|90% chance of a winning offer/);
 });
 
 test("BuyAbility does not invent US market facts, lender identifiers or offer-win probabilities", async () => {
