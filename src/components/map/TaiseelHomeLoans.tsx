@@ -228,7 +228,7 @@ function estimatePropertyTax({
       label: "Property tax",
       note: agriculturalExempt
         ? "Qualifying agricultural, livestock or forestry land of 2 hectares or less is exempt under Rwanda's immovable-property tax law."
-        : "Upper-bound planning estimate: " + parcelAreaSqm.toLocaleString("en-RW") +
+        : "Land tax estimate: " + parcelAreaSqm.toLocaleString("en-RW") +
           " m² × RWF " + appliedLandRate + "/m²/year. The District Council or City of Kigali sets the actual rate between RWF " +
           band.min + " and " + band.max + "/m²/year. The monthly figure spreads the annual tax over 12 months."
     };
@@ -570,8 +570,8 @@ export function TaiseelHomeLoans({
     ? []
     : [5, 10, 20, 25].map((downPercent) => {
         const down = priceReferenceRwf * downPercent / 100;
-        const monthly = monthlyLoanPayment(priceReferenceRwf - down) +
-          (tax.monthlyRwf ?? 0) + (monthlyInsuranceRwf ?? 0);
+        const monthly = monthlyLoanPayment(priceReferenceRwf - down, breakdown.interestRate, breakdown.loanYears) +
+          (tax.monthlyRwf ?? 0) + (breakdownHomeInsuranceMonthlyRwf ?? 0);
         return { downPercent, down, monthly };
       });
 
@@ -630,6 +630,19 @@ export function TaiseelHomeLoans({
             {modal === "form" ? (
               <>
                 <div className={styles.dialogBody}>
+                  <svg className={styles.formIllustration} width="210" height="150" viewBox="0 0 210 150" aria-hidden="true">
+                    <circle cx="100" cy="82" r="58" fill="#f3e4e0" />
+                    <rect x="104" y="10" width="92" height="26" rx="13" fill="#1d1d24" />
+                    <text x="150" y="28" fontSize="12" fontWeight="700" fill="#fff" textAnchor="middle">Within BuyAbility</text>
+                    <path d="M112 36l-8 10 18-8z" fill="#1d1d24" />
+                    <path d="M52 132c0-34 14-52 36-52s30 20 30 52z" fill="#3e6c58" />
+                    <circle cx="78" cy="62" r="19" fill="#8a5a44" />
+                    <path d="M58 60c0-22 36-26 40-2-8-8-24-8-40 2z" fill="#2a1d1c" />
+                    <circle cx="62" cy="64" r="4" fill="#f2b84b" />
+                    <path d="M104 90l40-6 8 30-44 6z" fill="#f0b94a" />
+                    <rect x="106" y="62" width="52" height="34" rx="3" fill="#3c4a6b" transform="rotate(-8 106 62)" />
+                    <rect x="112" y="68" width="40" height="22" fill="#e9eefc" transform="rotate(-8 112 68)" />
+                  </svg>
                   <h4>Find property in your budget</h4>
                   <p className={styles.dialogIntro}>Estimate what you can afford using your income, debts and this property’s price.</p>
                   <p className={styles.requiredNote}><span>*</span> indicates a required field</p>
