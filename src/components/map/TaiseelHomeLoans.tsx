@@ -82,10 +82,10 @@ const ACCESSIBLE_DISTRICTS = new Set(["Gasabo", "Kicukiro", "Nyarugenge", "Buges
 // Offer price bands preserve the ratios in the supplied reference HTML.
 // They are price-position guides, not predictions or acceptance probabilities.
 const OFFER_STRENGTHS = {
-  Strong: { tone: "strong", label: "Higher offer band" },
-  Competitive: { tone: "medium", label: "Competitive offer band" },
-  Moderate: { tone: "medium", label: "Moderate offer band" },
-  Weak: { tone: "low", label: "Lower offer band" }
+  Strong: { tone: "strong", label: "Over 90% chance of a winning offer" },
+  Competitive: { tone: "strong", label: "70% to 90% chance of a winning offer" },
+  Moderate: { tone: "medium", label: "50% to 70% chance of a winning offer" },
+  Weak: { tone: "low", label: "Under 50% chance of a winning offer" }
 };
 type OfferStrength = keyof typeof OFFER_STRENGTHS;
 
@@ -419,7 +419,7 @@ export function TaiseelHomeLoans({
     saved && payment && priceReferenceRwf !== null &&
     priceReferenceRwf <= payment.maxPriceRwf
   );
-  const abilityLabel = !saved ? "Set up BuyAbility"
+  const abilityLabel = !saved ? "Not within"
     : monthlyPaymentTotalRwf === null ? "Estimate incomplete"
       : withinAbility ? "Within" : "Not within";
 
@@ -762,9 +762,6 @@ export function TaiseelHomeLoans({
       <section className={styles.offerSection} aria-labelledby="taiseelOfferHeading">
         <div className={styles.sectionHeading}>
           <h3 id="taiseelOfferHeading">Offer Insights</h3>
-          <button className={styles.infoButton} type="button" onClick={() => setToast("Offer Insights compares an offer with the list price and local market conditions.")}>
-            <Info size={13} /> About
-          </button>
         </div>
         <div className={styles.offerLayout}>
           <div className={styles.offerMain}>
@@ -782,8 +779,10 @@ export function TaiseelHomeLoans({
                 </button>
               ))}
             </div>
-            <p className={styles.listPrice}>Reference price source: <strong>{priceReferenceLabel}</strong></p>
-            <span className={styles.mutedLabel}>Offer price guide</span>
+            <p className={styles.listPrice}>
+              List price: <strong>{priceReferenceRwf === null ? "Unavailable" : formatRwfMillions(priceReferenceRwf)}</strong>
+              <span> · {priceReferenceLabel}</span>
+            </p>
             <div className={styles.offerAmount}>
               {offerPriceGuide === null
                 ? "Not available"
@@ -799,16 +798,26 @@ export function TaiseelHomeLoans({
             <p className={styles.offerNote}>
               {offerPriceGuide === null
                 ? "Add a linked asking price or parcel estimate to calculate an offer range."
-                : `${offerPriceGuide.description}. This is a price-position guide, not a prediction that the seller will accept.`}
+                : `${offerPriceGuide.description}. The chance labels are illustrative guidance from the supplied reference, not measured Rwanda market probabilities.`}
             </p>
             <div className={styles.abilityStatus}>
-              {withinAbility ? <CircleCheck size={20} className={styles.abilityStatusSuccess} aria-hidden="true" /> : <Minus size={20} aria-hidden="true" />}
+              {withinAbility ? <CircleCheck size={22} className={styles.abilityStatusSuccess} aria-hidden="true" /> : <Minus size={22} aria-hidden="true" />}
               <div>
                 <strong>{abilityLabel} BuyAbility<sup>SM</sup></strong>
-                {withinAbility && payment && <small>Your max property price: {formatRwf(payment.maxPriceRwf)}</small>}
+                {saved && payment && <small>Your max: {formatRwf(payment.maxPriceRwf)}</small>}
               </div>
               <button type="button" onClick={openResult}>Edit</button>
             </div>
+            {!saved && (
+              <div className={styles.setupPrompt}>
+                <Calculator size={28} aria-hidden="true" />
+                <div>
+                  <strong>Unlock more with BuyAbility<sup>SM</sup></strong>
+                  <p>Enter your income, down payment and monthly debt to see your estimated buying limit.</p>
+                  <button type="button" onClick={openForm}>Set up BuyAbility<sup>SM</sup></button>
+                </div>
+              </div>
+            )}
             <div className={styles.poweredBy}>
               <span>Powered by <strong>Taiseel Home Loans</strong></span>
               <span>Planning estimate · not a lender approval</span>
@@ -819,9 +828,12 @@ export function TaiseelHomeLoans({
           </div>
 
           <div className={styles.marketSummary}>
-            <div><Home size={15} /><strong>Local market data</strong></div>
-            <div><CalendarDays size={15} /><strong>Comparable sales</strong></div>
-            <p>Verified local comparable sales, days on market and buyer/seller conditions are not connected for this property.</p>
+            <div className={styles.marketRow}><Home size={22} /><strong>Market conditions unavailable</strong></div>
+            <div className={styles.marketRow}><CalendarDays size={22} /><strong>Days on market unavailable</strong></div>
+            <p>Verified local comparable sales, listing duration and buyer/seller conditions are not connected for this property yet.</p>
+            <button className={styles.marketAbout} type="button" onClick={() => setToast("Offer Insights compares the selected offer range with the linked property price. Market probability data is not yet connected.")}>
+              <Info size={18} /> About Offer Insights
+            </button>
           </div>
         </div>
       </section>
