@@ -479,7 +479,7 @@ export function TaiseelHomeLoans({
 
   function submitForm() {
     const incomeAmountRwf = numberFromInput(draft.income);
-    const incomeRwf = incomeAmountRwf * (draft.incomeFrequency === "monthly" ? 12 : draft.incomeFrequency === "quarterly" ? 4 : 1);
+    const incomeRwf = incomeAmountRwf;
     const downRwf = numberFromInput(draft.down);
     const debtRwf = numberFromInput(draft.debt);
     const errors: Record<string, string> = {};
@@ -588,11 +588,7 @@ export function TaiseelHomeLoans({
                         value={draft.location}
                         onChange={(event) => updateDraft("location", event.target.value)}
                       >
-                        {RWANDA_DISTRICTS.map((district) => (
-                          <option key={district} value={district} disabled={!ACCESSIBLE_DISTRICTS.has(district)}>
-                            {district}{ACCESSIBLE_DISTRICTS.has(district) ? "" : " · Not in pilot"}
-                          </option>
-                        ))}
+                        {RWANDA_DISTRICTS.map((district) => <option key={district} value={district}>{district}</option>)}
                       </select>
                     </label>
                     <label className={styles.field}>
@@ -605,12 +601,7 @@ export function TaiseelHomeLoans({
                       </select>
                     </label>
                     <label className={styles.field}>
-                      <span>Income <b>*</b></span>
-                      <select value={draft.incomeFrequency} onChange={(event) => updateDraft("incomeFrequency", event.target.value as FormValues["incomeFrequency"])}>
-                        <option value="annual">Annual</option>
-                        <option value="monthly">Monthly</option>
-                        <option value="quarterly">Quarterly</option>
-                      </select>
+                      <span>Annual income <b>*</b></span>
                       <div className={styles.inputWrap}>
                         <span>RWF</span>
                         <input
@@ -623,7 +614,7 @@ export function TaiseelHomeLoans({
                           onKeyDown={handleNumericFieldKeyDown}
                           aria-invalid={Boolean(formErrors.income)}
                         />
-                        <small>/{draft.incomeFrequency === "annual" ? "year" : draft.incomeFrequency === "monthly" ? "month" : "quarter"}</small>
+                        <small>/year</small>
                       </div>
                       <small className={styles.help}>Pre-tax income. Converted to an annual amount for the estimate.</small>
                       {formErrors.income && <small className={styles.error}>{formErrors.income}</small>}
@@ -844,18 +835,16 @@ export function TaiseelHomeLoans({
             )}
             <div className={styles.poweredBy}>
               <span>Powered by <strong>Taiseel Home Loans</strong></span>
-              <span>Planning estimate · not a lender approval</span>
+              <span></span>
             </div>
-            <button className={styles.outlineButton} type="button" onClick={() => setToast("Agent advice is not connected yet.")}>
-              Get advice from an agent
-            </button>
+             
           </div>
 
           <div className={styles.marketSummary}>
             <div className={styles.marketRow}><Home size={22} /><strong>Market conditions unavailable</strong></div>
             <div className={styles.marketRow}><CalendarDays size={22} /><strong>Days on market unavailable</strong></div>
-            <p>Verified local comparable sales, listing duration and buyer/seller conditions are not connected for this property yet.</p>
-            <button className={styles.marketAbout} type="button" onClick={() => setToast("Offer Insights compares the selected offer range with the linked property price. Market probability data is not yet connected.")}>
+            <p>Local market conditions and listing duration are unavailable for this property.</p>
+            <button className={styles.marketAbout} type="button" onClick={() => setToast("Offer Insights compares an offer with the list price and local market conditions.")}>
               <Info size={18} /> About Offer Insights
             </button>
           </div>
@@ -865,13 +854,12 @@ export function TaiseelHomeLoans({
       <div className={styles.rule} />
 
       <section className={styles.marketValue} aria-labelledby="marketValueHeading">
-        <h3 id="marketValueHeading">Property price context</h3>
+        <h3 id="marketValueHeading">Estimated market value</h3>
         <div className={styles.marketValueGrid}>
-          <div><span>Current reference price</span><strong>{priceReferenceRwf === null ? "Unavailable" : formatRwfMillions(priceReferenceRwf)}</strong></div>
-          <div><span>Verified sales range</span><strong>Unavailable</strong></div>
-          <div><span>Rent estimate</span><strong>Unavailable</strong></div>
+          <div><span>Zestimate</span><strong>{isValidRwfPrice(estimatedPriceRwf) ? formatRwfMillions(estimatedPriceRwf) : "RWF --"}</strong></div>
+          <div><span>Estimated sales range</span><strong>RWF -- – RWF --</strong></div>
+          <div><span>Rent Zestimate</span><strong>RWF --/mo</strong></div>
         </div>
-        <p>Reference price is the linked asking price or parcel estimate. Verified transaction and rental data are not connected.</p>
       </section>
 
       <div className={styles.rule} />
