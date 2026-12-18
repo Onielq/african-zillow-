@@ -56,6 +56,7 @@ export function TaiseelHomeLoans({
   useEffect(() => {
     let cancelled = false;
     let cleanup: (() => void) | undefined;
+    let overlayHost: HTMLDivElement | null = null;
 
     async function mountSuppliedSource() {
       const host = mountRef.current;
@@ -83,9 +84,14 @@ export function TaiseelHomeLoans({
       page.innerHTML = parsed.body.innerHTML;
       shadow.appendChild(page);
 
-      // Keep modal overlays outside the scaled calculator page so fixed popups
-      // are positioned against the viewport, not the parcel panel's scroll position.
-      page.querySelectorAll("#mb, #mb2, #toast").forEach(overlay => shadow.appendChild(overlay));
+      // Render fixed popups in a body-level portal. The parcel panel is animated
+      // with a transform, which otherwise traps position:fixed modal overlays.
+      overlayHost = document.createElement("div");
+      overlayHost.style.position = "static";
+      document.body.appendChild(overlayHost);
+      const overlayRoot = overlayHost.attachShadow({ mode: "open" });
+      overlayRoot.appendChild(style.cloneNode(true));
+      page.querySelectorAll("#mb, #mb2, #toast").forEach(overlay => overlayRoot.appendChild(overlay));
 
       const originalScript = parsed.querySelector("script")?.textContent ?? "";
       const scopedScript = originalScript
@@ -95,7 +101,18 @@ export function TaiseelHomeLoans({
         .replaceAll("document.addEventListener(", "root.addEventListener(")
         .replaceAll("document.body.style.overflow", "root.host.ownerDocument.body.style.overflow");
       const script = document.createElement("script");
-      script.textContent = `const root = document.getElementById(${JSON.stringify(mountId)}).shadowRoot;\n${scopedScript}`;
+      script.textContent = `const pageRoot = document.getElementById(${JSON.stringify(mountId)}).shadowRoot;
+      const overlayRoot = document.querySelector("body > div:last-of-type")?.shadowRoot;
+      const root = {
+        host: pageRoot.host,
+        querySelector: selector => pageRoot.querySelector(selector) || overlayRoot.querySelector(selector),
+        querySelectorAll: selector => [...pageRoot.querySelectorAll(selector), ...overlayRoot.querySelectorAll(selector)],
+        addEventListener: (type, listener, options) => {
+          pageRoot.addEventListener(type, listener, options);
+          overlayRoot.addEventListener(type, listener, options);
+        }
+      };
+      ${scopedScript}`;
       shadow.appendChild(script);
 
       const view = window as Window & { setParcel?: (value: ParcelPayload) => void };
@@ -108,6 +125,7 @@ export function TaiseelHomeLoans({
       cleanup = () => {
         if (view.setParcel === setParcel) delete view.setParcel;
         host.ownerDocument.body.style.overflow = "";
+        overlayHost?.remove();
       };
     }
 
