@@ -41,7 +41,8 @@ export function TaiseelHomeLoans({
       sqm: parcelAreaSqm != null && Number.isFinite(parcelAreaSqm) ? parcelAreaSqm : 0,
       district: districtName || "Gasabo",
       status: parcelAreaSqm != null && parcelAreaSqm > 0 ? "Unverified" : "Missing",
-      year: 2026
+      year: 2026,
+      priceRwf: 0
     };
   }, [parcelAreaSqm, propertyType, districtName, zoningDescription]);
 
@@ -63,7 +64,20 @@ export function TaiseelHomeLoans({
       shadow.replaceChildren();
 
       const style = document.createElement("style");
-      style.textContent = parsed.querySelector("style")?.textContent ?? "";
+      style.textContent = (parsed.querySelector("style")?.textContent ?? "") + `
+        :host{display:block;width:100%;min-width:0;max-width:100%;color-scheme:light}
+        .rail{display:none!important}
+        main{margin:0!important;padding:0 0 24px!important;width:100%!important;max-width:none!important}
+        .cols{display:block!important;width:100%!important}
+        .cols>div{width:100%!important;min-width:0!important}
+        .cols>aside{display:none!important}
+        .st{font-size:clamp(21px,4vw,28px)!important;margin:22px 0 16px!important}
+        .oi,.pg{grid-template-columns:minmax(0,1fr)!important;gap:18px!important}
+        .mk-card{padding:18px!important}
+        .mb .modal{max-width:min(640px,calc(100vw - 28px))}
+        @media(min-width:900px){.oi,.pg{grid-template-columns:minmax(0,1.2fr) minmax(240px,.8fr)!important}}
+        @media(max-width:520px){main{padding:0 0 18px!important}.pills{gap:6px}.pill{font-size:13px;padding:6px 10px}.amt{font-size:28px}.mk-card p{font-size:15px}}
+      `;
       shadow.appendChild(style);
 
       const page = document.createElement("div");
