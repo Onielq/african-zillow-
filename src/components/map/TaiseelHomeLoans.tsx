@@ -71,20 +71,9 @@ export function TaiseelHomeLoans({
 
       const style = document.createElement("style");
       style.textContent = (parsed.querySelector("style")?.textContent ?? "").replaceAll(":root", ":host") + `
-        :host{
-          --bg:#fff;--sf:#f1f4fa;--tx:#2a2a33;--mu:#5d6475;--ln:#d6dce9;
-          --bl:#0041d9;--lk:#1a5fd1;--blt:#e8efff;--navy:#2b3a8c;
-          --gr:#86d65c;--gri:#16300c;--bd:#c5cddd;
-          display:block;width:100%;min-width:0;max-width:100%;color-scheme:light;
-        }
-        :host:not([data-theme="light"]){
-          --bg:#fff;--sf:#f1f4fa;--tx:#2a2a33;--mu:#5d6475;--ln:#d6dce9;
-          --bl:#0041d9;--lk:#1a5fd1;--blt:#e8efff;--navy:#2b3a8c;
-          --gr:#86d65c;--gri:#16300c;--bd:#c5cddd;color-scheme:light;
-        }
+        :host{display:block;width:100%;min-width:0;max-width:100%;container-type:inline-size}
         .source-page{display:block;width:100%;min-width:0;margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-        @container (max-width:860px){.source-page{zoom:.8;width:125%}}
-        @container (max-width:520px){.source-page{zoom:.68;width:147.058824%}}
+        @container (max-width:900px){.source-page{zoom:.5;width:200%}}
       `;
       shadow.appendChild(style);
 
@@ -97,7 +86,7 @@ export function TaiseelHomeLoans({
       const scopedScript = originalScript
         .replaceAll("document.querySelector(", "root.querySelector(")
         .replaceAll("document.querySelectorAll(", "root.querySelectorAll(")
-        .replaceAll("document.getElementById(", "root.getElementById(")
+        .replaceAll("document.getElementById(", 'root.querySelector("#" + ')
         .replaceAll("document.addEventListener(", "root.addEventListener(")
         .replaceAll("document.body.style.overflow", "root.host.ownerDocument.body.style.overflow");
       const script = document.createElement("script");
