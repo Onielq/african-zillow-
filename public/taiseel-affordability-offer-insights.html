@@ -266,7 +266,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');cl
 document.addEventListener('click',e=>{const a=e.target.closest('[data-t]');if(a){e.preventDefault();toast(a.dataset.t)}});
 /* Offer insights */
 const OFFERS={Strong:[438000,null,'Over 90% chance of a winning offer',''],Competitive:[433000,438000,'70% to 90% chance of a winning offer',''],Moderate:[427000,433000,'50% to 70% chance of a winning offer','mid'],Weak:[null,427000,'Under 50% chance of a winning offer','low']};
-function paintOffer(){$('#pills').innerHTML=Object.keys(OFFERS).map(k=>`<button class="pill" data-s="${k}" aria-pressed="${k===strength}">${k}</button>`).join('');const o=OFFERS[strength],fmt=v=>'RWF '+Math.round(v*FX/1e6).toLocaleString('en-US')+'M';$('#amt').textContent=!HAS_PARCEL_PRICE?'RWF --':o[0]!=null&&o[1]!=null?fmt(o[0])+'–'+fmt(o[1]):o[0]!=null?fmt(o[0])+'+':'Under '+fmt(o[1]);$('#chance').textContent=o[2];$('#chance').className='chance '+o[3]}
+function paintOffer(){$('#pills').innerHTML=Object.keys(OFFERS).map(k=>`<button class="pill" data-s="${k}" aria-pressed="${k===strength}">${k}</button>`).join('');const o=OFFERS[strength],fmt=v=>'RWF '+Math.round((v/439900)*LIST*FX/1e6).toLocaleString('en-US')+'M';$('#amt').textContent=!HAS_PARCEL_PRICE?'RWF --':o[0]!=null&&o[1]!=null?fmt(o[0])+'–'+fmt(o[1]):o[0]!=null?fmt(o[0])+'+':'Under '+fmt(o[1]);$('#chance').textContent=o[2];$('#chance').className='chance '+o[3]}
 $('#pills').onclick=e=>{const b=e.target.closest('[data-s]');if(b){strength=b.dataset.s;paintOffer()}};
 $('#about').onclick=()=>toast('Offer Insights compares an offer with the list price and local market conditions.');
 let promoOff=false;
