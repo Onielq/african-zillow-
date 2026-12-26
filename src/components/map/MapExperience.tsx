@@ -49,6 +49,7 @@ import { BrandImage } from "@/components/directories/BrandImage";
 import { BuyerListingLookup, type BuyerListingRecord, type BuyerVerifiedParcelLink } from "@/components/map/BuyerListingLookup";
 import { BuyerListingEvidence } from "@/components/map/BuyerListingEvidence";
 import { TaiseelHomeLoans } from "@/components/map/TaiseelHomeLoans";
+import { TaiseelLandAssistant } from "@/components/map/TaiseelLandAssistant";
 import { ProjectReportModal } from "@/components/map/ProjectReportModal";
 import { websiteFaviconUrl } from "@/lib/brand-assets";
 import { gsap } from "gsap";
@@ -4471,6 +4472,11 @@ export function MapExperience() {
                 </div>
                 <a className="parcel-source-link" href={LAND_PRICE_BENCHMARK_SOURCE} target="_blank" rel="noreferrer">Price data source ↗</a>
               </section>
+              <TaiseelLandAssistant
+                parcel={selectedArea}
+                estimatedValueRwf={estimatedParcelValue}
+                askingPriceRwf={homeLoanListingPriceRwf}
+              />
 <BuyerListingEvidence
                 linkedListing={linkedBuyerListing}
                 listingParcelLink={linkedBuyerListingParcelLink}
