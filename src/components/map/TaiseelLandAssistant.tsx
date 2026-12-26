@@ -79,7 +79,7 @@ function splitSelectors(value: string): string[] {
 }
 
 function scopeSelector(selector: string): string {
-  const rootSelector = selector.replace(/^(:root|html|body)(?=$|\\s|[.#:\\[])/, ".taiseel-original-host");
+  const rootSelector = selector.replace(/^(:root|html|body)(?=$|\s|[.#:\[])/, ".taiseel-original-host");
   return rootSelector.startsWith(".taiseel-original-host")
     ? rootSelector
     : `.taiseel-original-host ${selector}`;
@@ -137,15 +137,15 @@ function scopeCss(source: string): string {
     }
     const header = source.slice(cursor, open);
     const body = source.slice(open + 1, close - 1);
-    const cleanHeader = header.replace(/\\/\\*[\\s\\S]*?\\*\\//g, "").trim();
+    const cleanHeader = header.replace(/\/\*[\s\S]*?\*\//g, "").trim();
     if (cleanHeader.startsWith("@")) {
-      if (/^@(media|supports|container|layer|document|scope|starting-style)\\b/i.test(cleanHeader)) {
+      if (/^@(media|supports|container|layer|document|scope|starting-style)\b/i.test(cleanHeader)) {
         output += `${header}{${scopeCss(body)}}`;
       } else {
         output += `${header}{${body}}`;
       }
     } else {
-      const leadingComments = header.match(/^\\s*(?:(?:\\/\\*[\\s\\S]*?\\*\\/)|\\s)*/)?.[0] ?? "";
+      const leadingComments = header.match(/^\s*(?:(?:\/\*[\s\S]*?\*\/)|\s)*/)?.[0] ?? "";
       const selectors = splitSelectors(header.slice(leadingComments.length));
       output += `${leadingComments}${selectors.map(scopeSelector).join(",")}{${body}}`;
     }
